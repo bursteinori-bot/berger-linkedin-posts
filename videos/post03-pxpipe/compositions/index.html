@@ -1,0 +1,837 @@
+<!doctype html>
+<!--
+  post03-pxpipe — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19s, silent. Central idea: the same text costs ~25K tokens as text and ~2.7K as a picture.
+  Motif: lines of text (stripes). Hook: a wall of text. Signature: the text block collapses into the REAL dense
+  page pxpipe renders (assets/repo/pxpipe-example-render.png, from the README) while the token bars show 25,000 vs 2,700.
+  How: the heavy parts of a request turn into image tiles; recent messages stay text.
+  Catch: exact IDs read back from the picture, 3 of 15 right; those three cells land on the logo's bar1, bar2 and
+  B stem and are swapped, same frame, for clipped parts of assets/brand/logo-official-transparent.png.
+  Numbers: pxpipe README via posts/03-pxpipe.md (developer's own measurements, labelled so on screen).
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post03 pxpipe</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --red-tint: #f6d7d8;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --sans: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p3-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p3-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p3-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        .p3-abs {
+          position: absolute;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p3-w {
+          display: inline-block;
+        }
+        .p3-hook {
+          position: absolute;
+          left: 0;
+          top: 470px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 92px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p3-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p3-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p3-la {
+          font-weight: 800;
+          font-size: 72px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p3-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 16px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p3-lb .p3-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p3-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #p3-t1 {
+          top: 790px;
+        }
+        #p3-t2 {
+          top: 112px;
+        }
+        #p3-t3 {
+          top: 112px;
+        }
+        #p3-t3 .p3-la {
+          font-size: 66px;
+        }
+
+        /* ---------- text stripes ---------- */
+        .p3-line {
+          position: absolute;
+          height: 14px;
+          border-radius: 7px;
+          background: var(--track);
+          transform-origin: 0% 50%;
+        }
+
+        /* ---------- S2 the picture + token bars ---------- */
+        #p3-png {
+          left: 96px;
+          top: 212px;
+          width: 480px;
+          height: 381px;
+          background: var(--surface);
+          box-shadow: 0 18px 40px rgba(11, 22, 38, 0.12);
+          overflow: hidden;
+        }
+        #p3-png img {
+          display: block;
+          width: 480px;
+          height: 381px;
+        }
+        #p3-base {
+          left: 640px;
+          top: 700px;
+          width: 360px;
+          height: 4px;
+          background: var(--soft);
+          transform-origin: 100% 50%;
+        }
+        .p3-bar {
+          transform-origin: 50% 100%;
+        }
+        #p3-btext {
+          left: 840px;
+          top: 180px;
+          width: 140px;
+          height: 520px;
+          background: var(--soft);
+        }
+        #p3-bimg {
+          left: 660px;
+          top: 643.8px;
+          width: 140px;
+          height: 56.2px;
+          background: var(--accent);
+        }
+        .p3-val {
+          width: 260px;
+          text-align: center;
+          font-family: var(--sans);
+          font-weight: 700;
+          font-size: 54px;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          direction: ltr;
+          white-space: nowrap;
+        }
+        #p3-vtext {
+          left: 780px;
+          top: 112px;
+          color: var(--muted);
+        }
+        #p3-vimg {
+          left: 600px;
+          top: 576px;
+          color: var(--accent);
+        }
+        .p3-blab {
+          top: 718px;
+          width: 220px;
+          text-align: center;
+          direction: rtl;
+          font-weight: 500;
+          font-size: 38px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #p3-ltext {
+          left: 800px;
+        }
+        #p3-limg {
+          left: 620px;
+          color: var(--accent);
+        }
+
+        /* ---------- S3 request rows ---------- */
+        .p3-row {
+          left: 96px;
+          width: 594px;
+          height: 92px;
+          background: var(--surface);
+          overflow: hidden;
+        }
+        .p3-row .p3-line {
+          background: var(--track);
+        }
+        .p3-row.p3-recent .p3-line {
+          background: var(--accent-tint);
+        }
+        .p3-wipe {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 594px;
+          height: 92px;
+          overflow: hidden;
+        }
+        .p3-wipe-in {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 594px;
+          height: 92px;
+          background-image: url("../assets/repo/pxpipe-example-render.png");
+          background-repeat: no-repeat;
+          background-size: 1180px 936px;
+        }
+        .p3-rlab {
+          right: 96px;
+          width: 270px;
+          height: 92px;
+          direction: rtl;
+          text-align: right;
+          font-weight: 500;
+          font-size: 38px;
+          line-height: 92px;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #p3-rl4 {
+          color: var(--accent);
+          font-weight: 700;
+        }
+
+        /* ---------- S4 exact ID read back ---------- */
+        .p3-cell {
+          top: 500px;
+          width: 56px;
+          height: 90px;
+          background: var(--surface);
+          transform-origin: 0% 100%;
+        }
+        .p3-ch {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 56px;
+          height: 90px;
+          text-align: center;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 48px;
+          line-height: 90px;
+          color: var(--ink);
+        }
+        .p3-ch2 {
+          color: var(--red);
+        }
+        #p3-cap {
+          right: 96px;
+          top: 630px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+          font-size: 36px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+
+        /* ---------- logo ---------- */
+        #p3-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #p3-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .p3-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p3-end .p3-mask {
+          display: inline-block;
+        }
+        .p3-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post03"
+        data-start="0"
+        data-duration="19"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p3-main" class="p3-main clip" data-start="0" data-duration="19" data-track-index="0">
+          <div class="p3-bg"></div>
+          <div class="p3-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--sans); font-weight: 700">abc 0123</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- the wall of text (stripes, built in the script) -->
+          <div id="p3-wall" class="p3-abs" style="left: 0; top: 0; width: 1080px; height: 1080px" data-layout-allow-overflow="true"></div>
+
+          <!-- S2: the real dense page + token bars -->
+          <div id="p3-png" class="p3-abs"><img src="../assets/repo/pxpipe-example-render.png" alt="pxpipe dense page render" /></div>
+          <div id="p3-btext" class="p3-abs p3-bar"></div>
+          <div id="p3-bimg" class="p3-abs p3-bar"></div>
+          <div id="p3-base" class="p3-abs"></div>
+          <div id="p3-vtext" class="p3-abs p3-val">25,000</div>
+          <div id="p3-vimg" class="p3-abs p3-val">2,700</div>
+          <div id="p3-ltext" class="p3-abs p3-blab"><span class="p3-w">כטקסט</span></div>
+          <div id="p3-limg" class="p3-abs p3-blab"><span class="p3-w">כתמונה</span></div>
+
+          <!-- S3: one request, four parts -->
+          <div id="p3-rows">
+            <div id="p3-r1" class="p3-abs p3-row" style="top: 400px"><div class="p3-wipe"><div class="p3-wipe-in" style="background-position: -40px -60px"></div></div></div>
+            <div id="p3-r2" class="p3-abs p3-row" style="top: 512px"><div class="p3-wipe"><div class="p3-wipe-in" style="background-position: -300px -340px"></div></div></div>
+            <div id="p3-r3" class="p3-abs p3-row" style="top: 624px"><div class="p3-wipe"><div class="p3-wipe-in" style="background-position: -120px -620px"></div></div></div>
+            <div id="p3-r4" class="p3-abs p3-row p3-recent" style="top: 736px"></div>
+            <div id="p3-rl1" class="p3-abs p3-rlab" style="top: 400px"><span class="p3-w">הוראות</span> <span class="p3-w">המערכת</span></div>
+            <div id="p3-rl2" class="p3-abs p3-rlab" style="top: 512px"><span class="p3-w">תיעוד</span> <span class="p3-w">הכלים</span></div>
+            <div id="p3-rl3" class="p3-abs p3-rlab" style="top: 624px"><span class="p3-w">היסטוריה</span> <span class="p3-w">ישנה</span></div>
+            <div id="p3-rl4" class="p3-abs p3-rlab" style="top: 736px"><span class="p3-w">הודעות</span> <span class="p3-w">אחרונות</span></div>
+          </div>
+
+          <!-- S4: an exact ID, read back from the picture (cells built in the script) -->
+          <div id="p3-cells" class="p3-abs" style="left: 0; top: 0; width: 1080px; height: 1080px" data-layout-allow-overflow="true"></div>
+          <div id="p3-cap" class="p3-abs"><span class="p3-w">העתקה</span> <span class="p3-w">של</span> <span class="p3-w">מזהה</span> <span class="p3-w">מתוך</span> <span class="p3-w">התמונה,</span> <span class="p3-w">לפי</span> <span class="p3-w">הבדיקות</span> <span class="p3-w">של</span> <span class="p3-w">המפתח</span></div>
+
+          <!-- the official logo (clipped parts of the PNG, then the whole PNG) -->
+          <div id="p3-lock" data-layout-allow-overflow="true">
+            <svg id="p3-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p3-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p3-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p3-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p3-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p3-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p3-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p3-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p3-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p3-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p3-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p3-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p3-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p3-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p3-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p3-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p3-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p3-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p3-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p3-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p3-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p3-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p3-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p3-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p3-parts">
+                <g id="p3-pt-bar1"><use href="#p3-img" clip-path="url(#p3-c-bar1)" /></g>
+                <g id="p3-pt-bar2"><use href="#p3-img" clip-path="url(#p3-c-bar2)" /></g>
+                <g id="p3-pt-stem"><use href="#p3-img" clip-path="url(#p3-c-stem)" /></g>
+                <g id="p3-pt-bowl"><use href="#p3-img" clip-path="url(#p3-c-bowl)" /></g>
+                <g id="p3-pt-i"><use href="#p3-img" clip-path="url(#p3-c-i)" /></g>
+                <g id="p3-pt-bg0" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg0)" /></g>
+                <g id="p3-pt-bg1" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg1)" /></g>
+                <g id="p3-pt-bg2" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg2)" /></g>
+                <g id="p3-pt-bg3" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg3)" /></g>
+                <g id="p3-pt-bg4" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg4)" /></g>
+                <g id="p3-pt-bg5" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg5)" /></g>
+                <g id="p3-pt-cn0" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn0)" /></g>
+                <g id="p3-pt-cn1" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn1)" /></g>
+                <g id="p3-pt-cn2" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn2)" /></g>
+                <g id="p3-pt-cn3" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn3)" /></g>
+                <g id="p3-pt-cn4" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn4)" /></g>
+                <g id="p3-pt-cn5" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn5)" /></g>
+                <g id="p3-pt-cn6" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn6)" /></g>
+                <g id="p3-pt-cn7" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn7)" /></g>
+                <g id="p3-pt-cn8" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn8)" /></g>
+                <g id="p3-pt-cn9" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn9)" /></g>
+                <g id="p3-pt-cn10" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn10)" /></g>
+              </g>
+              <use id="p3-full" href="#p3-img" />
+            </svg>
+
+          </div>
+
+          <!-- hook lines -->
+          <div id="p3-h1" class="p3-hook"><span class="p3-w">תמונה</span> <span class="p3-w">של</span> <span class="p3-w">טקסט</span></div>
+          <div id="p3-h2" class="p3-hook"><span class="p3-w">עולה</span> <span class="p3-w">פחות</span> <span class="p3-w">מהטקסט</span></div>
+
+          <!-- text lines -->
+          <div id="p3-t1" class="p3-t">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-la"><span class="p3-w">אותם</span> <span class="p3-w">48</span> <span class="p3-w">אלף</span> <span class="p3-w">תווים</span></div></div>
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-lb"><span class="p3-w">בטוקנים,</span><span class="p3-w">לפי</span><span class="p3-w">ה-README</span><span class="p3-w">של</span><bdi dir="ltr" class="p3-tool">pxpipe</bdi></div></div>
+          </div>
+          <div id="p3-t2" class="p3-t">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-la"><span class="p3-w">מה</span> <span class="p3-w">שחוזר</span> <span class="p3-w">נשלח</span> <span class="p3-w">כתמונה</span></div></div>
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-lb"><span class="p3-w">לפי</span><span class="p3-w">המפתח,</span><bdi dir="ltr" class="p3-w">59–70%</bdi><span class="p3-w">פחות</span><span class="p3-w">בחשבון</span></div></div>
+          </div>
+          <div id="p3-t3" class="p3-t">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-la"><span class="p3-w">אבל</span> <span class="p3-w">מזהה</span> <span class="p3-w">מדויק</span> <span class="p3-w">הולך</span> <span class="p3-w">לאיבוד</span></div></div>
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-lb"><span class="p3-w">בגרסאות</span><span class="p3-w">החדשות,</span><span class="p3-w">רק</span><bdi dir="ltr" class="p3-w">0–3</bdi><span class="p3-w">מתוך</span><span class="p3-w">15</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p3-end" class="p3-end">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-end-line"><span class="p3-w">הקישורים</span> <span class="p3-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            ink: "#0B1626",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            soft: "#8493A8",
+            track: "#DCE2EA",
+            surface: "#FFFFFF",
+            red: "#D8343A",
+            redTint: "#F6D7D8",
+            grey: "#6D8593",
+            navy: "#133950",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          // ---------- helpers ----------
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function textIn(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".p3-la");
+            var lb = box.querySelector(".p3-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(la, ".p3-w"), T + 0.05, 0.07);
+            rise(q(lb, ".p3-w, .p3-tool"), T + 0.3, 0.05);
+            tl.to([la, lb], { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+          function fmtK(v) {
+            var n = Math.round(v / 10) * 10;
+            return n.toLocaleString("en-US");
+          }
+          function counter(el, from, to, at, dur, ease, fmt) {
+            var e = gsap.parseEase(ease);
+            var n = Math.max(1, Math.round(dur * 30));
+            for (var i = 1; i <= n; i += 1) {
+              tl.set(el, { textContent: fmt(from + (to - from) * e(i / n)) }, at + (i * dur) / n);
+            }
+          }
+          // fixed pseudo-random widths (deterministic table)
+          var WID = [0.92, 0.78, 0.97, 0.64, 0.88, 0.71, 0.95, 0.83, 0.58, 0.9, 0.76, 0.99, 0.68, 0.86, 0.8, 0.62, 0.94, 0.73];
+          function line(parent, left, top, w) {
+            var d = document.createElement("div");
+            d.className = "p3-line";
+            d.style.left = left + "px";
+            d.style.top = top + "px";
+            d.style.width = w + "px";
+            parent.appendChild(d);
+            return d;
+          }
+
+          // ---------- logo targets ----------
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          function target(i) {
+            var r = RECT[i];
+            return { x: LOGO.x + LOGO.s * r.x, y: LOGO.y + LOGO.s * r.y, w: LOGO.s * r.w, h: LOGO.s * r.h };
+          }
+          gsap.set(byId("p3-lock"), { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          hidden(q(byId("p3-parts"), ":scope > g"));
+          hidden(byId("p3-full"));
+
+          // =====================================================
+          // HOOK 0 – 3.3 : a wall of text
+          // =====================================================
+          var wall = byId("p3-wall");
+          var WALL = [];
+          var rowsY = [];
+          for (var y = 96; y <= 980; y += 44) {
+            if (y > 410 && y < 640) continue; // keep the hook band clear
+            rowsY.push(y);
+          }
+          rowsY.forEach(function (yy, i) {
+            WALL.push(line(wall, 96, yy, 888 * WID[i % WID.length]));
+          });
+          hidden(WALL);
+          WALL.forEach(function (el, i) {
+            tl.set(el, { autoAlpha: 1 }, 0.05 + i * 0.035);
+            tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 0.05 + i * 0.035);
+          });
+          var h1w = q(byId("p3-h1"), ".p3-w");
+          var h2w = q(byId("p3-h2"), ".p3-w");
+          tl.fromTo(h1w, { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "back.out(1.6)", stagger: 0.09 }, 0.3);
+          tl.to(h1w, { y: -60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.7);
+          tl.fromTo(h2w, { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "back.out(1.6)", stagger: 0.09 }, 1.82);
+          tl.to(h2w, { y: -60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 3.05);
+
+          // =====================================================
+          // S2 3.3 – 8.5 : 25,000 tokens as text, 2,700 as one dense picture
+          // =====================================================
+          // the wall gathers into a text block on the left (same stripes)
+          var BLK = { x: 96, y: 200, w: 480, gap: 26 };
+          WALL.forEach(function (el, i) {
+            var yy = rowsY[i];
+            tl.to(el, { x: BLK.x - 96, y: BLK.y + i * BLK.gap - yy, scaleX: (BLK.w / 888), backgroundColor: C.soft, duration: 0.85, ease: "expo.inOut" }, 3.2 + i * 0.012);
+          });
+          var base = byId("p3-base");
+          var btext = byId("p3-btext");
+          var bimg = byId("p3-bimg");
+          var vtext = byId("p3-vtext");
+          var vimg = byId("p3-vimg");
+          var ltext = byId("p3-ltext");
+          var limg = byId("p3-limg");
+          var png = byId("p3-png");
+          hidden([vtext, vimg, ltext, limg, png]);
+          gsap.set(base, { scaleX: 0 });
+          gsap.set([btext, bimg], { scaleY: 0 });
+          tl.to(base, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 3.7);
+          var BT = 4.0;
+          tl.to(btext, { scaleY: 1, duration: 1.1, ease: "power3.out" }, BT);
+          tl.set(vtext, { autoAlpha: 1 }, BT);
+          tl.fromTo(vtext, { y: 520 }, { y: 0, duration: 1.1, ease: "power3.out", immediateRender: false }, BT);
+          counter(vtext, 0, 25000, BT, 1.1, "power3.out", fmtK);
+          tl.set(ltext, { autoAlpha: 1 }, BT + 0.2);
+          rise(ltext.querySelector(".p3-w"), BT + 0.2, 0);
+          textIn("p3-t1", 4.1, 8.3);
+
+          // signature: the text block collapses into the real dense page
+          var SIG = 5.7;
+          WALL.forEach(function (el, i) {
+            tl.to(el, { y: "-=" + i * 10, scaleY: 0.5, duration: 0.45, ease: "power4.in" }, SIG + i * 0.008);
+          });
+          tl.to(WALL, { autoAlpha: 0, duration: 0.15, ease: "none" }, SIG + 0.4);
+          tl.set(png, { autoAlpha: 1 }, SIG + 0.42);
+          tl.fromTo(png, { scale: 1.06, y: -20 }, { scale: 1, y: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, SIG + 0.42);
+          tl.fromTo(png.querySelector("img"), { scale: 1 }, { scale: 1.18, transformOrigin: "30% 30%", duration: 2.2, ease: "sine.inOut", immediateRender: false }, SIG + 0.6);
+          var BI = SIG + 0.75;
+          tl.to(bimg, { scaleY: 1, duration: 0.55, ease: "back.out(2)" }, BI);
+          tl.set(vimg, { autoAlpha: 1 }, BI);
+          tl.fromTo(vimg, { y: 56 }, { y: 0, duration: 0.55, ease: "back.out(2)", immediateRender: false }, BI);
+          counter(vimg, 0, 2700, BI, 0.55, "power3.out", fmtK);
+          tl.set(limg, { autoAlpha: 1 }, BI + 0.15);
+          rise(limg.querySelector(".p3-w"), BI + 0.15, 0);
+          // exit
+          tl.to([png], { x: -80, autoAlpha: 0, duration: 0.42, ease: "power2.in" }, 8.35);
+          tl.to([vtext, btext, ltext, vimg, bimg, limg], { y: 60, autoAlpha: 0, duration: 0.4, ease: "power2.in", stagger: 0.03 }, 8.35);
+          tl.to(base, { scaleX: 0, duration: 0.4, ease: "power3.in" }, 8.45);
+
+          // =====================================================
+          // S3 8.9 – 12.4 : the heavy parts of a request become pictures, recent messages stay text
+          // =====================================================
+          textIn("p3-t2", 8.95, 12.3);
+          var rows = [byId("p3-r1"), byId("p3-r2"), byId("p3-r3"), byId("p3-r4")];
+          var rlabs = [byId("p3-rl1"), byId("p3-rl2"), byId("p3-rl3"), byId("p3-rl4")];
+          var rowLines = [];
+          rows.forEach(function (r, ri) {
+            var ls = [];
+            for (var k = 0; k < 3; k += 1) {
+              ls.push(line(r, 24, 18 + k * 22, 546 * WID[(ri * 3 + k + 4) % WID.length]));
+            }
+            rowLines.push(ls);
+            // the wipe layer must sit above the stripes
+            var wipe = r.querySelector(".p3-wipe");
+            if (wipe) r.appendChild(wipe);
+          });
+          hidden(rows.concat(rlabs));
+          rows.forEach(function (r, i) {
+            var at = 9.3 + i * 0.12;
+            tl.set([r, rlabs[i]], { autoAlpha: 1 }, at);
+            tl.fromTo(r, { x: -60 }, { x: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, at);
+            rise(q(rlabs[i], ".p3-w"), at + 0.05, 0.06);
+          });
+          // right-to-left wipe: the mask slides in from the right, its content counter-slides
+          [0, 1, 2].forEach(function (i) {
+            var wipe = rows[i].querySelector(".p3-wipe");
+            var inner = rows[i].querySelector(".p3-wipe-in");
+            var at = 10.35 + i * 0.28;
+            gsap.set(wipe, { x: 594 });
+            gsap.set(inner, { x: -594 });
+            tl.to(wipe, { x: 0, duration: 0.55, ease: "power3.inOut" }, at);
+            tl.to(inner, { x: 0, duration: 0.55, ease: "power3.inOut" }, at);
+          });
+          // the recent row stays text and is the one that keeps its colour
+          tl.to(rowLines[3], { backgroundColor: C.accent, duration: 0.4, ease: "power1.out", stagger: 0.05 }, 11.3);
+          tl.to(rows.concat(rlabs), { x: -70, autoAlpha: 0, duration: 0.4, ease: "power2.in", stagger: 0.02 }, 12.3);
+
+          // =====================================================
+          // S4 12.8 – 15.3 : an exact ID read back from the picture, 3 of 15 right
+          // =====================================================
+          textIn("p3-t3", 12.8, 15.2);
+          var ID = "9f3c07ab1e64d25";
+          var READ = "9e8c0d4b7a61f28";
+          var RIGHT = [0, 4, 11]; // cells that come back right (3 of 15)
+          var cellsRoot = byId("p3-cells");
+          var CW = 56;
+          var GAP = 4;
+          var X0 = 540 - (15 * CW + 14 * GAP) / 2;
+          var cells = [];
+          var chA = [];
+          var chB = [];
+          for (var c = 0; c < 15; c += 1) {
+            var cell = document.createElement("div");
+            cell.className = "p3-abs p3-cell";
+            cell.style.left = X0 + c * (CW + GAP) + "px";
+            var a = document.createElement("div");
+            a.className = "p3-ch";
+            a.textContent = ID[c];
+            var b = document.createElement("div");
+            b.className = "p3-ch p3-ch2";
+            b.textContent = RIGHT.indexOf(c) >= 0 ? ID[c] : READ[c];
+            cell.appendChild(a);
+            cell.appendChild(b);
+            cellsRoot.appendChild(cell);
+            cells.push(cell);
+            chA.push(a);
+            chB.push(b);
+          }
+          hidden(cells);
+          hidden(chB);
+          var cap = byId("p3-cap");
+          hidden(cap);
+          cells.forEach(function (el, i) {
+            tl.set(el, { autoAlpha: 1 }, 13.15 + i * 0.03);
+            tl.fromTo(el, { y: 40 }, { y: 0, duration: 0.5, ease: "expo.out", immediateRender: false }, 13.15 + i * 0.03);
+          });
+          tl.set(cap, { autoAlpha: 1 }, 13.4);
+          rise(q(cap, ".p3-w"), 13.4, 0.035);
+          // read back, left to right: wrong cells flash red, the three right ones turn navy
+          var RB = 13.95;
+          cells.forEach(function (el, i) {
+            var at = RB + i * 0.045;
+            tl.set(chA[i], { autoAlpha: 0 }, at);
+            tl.set(chB[i], { autoAlpha: 1 }, at);
+            if (RIGHT.indexOf(i) >= 0) {
+              tl.to(el, { backgroundColor: C.accent, duration: 0.2, ease: "power1.out" }, at);
+              tl.to(chB[i], { color: C.surface, duration: 0.2, ease: "power1.out" }, at);
+            } else {
+              tl.to(el, { backgroundColor: C.redTint, duration: 0.15, ease: "power1.out" }, at);
+              tl.to(el, { backgroundColor: C.track, duration: 0.5, ease: "power1.inOut" }, 14.75);
+              tl.to(chB[i], { color: C.soft, duration: 0.5, ease: "power1.inOut" }, 14.75);
+            }
+          });
+
+          // =====================================================
+          // RESOLVE : the three right cells land on bar1, bar2 and the B stem
+          // =====================================================
+          var R = 15.3;
+          var wrong = cells.filter(function (el, i) {
+            return RIGHT.indexOf(i) < 0;
+          });
+          tl.to(wrong, { y: 50, autoAlpha: 0, duration: 0.35, ease: "power2.in", stagger: 0.015 }, R - 0.1);
+          tl.to(cap, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, R - 0.1);
+          var LAND_COL = [C.grey, C.grey, C.navy];
+          RIGHT.forEach(function (ci, k) {
+            var el = cells[ci];
+            var fx = X0 + ci * (CW + GAP);
+            var t = target(k);
+            tl.to(chB[ci], { autoAlpha: 0, duration: 0.15, ease: "power1.in" }, R);
+            tl.to(
+              el,
+              {
+                x: t.x - fx,
+                y: t.y + t.h - (500 + 90),
+                scaleX: t.w / CW,
+                scaleY: t.h / 90,
+                backgroundColor: LAND_COL[k],
+                duration: 0.85,
+                ease: "expo.inOut",
+              },
+              R + k * 0.05,
+            );
+          });
+          var Lt = R + 1.0;
+          tl.set(RIGHT.map(function (ci) { return cells[ci]; }), { autoAlpha: 0 }, Lt);
+          tl.set([byId("p3-pt-bar1"), byId("p3-pt-bar2"), byId("p3-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p3-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p3-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("p3-parts"), ".p3-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("p3-parts"), ".p3-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p3-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p3-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p3-end"));
+          tl.set(byId("p3-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p3-end"), ".p3-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post03"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

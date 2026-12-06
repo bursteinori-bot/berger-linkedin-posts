@@ -1,0 +1,789 @@
+<!doctype html>
+<!--
+  post08-modern-web-guidance — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19s, silent. One idea: agents write web like it's 2019 (a pile of hand-made JS) when the browser
+  already does it natively; Chrome's guides fix that, and the developers' own measurement is a two-bar chart
+  (55% -> 92%). Resolve: the 55 bar lands on the logo's bar1, the 92 bar on bar2, the B stem grows; all cut to
+  the real PNG pixels (clipped parts of assets/brand/logo-official-transparent.png, viewBox 0 0 1000 235), and
+  the final hold shows the PNG unclipped.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post08 modern web guidance</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #p8-root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --codebar: #c4cdd9;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --lat: "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p8-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p8-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p8-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- year odometer ---------- */
+        #p8-year {
+          position: absolute;
+          left: 0;
+          top: 420px;
+          width: 1080px;
+          height: 300px;
+          display: flex;
+          justify-content: center;
+          direction: ltr;
+          font-family: var(--lat);
+          font-weight: 800;
+          font-size: 300px;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          color: var(--ink);
+          font-variant-numeric: tabular-nums;
+        }
+        .p8-cell {
+          position: relative;
+          width: 214px;
+          height: 300px;
+          overflow: hidden;
+        }
+        .p8-strip {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 214px;
+        }
+        .p8-strip div,
+        .p8-cell > span {
+          display: block;
+          width: 214px;
+          height: 300px;
+          text-align: center;
+        }
+
+        /* ---------- legacy code stack ---------- */
+        #p8-code {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+        }
+        .p8-cl {
+          position: absolute;
+          height: 12px;
+          border-radius: 6px;
+          background: var(--codebar);
+          transform-origin: 0 50%;
+        }
+        .p8-ct {
+          position: absolute;
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 28px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+          direction: ltr;
+          transform-origin: 0 50%;
+        }
+
+        /* ---------- native HTML ---------- */
+        .p8-html {
+          position: absolute;
+          left: 170px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 44px;
+          line-height: 1;
+          color: var(--ink);
+          white-space: nowrap;
+          direction: ltr;
+        }
+        .p8-attr {
+          color: var(--accent);
+        }
+        .p8-val {
+          color: var(--muted);
+        }
+
+        /* ---------- tool ---------- */
+        #p8-cmd {
+          position: absolute;
+          left: 0;
+          width: 1080px;
+          text-align: center;
+          top: 300px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 38px;
+          line-height: 1;
+          color: var(--ink);
+          white-space: nowrap;
+          direction: ltr;
+        }
+        #p8-chips {
+          position: absolute;
+          left: 90px;
+          top: 410px;
+          width: 900px;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 22px 20px;
+          direction: ltr;
+        }
+        .p8-chip {
+          position: relative;
+          height: 86px;
+          padding: 0 36px;
+          border-radius: 43px;
+          background: var(--surface);
+          display: flex;
+          align-items: center;
+          font-family: var(--lat);
+          font-weight: 500;
+          font-size: 40px;
+          color: var(--ink);
+          white-space: nowrap;
+          direction: ltr;
+          box-shadow: 0 10px 24px rgba(11, 22, 38, 0.06);
+        }
+
+        /* ---------- chart ---------- */
+        #p8-base {
+          position: absolute;
+          left: 200px;
+          top: 820px;
+          width: 680px;
+          height: 4px;
+          border-radius: 2px;
+          background: var(--soft);
+          transform-origin: 0 50%;
+        }
+        .p8-barw {
+          position: absolute;
+          top: 340px;
+          width: 170px;
+          height: 480px;
+          transform-origin: 0 100%;
+        }
+        .p8-barf {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 170px;
+          height: 480px;
+          transform-origin: 50% 100%;
+        }
+        #p8-bf1 {
+          background: var(--logo-grey);
+        }
+        #p8-bf2 {
+          background: var(--accent);
+        }
+        #p8-stem {
+          position: absolute;
+          background: var(--logo-navy);
+          transform-origin: 50% 100%;
+        }
+        .p8-num {
+          position: absolute;
+          width: 260px;
+          text-align: center;
+          font-family: var(--lat);
+          font-weight: 800;
+          font-size: 84px;
+          line-height: 1;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .p8-cap {
+          position: absolute;
+          top: 846px;
+          width: 300px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 500;
+          font-size: 38px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p8-w {
+          display: inline-block;
+        }
+        .p8-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p8-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p8-la {
+          font-weight: 800;
+          font-size: 60px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p8-lb {
+          font-size: 40px;
+          line-height: 1.2;
+          font-weight: 400;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .p8-top {
+          top: 104px;
+        }
+        .p8-center {
+          position: absolute;
+          left: 0;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p8-center .p8-mask {
+          display: inline-block;
+        }
+        #p8-ta {
+          top: 270px;
+        }
+        #p8-ta .p8-la {
+          font-size: 66px;
+        }
+        #p8-tc {
+          top: 800px;
+        }
+        #p8-claim {
+          top: 930px;
+        }
+        #p8-claim .p8-lb {
+          font-size: 36px;
+        }
+        .p8-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p8-end .p8-mask {
+          display: inline-block;
+        }
+        .p8-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- logo, in logo-image units ---------- */
+        #p8-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #p8-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+      </style>
+
+      <div
+        id="p8-root"
+        data-composition-id="post08"
+        data-start="0"
+        data-duration="19"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p8-main" class="p8-main clip" data-start="0" data-duration="19" data-track-index="0">
+          <div class="p8-bg"></div>
+          <div class="p8-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-family: var(--lat); font-weight: 500">abc 0123456789%</span
+            ><span style="font-family: var(--lat); font-weight: 800">abc 0123456789%</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- A: year odometer 2026 -> 2019 -->
+          <div id="p8-year">
+            <div class="p8-cell"><span>2</span></div>
+            <div class="p8-cell"><span>0</span></div>
+            <div class="p8-cell"><div id="p8-tens" class="p8-strip" data-layout-allow-overflow="true"><div>2</div><div>1</div></div></div>
+            <div class="p8-cell"><div id="p8-units" class="p8-strip" data-layout-allow-overflow="true"><div>6</div><div>5</div><div>4</div><div>3</div><div>2</div><div>1</div><div>0</div><div>9</div></div></div>
+          </div>
+
+          <!-- B: legacy code stack (bars generated in script; three readable lines) -->
+          <div id="p8-code" data-layout-allow-overflow="true"></div>
+          <div id="p8-h1" class="p8-html" style="top: 520px">&lt;button <span class="p8-attr">popovertarget</span>=<span class="p8-val">"tip"</span>&gt;</div>
+          <div id="p8-h2" class="p8-html" style="top: 600px">&lt;div <span class="p8-attr">popover</span> id=<span class="p8-val">"tip"</span>&gt;</div>
+
+          <!-- C: the tool -->
+          <div id="p8-cmd">npx modern-web-guidance@latest install</div>
+          <div id="p8-chips">
+            <div id="p8-g1" class="p8-chip">Popover</div>
+            <div id="p8-g2" class="p8-chip">View Transitions</div>
+            <div id="p8-g3" class="p8-chip">container queries</div>
+            <div id="p8-g4" class="p8-chip">Anchor positioning</div>
+            <div id="p8-g5" class="p8-chip">subgrid</div>
+          </div>
+
+          <!-- D: chart -->
+          <div id="p8-base"></div>
+          <div id="p8-bw1" class="p8-barw" style="left: 300px"><div id="p8-bf1" class="p8-barf"></div></div>
+          <div id="p8-bw2" class="p8-barw" style="left: 600px"><div id="p8-bf2" class="p8-barf"></div></div>
+          <div id="p8-stem"></div>
+          <div id="p8-n1" class="p8-num" style="left: 255px; top: 460px">55%</div>
+          <div id="p8-n2" class="p8-num" style="left: 555px; top: 283px">92%</div>
+          <div id="p8-c1" class="p8-cap" style="left: 235px"><span class="p8-w">בלי</span> <span class="p8-w">המדריכים</span></div>
+          <div id="p8-c2" class="p8-cap" style="left: 535px"><span class="p8-w">עם</span> <span class="p8-w">המדריכים</span></div>
+
+          <!-- logo: bars land here, then the real PNG -->
+          <div id="p8-lock" data-layout-allow-overflow="true">
+            <svg id="p8-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p8-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p8-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p8-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p8-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p8-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p8-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p8-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p8-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p8-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p8-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p8-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p8-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p8-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p8-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p8-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p8-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p8-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p8-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p8-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p8-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p8-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p8-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p8-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p8-parts">
+                <g id="p8-pt-bar1"><use href="#p8-img" clip-path="url(#p8-c-bar1)" /></g>
+                <g id="p8-pt-bar2"><use href="#p8-img" clip-path="url(#p8-c-bar2)" /></g>
+                <g id="p8-pt-stem"><use href="#p8-img" clip-path="url(#p8-c-stem)" /></g>
+                <g id="p8-pt-bowl"><use href="#p8-img" clip-path="url(#p8-c-bowl)" /></g>
+                <g id="p8-pt-i"><use href="#p8-img" clip-path="url(#p8-c-i)" /></g>
+                <g id="p8-pt-bg0" class="p8-pt-berger"><use href="#p8-img" clip-path="url(#p8-c-bg0)" /></g>
+                <g id="p8-pt-bg1" class="p8-pt-berger"><use href="#p8-img" clip-path="url(#p8-c-bg1)" /></g>
+                <g id="p8-pt-bg2" class="p8-pt-berger"><use href="#p8-img" clip-path="url(#p8-c-bg2)" /></g>
+                <g id="p8-pt-bg3" class="p8-pt-berger"><use href="#p8-img" clip-path="url(#p8-c-bg3)" /></g>
+                <g id="p8-pt-bg4" class="p8-pt-berger"><use href="#p8-img" clip-path="url(#p8-c-bg4)" /></g>
+                <g id="p8-pt-bg5" class="p8-pt-berger"><use href="#p8-img" clip-path="url(#p8-c-bg5)" /></g>
+                <g id="p8-pt-cn0" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn0)" /></g>
+                <g id="p8-pt-cn1" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn1)" /></g>
+                <g id="p8-pt-cn2" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn2)" /></g>
+                <g id="p8-pt-cn3" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn3)" /></g>
+                <g id="p8-pt-cn4" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn4)" /></g>
+                <g id="p8-pt-cn5" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn5)" /></g>
+                <g id="p8-pt-cn6" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn6)" /></g>
+                <g id="p8-pt-cn7" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn7)" /></g>
+                <g id="p8-pt-cn8" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn8)" /></g>
+                <g id="p8-pt-cn9" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn9)" /></g>
+                <g id="p8-pt-cn10" class="p8-pt-cons"><use href="#p8-img" clip-path="url(#p8-c-cn10)" /></g>
+              </g>
+              <use id="p8-full" href="#p8-img" />
+            </svg>
+          </div>
+
+          <!-- text -->
+          <div id="p8-ta" class="p8-center">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-la"><span class="p8-w">סוכני</span> <span class="p8-w">קוד</span> <span class="p8-w">כותבים</span> <span class="p8-w"><bdi dir="ltr">web</bdi></span> <span class="p8-w">כאילו</span> <span class="p8-w">זה</span></div></div>
+          </div>
+          <div id="p8-tb" class="p8-t p8-top">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-la"><span class="p8-w">ביקשתם</span> <span class="p8-w"><bdi dir="ltr">tooltip</bdi></span> <span class="p8-w">וקיבלתם</span> <span class="p8-w">ספרייה</span></div></div>
+          </div>
+          <div id="p8-tb2" class="p8-t p8-top">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-la"><span class="p8-w">הדפדפן</span> <span class="p8-w">יודע</span> <span class="p8-w">לעשות</span> <span class="p8-w">את</span> <span class="p8-w">זה</span> <span class="p8-w">לבד</span></div></div>
+          </div>
+          <div id="p8-tc" class="p8-center">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-la"><span class="p8-w">מעל</span> <span class="p8-w">200</span> <span class="p8-w">מדריכים</span> <span class="p8-w">מצוות</span> <span class="p8-w"><bdi dir="ltr">Chrome</bdi></span></div></div>
+          </div>
+          <div id="p8-td" class="p8-t p8-top">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-la"><span class="p8-w">שיעור</span> <span class="p8-w">ההצלחה</span> <span class="p8-w">של</span> <span class="p8-w">סוכני</span> <span class="p8-w">הקוד</span></div></div>
+          </div>
+          <div id="p8-claim" class="p8-center">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-lb"><span class="p8-w">לפי</span> <span class="p8-w">המפתחים,</span> <span class="p8-w">בכ-200</span> <span class="p8-w">משימות</span> <span class="p8-w">בדיקה</span></div></div>
+          </div>
+          <div id="p8-td2" class="p8-t p8-top">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-la"><span class="p8-w">ועדיין</span> <span class="p8-w">כדאי</span> <span class="p8-w">לבדוק</span> <span class="p8-w">ב-<bdi dir="ltr">Safari</bdi></span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p8-end" class="p8-end">
+            <div class="p8-mask" data-layout-allow-overflow="true"><div class="p8-end-line"><span class="p8-w">הקישורים</span> <span class="p8-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = { grey: "#6D8593", navy: "#133950", accent: "#1F4570" };
+          var tl = gsap.timeline({ paused: true });
+
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function splitChars(el) {
+            var out = [];
+            var nodes = Array.prototype.slice.call(el.childNodes);
+            el.textContent = "";
+            nodes.forEach(function (n) {
+              var txt = n.textContent;
+              var host = el;
+              if (n.nodeType === 1) {
+                host = document.createElement("span");
+                host.className = n.className;
+                el.appendChild(host);
+              }
+              for (var i = 0; i < txt.length; i += 1) {
+                var s = document.createElement("span");
+                s.textContent = txt[i] === " " ? " " : txt[i];
+                host.appendChild(s);
+                out.push(s);
+              }
+            });
+            return out;
+          }
+          function typeChars(chars, at, step) {
+            hidden(chars);
+            chars.forEach(function (c, i) {
+              tl.set(c, { autoAlpha: 1 }, at + i * step);
+            });
+            return at + chars.length * step;
+          }
+          function textIn(id, at) {
+            var box = byId(id);
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, at);
+            q(box, ".p8-la, .p8-lb").forEach(function (line, i) {
+              rise(q(line, ".p8-w"), at + 0.05 + i * 0.25, 0.07);
+            });
+          }
+          function textOut(id, at) {
+            var box = byId(id);
+            tl.to(q(box, ".p8-la, .p8-lb"), { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, at);
+            tl.set(box, { autoAlpha: 0 }, at + 0.45);
+          }
+
+          // ---------- logo pose ----------
+          var lock = byId("p8-lock");
+          var POSE = { x: 190, y: 590, scale: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          gsap.set(lock, { x: POSE.x, y: POSE.y, scale: POSE.scale });
+          var parts = q(byId("p8-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p8-full"));
+
+          // ---------- legacy code stack: 26 lines, three of them readable ----------
+          var code = byId("p8-code");
+          var W = [0.42, 0.7, 0.55, 0.82, 0.6, -1, 0.48, 0.74, 0.3, 0.66, 0.52, -2, 0.78, 0.44, 0.86, 0.56, -3, 0.7, 0.46, 0.22];
+          var IND = [0, 0, 1, 2, 2, 2, 1, 2, 2, 1, 2, 2, 1, 0, 1, 1, 1, 1, 0, 0];
+          var TXT = {
+            "-1": "const r = btn.getBoundingClientRect();",
+            "-2": 'tip.style.top = r.bottom + 8 + "px";',
+            "-3": 'addEventListener("scroll", place);',
+          };
+          var lines = [];
+          var yc = 300;
+          W.forEach(function (w, i) {
+            var el = document.createElement("div");
+            var x = 190 + IND[i] * 34;
+            var y;
+            if (w < 0) {
+              yc += 14;
+              y = yc + 6;
+              el.className = "p8-ct";
+              el.textContent = TXT[String(w)];
+              el.style.top = y - 14 + "px";
+              yc += 44;
+            } else {
+              y = yc;
+              yc += 26;
+              el.className = "p8-cl";
+              el.style.width = Math.round(w * 640) + "px";
+              el.style.top = y + "px";
+            }
+            el.style.left = x + "px";
+            code.appendChild(el);
+            lines.push({ el: el, y: y });
+          });
+
+          // ---------- elements ----------
+          var tens = byId("p8-tens");
+          var units = byId("p8-units");
+          var year = byId("p8-year");
+          var h1 = byId("p8-h1");
+          var h2 = byId("p8-h2");
+          var cmd = byId("p8-cmd");
+          var chips = ["p8-g1", "p8-g2", "p8-g3", "p8-g4", "p8-g5"].map(byId);
+          var base = byId("p8-base");
+          var bw = [byId("p8-bw1"), byId("p8-bw2")];
+          var bf = [byId("p8-bf1"), byId("p8-bf2")];
+          var nums = [byId("p8-n1"), byId("p8-n2")];
+          var caps = [byId("p8-c1"), byId("p8-c2")];
+          var stem = byId("p8-stem");
+
+          hidden([h1, h2, cmd, base, stem].concat(chips, bw, nums, caps));
+          lines.forEach(function (l) {
+            hidden(l.el);
+          });
+
+          // =====================================================
+          // A 0 – 3.4 : the calendar runs backwards
+          // =====================================================
+          textIn("p8-ta", 0.1);
+          var STEP = 0.19;
+          for (var k = 1; k <= 7; k += 1) {
+            tl.to(units, { y: -300 * k, duration: 0.17, ease: "power3.out" }, 0.85 + (k - 1) * STEP);
+          }
+          tl.to(tens, { y: -300, duration: 0.17, ease: "power3.out" }, 0.85 + 6 * STEP);
+          var land = 0.85 + 6 * STEP + 0.17;
+          tl.fromTo(year, { scale: 1 }, { scale: 1.05, duration: 0.12, ease: "power2.out", immediateRender: false }, land);
+          tl.to(year, { scale: 1, duration: 0.5, ease: "back.out(2.5)" }, land + 0.12);
+          textOut("p8-ta", 3.0);
+          tl.to(year, { y: -120, autoAlpha: 0, duration: 0.45, ease: "power3.in" }, 3.05);
+
+          // =====================================================
+          // B 3.4 – 8.4 : a pile of JavaScript collapses into two lines of HTML
+          // =====================================================
+          var Bt = 3.4;
+          lines.forEach(function (l, i) {
+            tl.fromTo(l.el, { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.42, ease: "expo.out", immediateRender: false }, Bt + i * 0.032);
+          });
+          textIn("p8-tb", Bt + 0.3);
+          // the pile scrolls a little: there is more of it
+          tl.fromTo(code, { y: 0 }, { y: -36, duration: 2.0, ease: "sine.inOut", immediateRender: false }, Bt + 0.9);
+          textOut("p8-tb", 5.75);
+          // collapse toward the line where the HTML will sit
+          var COL = 6.0;
+          var MID = 590;
+          lines.forEach(function (l) {
+            var dist = Math.min(320, Math.abs(l.y - 36 - MID));
+            tl.to(l.el, { y: MID - (l.y - 36), scaleY: 0.15, autoAlpha: 0, duration: 0.6, ease: "power3.inOut" }, COL + (320 - dist) * 0.0006);
+          });
+          tl.fromTo(h1, { autoAlpha: 0, scaleY: 0.2, transformOrigin: "0% 100%" }, { autoAlpha: 1, scaleY: 1, duration: 0.55, ease: "back.out(1.8)", immediateRender: false }, COL + 0.55);
+          tl.fromTo(h2, { autoAlpha: 0, scaleY: 0.2, transformOrigin: "0% 0%" }, { autoAlpha: 1, scaleY: 1, duration: 0.55, ease: "back.out(1.8)", immediateRender: false }, COL + 0.62);
+          textIn("p8-tb2", COL + 0.75);
+          textOut("p8-tb2", 8.2);
+          tl.to([h1, h2], { x: -90, autoAlpha: 0, duration: 0.38, ease: "power2.in", stagger: 0.05 }, 8.25);
+
+          // =====================================================
+          // C 8.6 – 11.0 : the guides
+          // =====================================================
+          var Ct = 8.65;
+          tl.set(cmd, { autoAlpha: 1 }, Ct);
+          var ce = typeChars(splitChars(cmd), Ct + 0.05, 0.022);
+          chips.forEach(function (c, i) {
+            tl.fromTo(c, { scale: 0.6, autoAlpha: 0, y: 24 }, { scale: 1, autoAlpha: 1, y: 0, duration: 0.5, ease: "back.out(2)", immediateRender: false }, ce + 0.05 + i * 0.09);
+          });
+          textIn("p8-tc", Ct + 0.35);
+          textOut("p8-tc", 10.75);
+          tl.to([cmd].concat(chips), { x: -90, autoAlpha: 0, duration: 0.36, ease: "power2.in", stagger: 0.03 }, 10.8);
+
+          // =====================================================
+          // D 11.1 – 15.3 : the developers' measurement
+          // =====================================================
+          var Dt = 11.15;
+          textIn("p8-td", Dt);
+          tl.fromTo(base, { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.6, ease: "expo.out", immediateRender: false }, Dt + 0.1);
+          tl.set(base, { autoAlpha: 1 }, Dt + 0.1);
+          tl.set(caps, { autoAlpha: 1 }, Dt + 0.3);
+          caps.forEach(function (c, i) {
+            rise(q(c, ".p8-w"), Dt + 0.3 + i * 0.12, 0.07);
+          });
+          var VAL = [0.55, 0.92];
+          [0, 1].forEach(function (i) {
+            var at = Dt + 0.6 + i * 0.5;
+            tl.set(bw[i], { autoAlpha: 1 }, at);
+            tl.fromTo(bf[i], { scaleY: 0 }, { scaleY: VAL[i], duration: 0.95, ease: "expo.out", immediateRender: false }, at);
+            // the number rides on the bar's top
+            var topY = 820 - 480 * VAL[i];
+            var numTop = i === 0 ? 460 : 283;
+            tl.fromTo(nums[i], { autoAlpha: 0, y: 820 - 110 - numTop }, { autoAlpha: 1, y: topY - 110 - numTop, duration: 0.95, ease: "expo.out", immediateRender: false }, at);
+          });
+          gsap.set(bf, { scaleY: 0 });
+          textIn("p8-claim", Dt + 0.9);
+          textOut("p8-td", 13.45);
+          textIn("p8-td2", 13.65);
+          textOut("p8-td2", 15.2);
+
+          // =====================================================
+          // E 15.3 – 19 : the bars become the logo's bars
+          // =====================================================
+          var E = 15.35;
+          textOut("p8-claim", E - 0.1);
+          tl.to(nums.concat(caps), { autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.04 }, E);
+          tl.to(base, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.5, ease: "power3.in" }, E + 0.1);
+          [0, 1].forEach(function (i) {
+            var r = RECT[i];
+            var L0 = i === 0 ? 300 : 600;
+            var L1 = POSE.x + POSE.scale * r.x;
+            var B1 = POSE.y + POSE.scale * (r.y + r.h);
+            var W1 = POSE.scale * r.w;
+            var H1 = POSE.scale * r.h;
+            tl.to(bw[i], { x: L1 - L0, y: B1 - 820, scaleX: W1 / 170, scaleY: H1 / 480, duration: 0.95, ease: "expo.inOut" }, E + 0.25 + i * 0.07);
+            tl.to(bf[i], { scaleY: 1, backgroundColor: C.grey, duration: 0.95, ease: "expo.inOut" }, E + 0.25 + i * 0.07);
+          });
+          // the B stem grows out of the same baseline
+          var rs = RECT[2];
+          gsap.set(stem, {
+            left: POSE.x + POSE.scale * rs.x,
+            top: POSE.y + POSE.scale * rs.y,
+            width: POSE.scale * rs.w,
+            height: POSE.scale * rs.h,
+          });
+          tl.set(stem, { autoAlpha: 1 }, E + 1.0);
+          tl.fromTo(stem, { scaleY: 0 }, { scaleY: 1, duration: 0.45, ease: "expo.out", immediateRender: false }, E + 1.0);
+          var Lt = E + 1.45;
+          tl.set(bw.concat([stem]), { autoAlpha: 0 }, Lt);
+          tl.set([byId("p8-pt-bar1"), byId("p8-pt-bar2"), byId("p8-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p8-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p8-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("p8-parts"), ".p8-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("p8-parts"), ".p8-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.25;
+          tl.set(byId("p8-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p8-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p8-end"));
+          tl.set(byId("p8-end"), { autoAlpha: 1 }, Lt + 0.15);
+          rise(q(byId("p8-end"), ".p8-w"), Lt + 0.15, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post08"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

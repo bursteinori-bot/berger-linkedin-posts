@@ -1,0 +1,845 @@
+<!doctype html>
+<!--
+  post21-big-arrow — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 18.4s, silent. Motif: a giant arrow drawn on top of your screen.
+  Hook: a dialog needs a click, the agent only says so in a tiny terminal line. Signature: a sign pops, a giant
+  navy arrow draws to Allow, a ring draws around it, a cursor clicks through and the arrow removes itself.
+  Question: the real README screenshot, "an arrow says where to click, not whether you should".
+  Confetti: brand-coloured pieces shoot from both corners; three of them stretch onto the official logo's bar1, bar2
+  and B stem, swap to the real PNG pixels, and the logo builds from clipped PNG parts.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post21 big arrow</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #a21-root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --dlg: #f4f6f9;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --latin: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .a21-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .a21-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .a21-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        .a21-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+
+        /* ---------- the screen ---------- */
+        #a21-screen {
+          position: absolute;
+          left: 96px;
+          top: 300px;
+          width: 888px;
+          height: 640px;
+          border-radius: 28px;
+          background: var(--surface);
+          box-shadow: 0 24px 60px rgba(11, 22, 38, 0.1);
+        }
+        #a21-hint {
+          position: absolute;
+          left: 40px;
+          top: 34px;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 26px;
+          line-height: 1;
+          color: var(--soft);
+          white-space: nowrap;
+        }
+        #a21-hint-k {
+          display: inline-block;
+          width: 13px;
+          height: 26px;
+          margin-left: 2px;
+          vertical-align: -3px;
+          background: var(--soft);
+        }
+        #a21-dlg {
+          position: absolute;
+          left: 164px;
+          top: 150px;
+          width: 560px;
+          height: 250px;
+          border-radius: 22px;
+          background: var(--dlg);
+          box-shadow: 0 14px 34px rgba(11, 22, 38, 0.12);
+          direction: ltr;
+          font-family: var(--latin);
+        }
+        #a21-dlg-t {
+          position: absolute;
+          left: 36px;
+          top: 34px;
+          font-weight: 700;
+          font-size: 28px;
+          line-height: 1;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        #a21-dlg-b {
+          position: absolute;
+          left: 36px;
+          top: 82px;
+          font-weight: 400;
+          font-size: 26px;
+          line-height: 1.3;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .a21-btn {
+          position: absolute;
+          top: 162px;
+          width: 150px;
+          height: 56px;
+          border-radius: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 600;
+          font-size: 24px;
+        }
+        #a21-cancel {
+          left: 212px;
+          background: var(--surface);
+          border: 2px solid var(--track);
+          color: var(--ink);
+        }
+        #a21-allow {
+          left: 378px;
+          background: var(--accent);
+          color: var(--surface);
+        }
+
+        /* ---------- arrow overlay ---------- */
+        #a21-arrow {
+          filter: drop-shadow(0 8px 12px rgba(11, 22, 38, 0.18));
+        }
+        .a21-edge {
+          fill: none;
+          stroke: var(--surface);
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .a21-ink {
+          fill: none;
+          stroke: var(--accent);
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        #a21-head polygon {
+          fill: var(--accent);
+          stroke: var(--surface);
+          stroke-width: 8;
+          stroke-linejoin: round;
+          paint-order: stroke;
+        }
+        #a21-sign {
+          position: absolute;
+          left: 128px;
+          top: 812px;
+          width: 340px;
+          height: 96px;
+          border-radius: 48px;
+          background: var(--accent);
+          border: 6px solid var(--surface);
+          box-shadow: 0 10px 22px rgba(11, 22, 38, 0.18);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          direction: rtl;
+          font-weight: 800;
+          font-size: 48px;
+          color: var(--surface);
+          white-space: nowrap;
+          transform-origin: 50% 0%;
+        }
+        #a21-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 44px;
+          height: 60px;
+          overflow: visible;
+          transform-origin: 0 0;
+        }
+        #a21-ripple {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          border: 5px solid var(--accent);
+        }
+
+        /* ---------- real screenshot ---------- */
+        #a21-shot {
+          position: absolute;
+          left: 160px;
+          top: 328px;
+          width: 760px;
+          height: 623px;
+          overflow: hidden;
+          border-radius: 24px;
+          box-shadow: 0 24px 60px rgba(11, 22, 38, 0.12);
+        }
+        #a21-shot-cam {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 760px;
+          height: 623px;
+          transform-origin: 60% 62%;
+        }
+        #a21-shot-cam img {
+          display: block;
+          width: 760px;
+          height: 623px;
+        }
+
+        /* ---------- confetti ---------- */
+        .a21-cf {
+          position: absolute;
+          left: 0;
+          top: 0;
+          transform-origin: 0 0;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .a21-w {
+          display: inline-block;
+        }
+        .a21-t {
+          position: absolute;
+          right: 80px;
+          top: 112px;
+          width: 920px;
+          direction: rtl;
+          text-align: right;
+        }
+        .a21-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .a21-la {
+          font-weight: 800;
+          font-size: 66px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .a21-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .a21-lb .a21-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .a21-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 46px;
+          color: var(--ink);
+          direction: ltr;
+        }
+
+        /* ---------- logo (in logo-image units) ---------- */
+        #a21-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #a21-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .a21-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .a21-end .a21-mask {
+          display: inline-block;
+        }
+        .a21-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="a21-root"
+        data-composition-id="post21"
+        data-start="0"
+        data-duration="18.4"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="a21-main" class="a21-main clip" data-start="0" data-duration="18.4" data-track-index="0">
+          <div class="a21-bg"></div>
+          <div class="a21-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span
+            ><span style="font-family: var(--latin); font-weight: 400">Allow abc</span
+            ><span style="font-family: var(--latin); font-weight: 600">Allow abc</span
+            ><span style="font-family: var(--latin); font-weight: 700">Allow abc</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- the screen with its dialog -->
+          <div id="a21-screen">
+            <div id="a21-hint"><span id="a21-hint-tx">please click Allow</span><span id="a21-hint-k"></span></div>
+            <div id="a21-dlg">
+              <div id="a21-dlg-t">Demo App</div>
+              <div id="a21-dlg-b">Allow access to your Downloads folder?</div>
+              <div id="a21-cancel" class="a21-btn">Cancel</div>
+              <div id="a21-allow" class="a21-btn">Allow</div>
+            </div>
+          </div>
+
+          <!-- real README screenshot -->
+          <div id="a21-shot">
+            <div id="a21-shot-cam">
+              <img src="../assets/repo/permissions.png" alt="bigarrow pointing at a permission dialog" />
+            </div>
+          </div>
+
+          <!-- the arrow, drawn over everything (screen coords) -->
+          <svg id="a21-arrow" class="a21-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="a21-ring-e" class="a21-edge" stroke-width="18" d="M 0 0" />
+            <path id="a21-ring-i" class="a21-ink" stroke-width="9" d="M 0 0" />
+            <path id="a21-shaft-e" class="a21-edge" stroke-width="50" d="M 0 0" />
+            <path id="a21-shaft-i" class="a21-ink" stroke-width="34" d="M 0 0" />
+            <g id="a21-head-pos">
+              <g id="a21-head"><polygon points="0,0 -82,-50 -82,50" /></g>
+            </g>
+          </svg>
+          <div id="a21-sign"><span>לחצו כאן</span></div>
+          <div id="a21-ripple"></div>
+          <svg id="a21-cursor" viewBox="0 0 44 60" aria-hidden="true">
+            <path d="M 3 3 L 3 47 L 14 37 L 22 55 L 30 51 L 22 34 L 37 34 Z" fill="#FFFFFF" stroke="#0B1626" stroke-width="3" stroke-linejoin="round" />
+          </svg>
+
+          <!-- confetti (built in script) -->
+          <div id="a21-confetti" class="a21-full" data-layout-allow-overflow="true"></div>
+
+          <!-- logo, in logo image px -->
+          <div id="a21-lock" data-layout-allow-overflow="true">
+            <svg id="a21-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="a21-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="a21-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="a21-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="a21-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="a21-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="a21-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="a21-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="a21-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="a21-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="a21-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="a21-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="a21-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="a21-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="a21-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="a21-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="a21-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="a21-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="a21-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="a21-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="a21-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="a21-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="a21-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="a21-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="a21-parts">
+                <g id="a21-pt-bar1"><use href="#a21-img" clip-path="url(#a21-c-bar1)" /></g>
+                <g id="a21-pt-bar2"><use href="#a21-img" clip-path="url(#a21-c-bar2)" /></g>
+                <g id="a21-pt-stem"><use href="#a21-img" clip-path="url(#a21-c-stem)" /></g>
+                <g id="a21-pt-bowl"><use href="#a21-img" clip-path="url(#a21-c-bowl)" /></g>
+                <g id="a21-pt-i"><use href="#a21-img" clip-path="url(#a21-c-i)" /></g>
+                <g id="a21-pt-bg0" class="a21-pt-berger"><use href="#a21-img" clip-path="url(#a21-c-bg0)" /></g>
+                <g id="a21-pt-bg1" class="a21-pt-berger"><use href="#a21-img" clip-path="url(#a21-c-bg1)" /></g>
+                <g id="a21-pt-bg2" class="a21-pt-berger"><use href="#a21-img" clip-path="url(#a21-c-bg2)" /></g>
+                <g id="a21-pt-bg3" class="a21-pt-berger"><use href="#a21-img" clip-path="url(#a21-c-bg3)" /></g>
+                <g id="a21-pt-bg4" class="a21-pt-berger"><use href="#a21-img" clip-path="url(#a21-c-bg4)" /></g>
+                <g id="a21-pt-bg5" class="a21-pt-berger"><use href="#a21-img" clip-path="url(#a21-c-bg5)" /></g>
+                <g id="a21-pt-cn0" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn0)" /></g>
+                <g id="a21-pt-cn1" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn1)" /></g>
+                <g id="a21-pt-cn2" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn2)" /></g>
+                <g id="a21-pt-cn3" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn3)" /></g>
+                <g id="a21-pt-cn4" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn4)" /></g>
+                <g id="a21-pt-cn5" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn5)" /></g>
+                <g id="a21-pt-cn6" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn6)" /></g>
+                <g id="a21-pt-cn7" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn7)" /></g>
+                <g id="a21-pt-cn8" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn8)" /></g>
+                <g id="a21-pt-cn9" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn9)" /></g>
+                <g id="a21-pt-cn10" class="a21-pt-cons"><use href="#a21-img" clip-path="url(#a21-c-cn10)" /></g>
+              </g>
+              <use id="a21-full" href="#a21-img" />
+            </svg>
+          </div>
+
+          <!-- Hebrew lines (one at a time) -->
+          <div id="a21-l1" class="a21-t">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-la"><span class="a21-w">הסוכן</span> <span class="a21-w">צריך</span> <span class="a21-w">שתלחצו</span> <span class="a21-w">על</span> <span class="a21-w">כפתור</span></div></div>
+          </div>
+          <div id="a21-l2" class="a21-t">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-la"><span class="a21-w">אבל</span> <span class="a21-w">כותב</span> <span class="a21-w">את</span> <span class="a21-w">זה</span> <span class="a21-w">בטרמינל</span></div></div>
+          </div>
+          <div id="a21-l3" class="a21-t">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-la"><span class="a21-w">אז</span> <span class="a21-w">הוא</span> <span class="a21-w">מצייר</span> <span class="a21-w">חץ</span> <span class="a21-w">ענק</span></div></div>
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-lb"><span class="a21-w">עם</span><bdi dir="ltr" class="a21-tool">big-arrow-on-the-screen</bdi></div></div>
+          </div>
+          <div id="a21-l4" class="a21-t">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-la"><span class="a21-w">חץ</span> <span class="a21-w">אומר</span> <span class="a21-w">איפה</span> <span class="a21-w">ללחוץ</span></div></div>
+          </div>
+          <div id="a21-l5" class="a21-t">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-la"><span class="a21-w">ולא</span> <span class="a21-w">אם</span> <span class="a21-w">בכלל</span> <span class="a21-w">כדאי</span></div></div>
+          </div>
+          <div id="a21-l6" class="a21-t">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-la"><span class="a21-w">וקונפטי</span> <span class="a21-w">כשהטסטים</span> <span class="a21-w">עוברים</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="a21-end" class="a21-end">
+            <div class="a21-mask" data-layout-allow-overflow="true"><div class="a21-end-line"><span class="a21-w">הקישורים</span> <span class="a21-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            soft: "#8493A8",
+            track: "#DCE2EA",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          // seeded PRNG (deterministic)
+          var seed = 21212121;
+          function rnd() {
+            seed = (seed + 0x6d2b79f5) | 0;
+            var t = seed;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          }
+          function lerp(a, b, t) {
+            return a + (b - a) * t;
+          }
+
+          // ---------- helpers ----------
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          function line(id, T, outAt) {
+            var box = byId(id);
+            var las = q(box, ".a21-la");
+            var lb = box.querySelector(".a21-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            rise(q(box, ".a21-la .a21-w"), T + 0.05, 0.07);
+            var outs = las.slice();
+            if (lb) {
+              rise(lb.querySelector(".a21-w"), T + 0.32, 0);
+              var chars = splitChars(lb.querySelector(".a21-tool"));
+              hidden(chars);
+              chars.forEach(function (c, i) {
+                tl.set(c, { autoAlpha: 1 }, T + 0.42 + i * 0.025);
+              });
+              outs.push(lb);
+            }
+            tl.to(outs, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+          }
+          function prepPath(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 40);
+            p.style.strokeDashoffset = L + 20;
+            return L;
+          }
+          function draw(p, at, dur, ease) {
+            prepPath(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power3.inOut" }, at);
+          }
+          function undraw(p, at, dur) {
+            var L = p.getTotalLength();
+            tl.to(p, { strokeDashoffset: L + 20, duration: dur, ease: "power2.in" }, at);
+            tl.set(p, { autoAlpha: 0 }, at + dur);
+          }
+
+          // ---------- geometry (screen px) ----------
+          // Allow button: screen 96,300 + dialog 164,150 + button 378,162 -> 638,612 .. 788,668
+          var ALLOW = { x: 638, y: 612, w: 150, h: 56 };
+          var TIP = { x: 700, y: 686 };
+          var ang = -38;
+          var rad = (ang * Math.PI) / 180;
+          var dir = { x: Math.cos(rad), y: Math.sin(rad) };
+          var E = { x: TIP.x - dir.x * 60, y: TIP.y - dir.y * 60 };
+          var c2 = { x: E.x - dir.x * 170, y: E.y - dir.y * 170 };
+          var START = { x: 330, y: 812 };
+          var shaftD =
+            "M " + START.x + " " + START.y +
+            " C " + START.x + " " + (START.y - 150) + ", " + c2.x.toFixed(1) + " " + c2.y.toFixed(1) + ", " + E.x.toFixed(1) + " " + E.y.toFixed(1);
+          ["a21-shaft-e", "a21-shaft-i"].forEach(function (id) {
+            byId(id).setAttribute("d", shaftD);
+          });
+          byId("a21-head-pos").setAttribute("transform", "translate(" + TIP.x + " " + TIP.y + ") rotate(" + ang + ")");
+          // ring: rounded rect around Allow, starting at the bottom middle (where the arrow lands)
+          var pad = 14;
+          var rx0 = ALLOW.x - pad;
+          var ry0 = ALLOW.y - pad;
+          var rw = ALLOW.w + 2 * pad;
+          var rh = ALLOW.h + 2 * pad;
+          var rr = 22;
+          var ringD =
+            "M " + (rx0 + rw / 2) + " " + (ry0 + rh) +
+            " H " + (rx0 + rr) + " A " + rr + " " + rr + " 0 0 1 " + rx0 + " " + (ry0 + rh - rr) +
+            " V " + (ry0 + rr) + " A " + rr + " " + rr + " 0 0 1 " + (rx0 + rr) + " " + ry0 +
+            " H " + (rx0 + rw - rr) + " A " + rr + " " + rr + " 0 0 1 " + (rx0 + rw) + " " + (ry0 + rr) +
+            " V " + (ry0 + rh - rr) + " A " + rr + " " + rr + " 0 0 1 " + (rx0 + rw - rr) + " " + (ry0 + rh) + " Z";
+          ["a21-ring-e", "a21-ring-i"].forEach(function (id) {
+            byId(id).setAttribute("d", ringD);
+          });
+
+          var screen = byId("a21-screen");
+          var dlg = byId("a21-dlg");
+          var allow = byId("a21-allow");
+          var hintChars = splitChars(byId("a21-hint-tx"));
+          var hintK = byId("a21-hint-k");
+          var sign = byId("a21-sign");
+          var head = byId("a21-head");
+          var cursor = byId("a21-cursor");
+          var ripple = byId("a21-ripple");
+          var shot = byId("a21-shot");
+
+          // ---------- initial state ----------
+          hidden([sign, cursor, ripple, shot, byId("a21-end")]);
+          hidden(hintChars);
+          hidden(hintK);
+          gsap.set(head, { scale: 0, svgOrigin: "0 0" });
+          var parts = q(byId("a21-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("a21-full"));
+
+          // =====================================================
+          // HOOK 0 – 3.5 : a dialog waits; the agent only whispers in a terminal line
+          // =====================================================
+          tl.fromTo(screen, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: "expo.out" }, 0.05);
+          tl.fromTo(dlg, { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.55, ease: "back.out(1.6)" }, 0.45);
+          line("a21-l1", 0.15, 1.75);
+          line("a21-l2", 1.9, 3.35);
+          var hT = 2.05;
+          tl.set(hintK, { autoAlpha: 1 }, hT);
+          hintChars.forEach(function (c, i) {
+            tl.set(c, { autoAlpha: 1 }, hT + 0.1 + i * 0.045);
+          });
+          var hEnd = hT + 0.1 + hintChars.length * 0.045;
+          [0, 1, 2, 3, 4, 5].forEach(function (k) {
+            tl.set(hintK, { autoAlpha: k % 2 === 0 ? 0 : 1 }, hEnd + 0.3 + k * 0.3);
+          });
+
+          // =====================================================
+          // SIGNATURE 3.5 – 8.0 : the giant arrow
+          // =====================================================
+          line("a21-l3", 3.55, 7.75);
+          var A = 3.9;
+          tl.fromTo(sign, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(2.2)" }, A);
+          draw(byId("a21-shaft-e"), A + 0.25, 0.75, "power3.inOut");
+          draw(byId("a21-shaft-i"), A + 0.25, 0.75, "power3.inOut");
+          tl.to(head, { scale: 1, duration: 0.42, ease: "back.out(3)" }, A + 0.88);
+          draw(byId("a21-ring-e"), A + 1.0, 0.5, "power2.inOut");
+          draw(byId("a21-ring-i"), A + 1.0, 0.5, "power2.inOut");
+          // two gentle pulses of the head
+          tl.to(head, { scale: 1.16, duration: 0.22, ease: "power2.out" }, A + 1.55);
+          tl.to(head, { scale: 1, duration: 0.35, ease: "power2.inOut" }, A + 1.77);
+          tl.to(head, { scale: 1.16, duration: 0.22, ease: "power2.out" }, A + 2.15);
+          tl.to(head, { scale: 1, duration: 0.35, ease: "power2.inOut" }, A + 2.37);
+          // a cursor comes in and clicks through
+          gsap.set(cursor, { x: 940, y: 960 });
+          tl.set(cursor, { autoAlpha: 1 }, A + 1.7);
+          tl.to(cursor, { x: 716, y: 630, duration: 0.85, ease: "power3.inOut" }, A + 1.7);
+          var CL = A + 2.65;
+          tl.to(cursor, { scale: 0.86, duration: 0.08, ease: "power2.out" }, CL);
+          tl.to(cursor, { scale: 1, duration: 0.2, ease: "power2.out" }, CL + 0.08);
+          tl.to(allow, { backgroundColor: C.navy, scale: 0.96, duration: 0.08, ease: "power2.out" }, CL);
+          tl.to(allow, { scale: 1, duration: 0.2, ease: "power2.out" }, CL + 0.08);
+          gsap.set(ripple, { x: 716 - 60, y: 630 - 60 });
+          tl.fromTo(ripple, { scale: 0.2, autoAlpha: 0.9 }, { scale: 1, autoAlpha: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, CL);
+          // the arrow removes itself
+          var GONE = CL + 0.3;
+          tl.to(head, { scale: 0, duration: 0.25, ease: "power2.in" }, GONE);
+          undraw(byId("a21-shaft-e"), GONE + 0.05, 0.45);
+          undraw(byId("a21-shaft-i"), GONE + 0.05, 0.45);
+          tl.to([byId("a21-ring-e"), byId("a21-ring-i")], { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, GONE);
+          tl.to(sign, { scale: 0.5, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, GONE + 0.35);
+          tl.to(dlg, { scale: 0.92, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, GONE + 0.2);
+          tl.to(cursor, { x: 860, y: 1120, duration: 0.6, ease: "power2.in" }, GONE + 0.45);
+
+          // =====================================================
+          // QUESTION 8.0 – 11.4 : the real thing, and the real question
+          // =====================================================
+          var Q = 7.85;
+          tl.to(screen, { scale: 0.94, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, Q);
+          tl.set(shot, { autoAlpha: 1 }, Q + 0.3);
+          tl.fromTo(shot, { y: 80, scale: 0.96 }, { y: 0, scale: 1, duration: 0.8, ease: "expo.out", immediateRender: false }, Q + 0.3);
+          tl.fromTo(shot, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out", immediateRender: false }, Q + 0.3);
+          tl.fromTo(byId("a21-shot-cam"), { scale: 1 }, { scale: 1.08, duration: 3.2, ease: "sine.inOut" }, Q + 0.3);
+          line("a21-l4", 8.3, 9.75);
+          line("a21-l5", 9.9, 11.25);
+          tl.to(shot, { y: 120, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 11.3);
+
+          // =====================================================
+          // CONFETTI 11.5 – 14.4
+          // =====================================================
+          line("a21-l6", 11.55, 14.2);
+          var cfBox = byId("a21-confetti");
+          var COLS = [C.accent, C.grey, C.navy, C.accentTint, C.soft, C.accent];
+          var B0 = 11.75;
+          var N = 84;
+          for (var i = 0; i < N; i += 1) {
+            var left = i % 2 === 0;
+            var piece = document.createElement("div");
+            piece.className = "a21-cf";
+            var long = rnd() < 0.6;
+            var w = long ? 12 : 16;
+            var h = long ? 26 : 16;
+            piece.style.width = w + "px";
+            piece.style.height = h + "px";
+            piece.style.background = COLS[Math.floor(rnd() * COLS.length)];
+            cfBox.appendChild(piece);
+            var x0 = left ? lerp(-20, 40, rnd()) : lerp(1040, 1100, rnd());
+            var y0 = lerp(1080, 1120, rnd());
+            var xA = left ? lerp(120, 760, rnd()) : lerp(320, 960, rnd());
+            var yA = lerp(240, 640, rnd());
+            var xB = xA + lerp(-120, 120, rnd());
+            var t0 = B0 + rnd() * 0.45;
+            var up = lerp(0.6, 0.9, rnd());
+            var down = lerp(1.3, 1.9, rnd());
+            var rot = lerp(-540, 540, rnd());
+            gsap.set(piece, { x: x0, y: y0, rotation: rnd() * 180, autoAlpha: 0 });
+            tl.set(piece, { autoAlpha: 1 }, t0);
+            tl.to(piece, { x: xA, duration: up, ease: "power2.out" }, t0);
+            tl.to(piece, { y: yA, duration: up, ease: "power3.out" }, t0);
+            tl.to(piece, { x: xB, duration: down, ease: "sine.inOut" }, t0 + up);
+            tl.to(piece, { y: 1140, duration: down, ease: "power2.in" }, t0 + up);
+            tl.to(piece, { rotation: "+=" + rot, duration: up + down, ease: "none" }, t0);
+          }
+
+          // three special pieces: launched with the rest, they hover and become the logo bars
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var lock = byId("a21-lock");
+          gsap.set(lock, { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var SPEC = [
+            { col: C.grey, x0: -10, xA: 300, yA: 360, xB: 330, yB: 560, rot: 300 },
+            { col: C.grey, x0: 1090, xA: 760, yA: 300, xB: 700, yB: 520, rot: -260 },
+            { col: C.navy, x0: 1090, xA: 600, yA: 250, xB: 560, yB: 470, rot: 410 },
+          ];
+          var specs = SPEC.map(function (sp, k) {
+            var p = document.createElement("div");
+            p.className = "a21-cf";
+            p.style.width = "16px";
+            p.style.height = "28px";
+            p.style.background = sp.col;
+            cfBox.appendChild(p);
+            var t0 = B0 + 0.12 + k * 0.1;
+            gsap.set(p, { x: sp.x0, y: 1100, rotation: 30, autoAlpha: 0 });
+            tl.set(p, { autoAlpha: 1 }, t0);
+            tl.to(p, { x: sp.xA, y: sp.yA, duration: 0.8, ease: "power3.out" }, t0);
+            tl.to(p, { x: sp.xB, y: sp.yB, duration: 1.6, ease: "sine.inOut" }, t0 + 0.8);
+            tl.to(p, { rotation: 30 + sp.rot, duration: 2.4, ease: "power1.out" }, t0);
+            return p;
+          });
+
+          // =====================================================
+          // RESOLVE : three pieces stretch onto the logo's bar1, bar2 and B stem, cut to the real PNG
+          // =====================================================
+          var R = 14.4;
+          specs.forEach(function (p, b) {
+            tl.to(
+              p,
+              {
+                x: LOGO.x + LOGO.s * RECT[b].x,
+                y: LOGO.y + LOGO.s * RECT[b].y,
+                scaleX: (LOGO.s * RECT[b].w) / 16,
+                scaleY: (LOGO.s * RECT[b].h) / 28,
+                rotation: 0,
+                backgroundColor: b === 2 ? C.navy : C.grey,
+                duration: 0.85,
+                ease: "expo.inOut",
+              },
+              R + b * 0.04,
+            );
+          });
+          var Lt = R + 0.95;
+          tl.set(specs, { autoAlpha: 0 }, Lt);
+          tl.set([byId("a21-pt-bar1"), byId("a21-pt-bar2"), byId("a21-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("a21-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("a21-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          var bergerParts = q(byId("a21-parts"), ".a21-pt-berger");
+          var consParts = q(byId("a21-parts"), ".a21-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("a21-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("a21-parts"), { autoAlpha: 0 }, F);
+          tl.set(byId("a21-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("a21-end"), ".a21-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post21"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

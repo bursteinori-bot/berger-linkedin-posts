@@ -1,0 +1,204 @@
+<title>פוסטים ללינקדאין</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Heebo:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; an index of post numbers up top, then one draft card per post with copy, count, and a fold-out of sources and checks */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --fg: #1b2430;
+  --muted: #5b6878;
+  --line: #d5dce4;
+  --accent: #2f5d8a;
+  --accent-ink: #ffffff;
+  --warn-bg: #fff4e0;
+  --warn-fg: #7a4b00;
+  --ok: #2e7d4f;
+  --display: "Rubik", "Heebo", system-ui, sans-serif;
+  --body: "Heebo", "Rubik", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d; --surface: #1b222b; --fg: #e6ebf1; --muted: #9aa7b6; --line: #2d3742;
+    --accent: #7fb0e0; --accent-ink: #0f1620; --warn-bg: #3a2c12; --warn-fg: #f2c879; --ok: #6cc596;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171d; --surface: #1b222b; --fg: #e6ebf1; --muted: #9aa7b6; --line: #2d3742;
+  --accent: #7fb0e0; --accent-ink: #0f1620; --warn-bg: #3a2c12; --warn-fg: #f2c879; --ok: #6cc596;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.wrap {
+  max-width: 680px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 6vw, 34px); line-height: 1.2; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; }
+
+nav.index { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+nav.index a {
+  display: flex; gap: 8px; align-items: baseline;
+  padding: 8px 10px; border-radius: 8px;
+  color: var(--fg); text-decoration: none; font-size: 14px; line-height: 1.35;
+  border: 1px solid var(--line); background: var(--surface); min-width: 0;
+}
+nav.index a:hover { border-color: var(--accent); }
+nav.index a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+nav.index .n { font-family: var(--mono); color: var(--muted); font-size: 12px; flex: none; font-variant-numeric: tabular-nums; }
+
+.posts { display: flex; flex-direction: column; gap: 28px; }
+article.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; scroll-margin-top: 16px; }
+.head { padding: 14px 18px 0; display: flex; gap: 10px; align-items: baseline; }
+.head .n { font-family: var(--mono); color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; flex: none; }
+.head h2 { font-family: var(--display); font-weight: 500; font-size: 18px; margin: 0; line-height: 1.35; text-wrap: balance; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.count { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.over { color: var(--warn-fg); }
+button.copy { font-family: var(--display); font-weight: 500; font-size: 15px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+button.copy:hover { filter: brightness(1.08); }
+button.copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button.copy.done { background: var(--ok); }
+.post { padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.post p { margin: 0; unicode-bidi: plaintext; text-align: start; overflow-wrap: anywhere; min-height: 1.6em; }
+.post p.num { font-weight: 500; margin-top: 6px; }
+.post a, .meta a { color: var(--accent); font-family: var(--mono); font-size: 13.5px; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); overflow-wrap: anywhere; }
+.post a:hover, .meta a:hover { border-bottom-color: var(--accent); }
+.fold { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 12px; color: var(--muted); }
+.fold::before, .fold::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+details.meta { border-top: 1px solid var(--line); padding: 10px 18px 14px; }
+details.meta summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+details.meta summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.meta h3 { font-family: var(--display); font-weight: 500; font-size: 14px; margin: 12px 0 6px; }
+.meta ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.meta li { unicode-bidi: plaintext; text-align: start; }
+.checkbox { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
+.checkbox ul { color: var(--warn-fg); }
+.checkbox h3 { margin-top: 0; }
+.brand { display: block; width: 200px; max-width: 60%; height: auto; margin-bottom: 18px; }
+.media { padding: 14px 18px 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.media video { width: 100%; max-width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--bg); display: block; }
+.media a.download { font-size: 14px; color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.media a.download:hover { border-bottom-color: var(--accent); }
+.media a.download:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.top { font-size: 13px; color: var(--muted); text-decoration: none; align-self: flex-start; }
+</style>
+
+<div class="wrap">
+  <header>
+    __LOGO__
+    <div class="eyebrow">__COUNT__ פוסטים · 06.12.2026</div>
+    <h1>פוסטים ללינקדאין</h1>
+    <p class="sub">טיוטות לפוסטים בלינקדאין על פרויקטים סביב Claude ו-AI. לכל פוסט יש כפתור העתקה, ומתחתיו המקורות ומה כדאי לבדוק לפני פרסום.</p>
+  </header>
+  <nav class="index" id="index" aria-label="רשימת הפוסטים"></nav>
+  <div class="posts" id="posts"></div>
+</div>
+
+<script>
+const POSTS = __POSTS_JSON__;
+const idx = document.getElementById('index');
+const list = document.getElementById('posts');
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function copyText(btn, text, bodyEl) {
+  const label = 'העתק את הפוסט';
+  const ok = () => {
+    btn.textContent = 'הועתק'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 2000);
+  };
+  const fallback = () => {
+    const r = document.createRange(); r.selectNodeContents(bodyEl);
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    btn.textContent = 'הטקסט מסומן, אפשר להעתיק';
+  };
+  try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+}
+
+POSTS.forEach(p => {
+  const id = 'p' + p.num;
+  const a = el('a'); a.href = '#' + id;
+  a.append(el('span', 'n', p.num), el('span', null, p.title));
+  idx.appendChild(a);
+
+  const card = el('article', 'card'); card.id = id;
+  const head = el('div', 'head');
+  head.append(el('span', 'n', p.num), el('h2', null, p.title));
+  card.appendChild(head);
+
+  const bar = el('div', 'toolbar');
+  const btn = el('button', 'copy', 'העתק את הפוסט'); btn.type = 'button'; btn.id = 'copy-' + p.num;
+  const count = el('span', 'count', p.post.length.toLocaleString('he-IL') + ' / 3,000 תווים');
+  if (p.post.length > 3000) count.classList.add('over');
+  bar.append(btn, count);
+  card.appendChild(bar);
+
+  if (p.video) {
+    const wrap = el('div', 'media');
+    const v = el('video');
+    v.src = p.video; v.controls = true; v.muted = true; v.playsInline = true; v.loop = true;
+    v.preload = 'metadata';
+    if (p.poster) v.poster = p.poster;
+    v.setAttribute('aria-label', 'סרטון לפוסט ' + p.num);
+    wrap.appendChild(v);
+    const dl = el('a', 'download', 'הורדת הסרטון');
+    dl.href = p.video; dl.setAttribute('download', 'post' + p.num + '.mp4');
+    wrap.appendChild(dl);
+    card.appendChild(wrap);
+  }
+
+  const body = el('div', 'post');
+  p.post.split('\n').forEach((line, i) => {
+    const para = el('p');
+    line.split(/(https?:\/\/\S+)/).forEach(part => {
+      if (/^https?:\/\//.test(part)) {
+        const l = el('a', null, part.replace(/^https:\/\//, ''));
+        l.href = part; l.target = '_blank'; l.rel = 'noopener';
+        para.appendChild(l);
+      } else if (part) {
+        para.appendChild(document.createTextNode(part));
+      }
+    });
+    if (/^\d+\.\s/.test(line)) para.className = 'num';
+    body.appendChild(para);
+    if (i === 0) body.appendChild(el('div', 'fold', 'בערך כאן לינקדאין קוטע עם "עוד"'));
+  });
+  card.appendChild(body);
+  btn.addEventListener('click', () => copyText(btn, p.post, body));
+
+  if (p.sources_html.length || p.check_html.length) {
+    const d = el('details', 'meta');
+    d.appendChild(el('summary', null, 'מקורות ומה לבדוק'));
+    if (p.check_html.length) {
+      const box = el('div', 'checkbox');
+      box.appendChild(el('h3', null, 'לבדוק לפני פרסום'));
+      const ul = el('ul'); p.check_html.forEach(h => { const li = el('li'); li.innerHTML = h; ul.appendChild(li); });
+      box.appendChild(ul); d.appendChild(box);
+    }
+    if (p.sources_html.length) {
+      d.appendChild(el('h3', null, 'מקורות'));
+      const ul = el('ul'); p.sources_html.forEach(h => { const li = el('li'); li.innerHTML = h; ul.appendChild(li); });
+      d.appendChild(ul);
+    }
+    card.appendChild(d);
+  }
+  list.appendChild(card);
+});
+</script>

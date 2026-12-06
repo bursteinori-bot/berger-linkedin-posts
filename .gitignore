@@ -1,0 +1,15 @@
+# generated site (rebuild with tools/build_site.py)
+site/
+
+# video renders: keep only the final video and its frame sheet
+videos/*/renders/*
+!videos/*/renders/post*-final.mp4
+!videos/*/renders/contact.png
+
+# local tool state
+videos/*/.hyperframes/
+videos/*/assets/brand/old-redraw/
+node_modules/
+.vercel/
+.DS_Store
+__pycache__/

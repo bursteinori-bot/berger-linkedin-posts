@@ -1,0 +1,832 @@
+<!doctype html>
+<!--
+  post02-token-savers — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19s, silent. Central idea: the number a token saver shows is not the bill.
+  One chart language: a savings bar promised at 90% falls to the measured 5% (Claude) and drops below zero
+  for DeepSeek while rtk itself reported 89%. caveman: two horizontal bars that barely differ from "be brief".
+  Takeaway: measure dollars with ccusage; its three measurement bars land on the official logo's bar1, bar2
+  and B stem and are swapped, same frame, for clipped parts of assets/brand/logo-official-transparent.png.
+  Numbers: posts/02-token-savers.md sources (Quesma blog, HN 47954745, rtk README).
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post02 token savers</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --sans: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p2-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p2-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p2-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        .p2-abs {
+          position: absolute;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p2-w {
+          display: inline-block;
+        }
+        .p2-t {
+          position: absolute;
+          right: 96px;
+          top: 112px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p2-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p2-la {
+          font-weight: 800;
+          font-size: 72px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p2-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 16px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p2-lb .p2-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p2-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .p2-lb .p2-tool {
+          font-size: 46px;
+        }
+        .p2-lb .p2-sans {
+          font-family: var(--sans);
+          font-weight: 500;
+          color: var(--ink);
+        }
+        .p2-la bdi {
+          font-family: var(--sans);
+          font-weight: 700;
+        }
+
+        /* ---------- savings chart (S1, S2) ---------- */
+        #p2-base {
+          left: 150px;
+          top: 819px;
+          width: 780px;
+          height: 4px;
+          background: var(--soft);
+          transform-origin: 100% 50%;
+        }
+        .p2-ghost {
+          border: 4px dashed var(--soft);
+          transform-origin: 50% 100%;
+        }
+        #p2-ga {
+          left: 690px;
+          top: 424px;
+          width: 160px;
+          height: 396px;
+        }
+        #p2-gb {
+          left: 330px;
+          top: 428.4px;
+          width: 160px;
+          height: 391.6px;
+        }
+        #p2-ba {
+          left: 690px;
+          top: 424px;
+          width: 160px;
+          height: 396px;
+          background: var(--accent);
+          transform-origin: 50% 100%;
+        }
+        #p2-bneg {
+          left: 330px;
+          top: 823px;
+          width: 160px;
+          height: 22px;
+          background: var(--red);
+          transform-origin: 50% 0%;
+        }
+        .p2-val {
+          width: 240px;
+          text-align: center;
+          font-family: var(--sans);
+          font-weight: 700;
+          font-size: 64px;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          direction: ltr;
+          white-space: nowrap;
+        }
+        #p2-va {
+          left: 650px;
+          top: 346px;
+          color: var(--ink);
+        }
+        #p2-va-ghost {
+          left: 650px;
+          top: 346px;
+          color: var(--soft);
+        }
+        #p2-vb-ghost {
+          left: 290px;
+          top: 350px;
+          color: var(--soft);
+        }
+        #p2-vb {
+          left: 66px;
+          top: 806px;
+          width: 240px;
+          text-align: right;
+          font-size: 52px;
+          color: var(--red);
+        }
+        .p2-name {
+          top: 858px;
+          width: 340px;
+          height: 56px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 14px;
+          direction: ltr;
+          font-family: var(--sans);
+          font-weight: 500;
+          font-size: 40px;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p2-name svg {
+          width: 38px;
+          height: 38px;
+          fill: var(--ink);
+        }
+        #p2-na {
+          left: 600px;
+        }
+        #p2-nb {
+          left: 240px;
+        }
+        #p2-promise {
+          left: 600px;
+          top: 858px;
+          width: 340px;
+          text-align: center;
+          direction: rtl;
+          font-weight: 500;
+          font-size: 40px;
+          line-height: 56px;
+          color: var(--muted);
+        }
+
+        /* ---------- caveman (S3) ---------- */
+        .p2-rowlab {
+          right: 96px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 44px;
+          line-height: 1;
+          color: var(--ink);
+          direction: ltr;
+          white-space: nowrap;
+        }
+        #p2-l1 {
+          top: 496px;
+        }
+        #p2-l2 {
+          top: 690px;
+        }
+        .p2-hbar {
+          right: 96px;
+          height: 84px;
+          transform-origin: 100% 50%;
+        }
+        #p2-h1 {
+          top: 552px;
+          width: 597.3px;
+          background: var(--soft);
+        }
+        #p2-h2 {
+          top: 746px;
+          width: 571.5px;
+          background: var(--accent);
+        }
+        #p2-h2r {
+          right: 667.5px;
+          top: 746px;
+          width: 68.5px;
+          height: 84px;
+          background: var(--accent-tint);
+          transform-origin: 100% 50%;
+        }
+        .p2-hval {
+          font-family: var(--sans);
+          font-weight: 700;
+          font-size: 58px;
+          line-height: 84px;
+          color: var(--ink);
+          direction: ltr;
+          white-space: nowrap;
+          text-align: right;
+          width: 300px;
+        }
+        #p2-v1 {
+          right: 717.3px;
+          top: 552px;
+          color: var(--muted);
+        }
+        #p2-v2 {
+          right: 760px;
+          top: 746px;
+          color: var(--accent);
+        }
+        #p2-mark {
+          left: 384.7px;
+          top: 532px;
+          width: 0;
+          height: 320px;
+          border-left: 4px dashed var(--ink);
+          transform-origin: 50% 0%;
+        }
+        #p2-cap {
+          right: 96px;
+          top: 880px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+          font-size: 36px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+
+        /* ---------- ccusage (S4) ---------- */
+        #p2-cmd {
+          left: 0;
+          top: 430px;
+          width: 1080px;
+          text-align: center;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 88px;
+          line-height: 1;
+          white-space: nowrap;
+          color: var(--ink);
+        }
+        #p2-cmd .p2-dim {
+          color: var(--soft);
+        }
+        #p2-caret {
+          display: inline-block;
+          width: 7px;
+          height: 0.9em;
+          margin-left: 4px;
+          vertical-align: -0.1em;
+          background: var(--ink);
+        }
+        .p2-mb {
+          transform-origin: 0% 100%;
+        }
+        #p2-m1,
+        #p2-m2 {
+          background: var(--logo-grey);
+        }
+        #p2-m3 {
+          background: var(--logo-navy);
+        }
+
+        /* ---------- logo ---------- */
+        #p2-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #p2-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .p2-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p2-end .p2-mask {
+          display: inline-block;
+        }
+        .p2-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post02"
+        data-start="0"
+        data-duration="19"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p2-main" class="p2-main clip" data-start="0" data-duration="19" data-track-index="0">
+          <div class="p2-bg"></div>
+          <div class="p2-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-family: var(--sans); font-weight: 500">abc 0123</span
+            ><span style="font-family: var(--sans); font-weight: 700">abc 0123</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- S1/S2 savings chart -->
+          <div id="p2-chart">
+            <div id="p2-ga" class="p2-abs p2-ghost"></div>
+            <div id="p2-gb" class="p2-abs p2-ghost"></div>
+            <div id="p2-ba" class="p2-abs"></div>
+            <div id="p2-bneg" class="p2-abs"></div>
+            <div id="p2-base" class="p2-abs"></div>
+            <div id="p2-va-ghost" class="p2-abs p2-val">90%</div>
+            <div id="p2-va" class="p2-abs p2-val">90%</div>
+            <div id="p2-vb-ghost" class="p2-abs p2-val">89%</div>
+            <div id="p2-vb" class="p2-abs p2-val">−5%</div>
+            <div id="p2-promise" class="p2-abs"><span class="p2-w">ההבטחה</span></div>
+            <div id="p2-na" class="p2-abs p2-name"><svg viewBox="0 0 24 24" aria-label="claude"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" /></svg><span>Claude</span></div>
+            <div id="p2-nb" class="p2-abs p2-name"><svg viewBox="0 0 24 24" aria-label="deepseek"><path d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45" /></svg><span>DeepSeek</span></div>
+          </div>
+
+          <!-- S3 caveman vs "be brief" (average output tokens) -->
+          <div id="p2-cave">
+            <div id="p2-l1" class="p2-abs p2-rowlab">be brief</div>
+            <div id="p2-l2" class="p2-abs p2-rowlab">caveman</div>
+            <div id="p2-h1" class="p2-abs p2-hbar"></div>
+            <div id="p2-h2" class="p2-abs p2-hbar"></div>
+            <div id="p2-h2r" class="p2-abs"></div>
+            <div id="p2-v1" class="p2-abs p2-hval">419</div>
+            <div id="p2-v2" class="p2-abs p2-hval">401–449</div>
+            <div id="p2-mark" class="p2-abs"></div>
+            <div id="p2-cap" class="p2-abs"><span class="p2-w">טוקנים</span> <span class="p2-w">בתשובה,</span> <span class="p2-w">לפי</span> <span class="p2-w">בנצ'מרק</span> <span class="p2-w">ב-<bdi dir="ltr">Hacker News</bdi></span></div>
+          </div>
+
+          <!-- S4 ccusage + its measurement bars (logo-bar proportions) -->
+          <div id="p2-cmd" class="p2-abs"><span class="p2-ch p2-dim">n</span><span class="p2-ch p2-dim">p</span><span class="p2-ch p2-dim">x</span><span class="p2-ch">&nbsp;</span><span class="p2-ch">c</span><span class="p2-ch">c</span><span class="p2-ch">u</span><span class="p2-ch">s</span><span class="p2-ch">a</span><span class="p2-ch">g</span><span class="p2-ch">e</span><span id="p2-caret"></span></div>
+          <div id="p2-m1" class="p2-abs p2-mb"></div>
+          <div id="p2-m2" class="p2-abs p2-mb"></div>
+          <div id="p2-m3" class="p2-abs p2-mb"></div>
+
+          <!-- the official logo (clipped parts of the PNG, then the whole PNG) -->
+          <div id="p2-lock" data-layout-allow-overflow="true">
+            <svg id="p2-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p2-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p2-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p2-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p2-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p2-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p2-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p2-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p2-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p2-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p2-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p2-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p2-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p2-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p2-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p2-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p2-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p2-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p2-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p2-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p2-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p2-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p2-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p2-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p2-parts">
+                <g id="p2-pt-bar1"><use href="#p2-img" clip-path="url(#p2-c-bar1)" /></g>
+                <g id="p2-pt-bar2"><use href="#p2-img" clip-path="url(#p2-c-bar2)" /></g>
+                <g id="p2-pt-stem"><use href="#p2-img" clip-path="url(#p2-c-stem)" /></g>
+                <g id="p2-pt-bowl"><use href="#p2-img" clip-path="url(#p2-c-bowl)" /></g>
+                <g id="p2-pt-i"><use href="#p2-img" clip-path="url(#p2-c-i)" /></g>
+                <g id="p2-pt-bg0" class="p2-pt-berger"><use href="#p2-img" clip-path="url(#p2-c-bg0)" /></g>
+                <g id="p2-pt-bg1" class="p2-pt-berger"><use href="#p2-img" clip-path="url(#p2-c-bg1)" /></g>
+                <g id="p2-pt-bg2" class="p2-pt-berger"><use href="#p2-img" clip-path="url(#p2-c-bg2)" /></g>
+                <g id="p2-pt-bg3" class="p2-pt-berger"><use href="#p2-img" clip-path="url(#p2-c-bg3)" /></g>
+                <g id="p2-pt-bg4" class="p2-pt-berger"><use href="#p2-img" clip-path="url(#p2-c-bg4)" /></g>
+                <g id="p2-pt-bg5" class="p2-pt-berger"><use href="#p2-img" clip-path="url(#p2-c-bg5)" /></g>
+                <g id="p2-pt-cn0" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn0)" /></g>
+                <g id="p2-pt-cn1" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn1)" /></g>
+                <g id="p2-pt-cn2" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn2)" /></g>
+                <g id="p2-pt-cn3" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn3)" /></g>
+                <g id="p2-pt-cn4" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn4)" /></g>
+                <g id="p2-pt-cn5" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn5)" /></g>
+                <g id="p2-pt-cn6" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn6)" /></g>
+                <g id="p2-pt-cn7" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn7)" /></g>
+                <g id="p2-pt-cn8" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn8)" /></g>
+                <g id="p2-pt-cn9" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn9)" /></g>
+                <g id="p2-pt-cn10" class="p2-pt-cons"><use href="#p2-img" clip-path="url(#p2-c-cn10)" /></g>
+              </g>
+              <use id="p2-full" href="#p2-img" />
+            </svg>
+
+          </div>
+
+          <!-- text lines (one at a time) -->
+          <div id="p2-t1" class="p2-t">
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-la"><span class="p2-w">עד</span> <span class="p2-w">90%</span> <span class="p2-w">פחות</span> <span class="p2-w">טוקנים</span></div></div>
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-lb"><span class="p2-w">לפי</span><span class="p2-w">המפתחים</span><span class="p2-w">של</span><bdi dir="ltr" class="p2-tool">rtk</bdi></div></div>
+          </div>
+          <div id="p2-t2" class="p2-t">
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-la"><span class="p2-w">במדידה</span> <span class="p2-w">על</span> <span class="p2-w">החשבון</span> <span class="p2-w">עצמו</span></div></div>
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-lb"><span class="p2-w">בבדיקה</span><span class="p2-w">של</span><bdi dir="ltr" class="p2-w p2-sans">Quesma</bdi><span class="p2-w">על</span><span class="p2-w">1,740</span><span class="p2-w">ניסיונות</span></div></div>
+          </div>
+          <div id="p2-t3" class="p2-t">
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-la"><span class="p2-w">ועם</span> <bdi dir="ltr" class="p2-w">DeepSeek</bdi> <span class="p2-w">החשבון</span> <span class="p2-w">עלה</span></div></div>
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-lb"><span class="p2-w">בזמן</span><span class="p2-w">ש-<bdi dir="ltr" class="p2-tool">rtk</bdi></span><span class="p2-w">דיווח</span><span class="p2-w">על</span><span class="p2-w">89%</span><span class="p2-w">חיסכון</span></div></div>
+          </div>
+          <div id="p2-t4" class="p2-t">
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-la"><span class="p2-w">גם</span> <span class="p2-w">עם</span> <bdi dir="ltr" class="p2-w">caveman</bdi> <span class="p2-w">זה</span> <span class="p2-w">דומה</span></div></div>
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-lb"><span class="p2-w">כמעט</span><span class="p2-w">כמו</span><span class="p2-w">לבקש</span><bdi dir="ltr" class="p2-tool">be brief</bdi></div></div>
+          </div>
+          <div id="p2-t5" class="p2-t">
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-la"><span class="p2-w">תשוו</span> <span class="p2-w">דולרים,</span> <span class="p2-w">לא</span> <span class="p2-w">אחוזים</span></div></div>
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-lb"><span class="p2-w">שבוע</span><span class="p2-w">בלי</span><span class="p2-w">הכלי</span><span class="p2-w">ושבוע</span><span class="p2-w">איתו</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p2-end" class="p2-end">
+            <div class="p2-mask" data-layout-allow-overflow="true"><div class="p2-end-line"><span class="p2-w">הקישורים</span> <span class="p2-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            ink: "#0B1626",
+            accent: "#1F4570",
+            soft: "#8493A8",
+            red: "#D8343A",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          // ---------- helpers ----------
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          // RTL text block: words rise right-to-left (DOM order = reading order), exit upward
+          function textIn(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".p2-la");
+            var lb = box.querySelector(".p2-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(la, ".p2-w"), T + 0.05, 0.07);
+            rise(q(lb, ".p2-w, .p2-tool"), T + 0.3, 0.05);
+            tl.to([la, lb], { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+          function fmtPct(v) {
+            return Math.round(v) + "%";
+          }
+          // seek-safe counter: one discrete set per frame, eased like the motion it follows
+          function counter(el, from, to, at, dur, ease, fmt) {
+            var e = gsap.parseEase(ease);
+            var n = Math.max(1, Math.round(dur * 30));
+            for (var i = 1; i <= n; i += 1) {
+              tl.set(el, { textContent: fmt(from + (to - from) * e(i / n)) }, at + (i * dur) / n);
+            }
+          }
+
+          // ---------- logo target rects (screen px) ----------
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          function target(i) {
+            var r = RECT[i];
+            return { x: LOGO.x + LOGO.s * r.x, y: LOGO.y + LOGO.s * r.y, w: LOGO.s * r.w, h: LOGO.s * r.h };
+          }
+          // measurement bars: logo-bar proportions at scale K, centred, standing on y = MB_BASE
+          var K = 1.9;
+          var MB_BASE = 880;
+          var MB_LEFT0 = 540 - (K * (RECT[2].x + RECT[2].w - RECT[0].x)) / 2;
+          var mbs = [byId("p2-m1"), byId("p2-m2"), byId("p2-m3")];
+          var MB = RECT.map(function (r) {
+            return { x: MB_LEFT0 + K * (r.x - RECT[0].x), y: MB_BASE - K * r.h, w: K * r.w, h: K * r.h };
+          });
+          mbs.forEach(function (el, i) {
+            gsap.set(el, { left: MB[i].x, top: MB[i].y, width: MB[i].w, height: MB[i].h });
+          });
+          // bottom-left origin: move the box so its bottom-left meets the target's, scale to its size
+          function landOn(el, from, i, at, dur) {
+            var t = target(i);
+            tl.to(
+              el,
+              {
+                x: t.x - from.x,
+                y: t.y + t.h - (from.y + from.h),
+                scaleX: t.w / from.w,
+                scaleY: t.h / from.h,
+                duration: dur,
+                ease: "expo.inOut",
+              },
+              at,
+            );
+          }
+
+          gsap.set(byId("p2-lock"), { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          var parts = q(byId("p2-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p2-full"));
+
+          // ---------- initial state ----------
+          var base = byId("p2-base");
+          var ga = byId("p2-ga");
+          var gb = byId("p2-gb");
+          var ba = byId("p2-ba");
+          var bneg = byId("p2-bneg");
+          var va = byId("p2-va");
+          var vaG = byId("p2-va-ghost");
+          var vbG = byId("p2-vb-ghost");
+          var vb = byId("p2-vb");
+          var promise = byId("p2-promise");
+          var na = byId("p2-na");
+          var nb = byId("p2-nb");
+          hidden([ga, gb, vaG, vbG, vb, na, nb, va, promise]);
+          gsap.set(base, { scaleX: 0 });
+          gsap.set([ba, bneg], { scaleY: 0 });
+
+          // =====================================================
+          // S1 0 – 3.3 : the promise, a 90% savings bar
+          // =====================================================
+          tl.to(base, { scaleX: 1, duration: 0.7, ease: "expo.out" }, 0.1);
+          tl.to(ba, { scaleY: 1, duration: 1.1, ease: "back.out(1.15)" }, 0.45);
+          tl.set(va, { autoAlpha: 1 }, 0.5);
+          tl.fromTo(va, { y: 396 }, { y: 0, duration: 1.1, ease: "back.out(1.15)", immediateRender: false }, 0.45);
+          counter(va, 0, 90, 0.45, 1.1, "power3.out", fmtPct);
+          tl.set(promise, { autoAlpha: 1 }, 0.7);
+          rise(promise.querySelector(".p2-w"), 0.7, 0);
+          textIn("p2-t1", 0.25, 3.0);
+
+          // =====================================================
+          // S2 3.3 – 9.1 : measured. The bar falls to 5%; DeepSeek drops below zero
+          // =====================================================
+          textIn("p2-t2", 3.4, 6.05);
+          tl.to(promise, { autoAlpha: 0, y: 20, duration: 0.3, ease: "power2.in" }, 3.3);
+          tl.fromTo(na, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 3.6);
+          // the promise stays behind as a dashed outline + soft label
+          tl.set(ga, { autoAlpha: 1 }, 4.3);
+          tl.fromTo(vaG, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power1.out", immediateRender: false }, 4.55);
+          var FALL = 4.3;
+          var FD = 0.62;
+          var low = 5 / 90;
+          tl.to(ba, { scaleY: low * 0.7, duration: FD, ease: "power4.in" }, FALL);
+          tl.to(ba, { scaleY: low, duration: 0.4, ease: "back.out(3)" }, FALL + FD);
+          tl.to(va, { y: 396 * (1 - low), duration: FD, ease: "power4.in" }, FALL);
+          tl.to(va, { color: C.accent, duration: 0.3, ease: "power1.out" }, FALL + FD);
+          counter(va, 90, 5, FALL, FD, "power4.in", fmtPct);
+          tl.fromTo(va, { scale: 1 }, { scale: 1.12, duration: 0.14, ease: "power2.out", immediateRender: false }, FALL + FD);
+          tl.to(va, { scale: 1, duration: 0.4, ease: "power3.out" }, FALL + FD + 0.14);
+
+          // DeepSeek: rtk reported 89%, the bill went up 5%
+          textIn("p2-t3", 6.25, 8.85);
+          tl.fromTo(nb, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 6.4);
+          tl.set(gb, { autoAlpha: 1 }, 6.55);
+          tl.fromTo(gb, { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: "expo.out", immediateRender: false }, 6.55);
+          tl.set(vbG, { autoAlpha: 1 }, 6.6);
+          tl.fromTo(vbG, { y: 392 }, { y: 0, duration: 0.8, ease: "expo.out", immediateRender: false }, 6.55);
+          counter(vbG, 0, 89, 6.55, 0.8, "expo.out", fmtPct);
+          var NEG = 7.55;
+          tl.to(bneg, { scaleY: 1, duration: 0.5, ease: "back.out(2.2)" }, NEG);
+          tl.fromTo(vb, { x: 30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out" }, NEG + 0.15);
+          tl.to(base, { backgroundColor: C.red, duration: 0.12, ease: "power1.out" }, NEG);
+          tl.to(base, { backgroundColor: C.soft, duration: 0.6, ease: "power1.inOut" }, NEG + 0.5);
+
+          // chart exits downward, right-to-left
+          var chartOut = [na, ga, ba, va, vaG, nb, gb, vbG, bneg, vb];
+          tl.to(chartOut, { y: "+=70", autoAlpha: 0, duration: 0.42, ease: "power2.in", stagger: 0.025 }, 9.0);
+          tl.to(base, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.45, ease: "power3.in" }, 9.05);
+
+          // =====================================================
+          // S3 9.5 – 12.6 : caveman vs "be brief", horizontal bars growing right-to-left
+          // =====================================================
+          textIn("p2-t4", 9.55, 12.35);
+          var l1 = byId("p2-l1");
+          var l2 = byId("p2-l2");
+          var h1 = byId("p2-h1");
+          var h2 = byId("p2-h2");
+          var h2r = byId("p2-h2r");
+          var v1 = byId("p2-v1");
+          var v2 = byId("p2-v2");
+          var mark = byId("p2-mark");
+          var cap = byId("p2-cap");
+          hidden([l1, l2, v1, v2, mark, cap, h1, h2, h2r]);
+          tl.fromTo(l1, { x: 40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 9.85);
+          tl.set(h1, { autoAlpha: 1 }, 9.95);
+          tl.fromTo(h1, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.out", immediateRender: false }, 9.95);
+          tl.fromTo(v1, { x: 40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 10.45);
+          tl.fromTo(l2, { x: 40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 10.2);
+          tl.set(h2, { autoAlpha: 1 }, 10.3);
+          tl.fromTo(h2, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.out", immediateRender: false }, 10.3);
+          tl.set(h2r, { autoAlpha: 1 }, 10.85);
+          tl.fromTo(h2r, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out", immediateRender: false }, 10.85);
+          tl.fromTo(v2, { x: 40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 10.95);
+          // be brief's 419 sits inside caveman's 401–449 range
+          tl.set(mark, { autoAlpha: 1 }, 11.35);
+          tl.fromTo(mark, { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false }, 11.35);
+          tl.set(cap, { autoAlpha: 1 }, 11.2);
+          rise(q(cap, ".p2-w"), 11.2, 0.04);
+          tl.to([l1, h1, v1, l2, h2, h2r, v2, mark, cap], { x: -70, autoAlpha: 0, duration: 0.4, ease: "power2.in", stagger: 0.02 }, 12.35);
+
+          // =====================================================
+          // S4 12.8 – 15.3 : compare dollars. npx ccusage, then its three bars rise
+          // =====================================================
+          textIn("p2-t5", 12.8, 15.25);
+          var cmd = byId("p2-cmd");
+          var chars = q(cmd, ".p2-ch");
+          var caret = byId("p2-caret");
+          hidden([cmd, caret]);
+          hidden(chars);
+          tl.set([cmd, caret], { autoAlpha: 1 }, 13.25);
+          chars.forEach(function (c, i) {
+            tl.set(c, { autoAlpha: 1 }, 13.35 + i * 0.055);
+          });
+          var typed = 13.35 + chars.length * 0.055;
+          tl.set(caret, { autoAlpha: 0 }, typed + 0.12);
+          tl.set(caret, { autoAlpha: 1 }, typed + 0.3);
+          tl.set(caret, { autoAlpha: 0 }, typed + 0.48);
+          hidden(mbs);
+          mbs.forEach(function (el, i) {
+            tl.set(el, { autoAlpha: 1 }, typed + 0.15 + i * 0.1);
+            tl.fromTo(el, { scaleY: 0 }, { scaleY: 1, duration: 0.7, ease: "back.out(1.5)", immediateRender: false }, typed + 0.15 + i * 0.1);
+          });
+          tl.to(cmd, { y: -60, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 15.2);
+
+          // =====================================================
+          // RESOLVE : the three bars land on bar1, bar2 and the B stem, then the real PNG takes over
+          // =====================================================
+          var R = 15.35;
+          mbs.forEach(function (el, i) {
+            landOn(el, MB[i], i, R + i * 0.04, 0.8);
+          });
+          var Lt = R + 0.92;
+          tl.set(mbs, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p2-pt-bar1"), byId("p2-pt-bar2"), byId("p2-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p2-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p2-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("p2-parts"), ".p2-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("p2-parts"), ".p2-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p2-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p2-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p2-end"));
+          tl.set(byId("p2-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p2-end"), ".p2-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post02"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

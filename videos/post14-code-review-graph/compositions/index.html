@@ -1,0 +1,818 @@
+<!doctype html>
+<!--
+  post14-code-review-graph — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.6s, silent. Motif: a repo is a city of file tiles.
+  Hook: one tile changes, the agent's reads ripple through half the grid.
+  Map: the change and the three files it touches leave the grid and become a graph (names from the README's
+  blast-radius diagram). Measured: grep bar vs graph bar, cut into graph-bar lengths (README median 6.65x).
+  Caveat: three project-size bars in the logo's proportions; they land on the logo's bar1, bar2 and B stem,
+  cut to the real PNG (clipped parts of assets/brand/logo-official-transparent.png), and the logo builds.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post14 code-review-graph</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --latin: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p14-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p14-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p14-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p14-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- file grid ---------- */
+        #p14-grid {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+        }
+        .p14-tile {
+          position: absolute;
+          width: 88px;
+          height: 66px;
+          border-radius: 8px;
+          background: var(--surface);
+        }
+        .p14-ln {
+          position: absolute;
+          left: 13px;
+          height: 6px;
+          border-radius: 3px;
+          background: var(--track);
+        }
+
+        /* ---------- graph ---------- */
+        .p14-edge {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 4;
+          stroke-linecap: round;
+        }
+        .p14-node {
+          position: absolute;
+          height: 84px;
+          padding: 0 34px;
+          border-radius: 42px;
+          background: var(--surface);
+          border: 3px solid var(--accent-tint);
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 34px;
+          line-height: 78px;
+          color: var(--ink);
+          white-space: nowrap;
+          direction: ltr;
+        }
+        #p14-n0 {
+          background: var(--accent);
+          border-color: var(--accent);
+          color: var(--surface);
+        }
+
+        /* ---------- horizontal bars ---------- */
+        .p14-hbar {
+          position: absolute;
+          height: 64px;
+          transform-origin: 100% 50%;
+        }
+        #p14-hg {
+          left: 162px;
+          top: 530px;
+          width: 798px;
+          background: var(--logo-grey);
+        }
+        #p14-hc {
+          left: 840px;
+          top: 680px;
+          width: 120px;
+          background: var(--accent);
+        }
+        .p14-tick {
+          position: absolute;
+          top: -2px;
+          width: 6px;
+          height: 68px;
+          background: var(--bg);
+          transform-origin: 50% 100%;
+        }
+        .p14-hl {
+          position: absolute;
+          right: 120px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 32px;
+          line-height: 1;
+          color: var(--muted);
+          direction: ltr;
+          white-space: nowrap;
+        }
+        #p14-hl1 {
+          top: 484px;
+        }
+        #p14-hl2 {
+          top: 634px;
+        }
+
+        /* ---------- size bars + logo, in logo-image units ---------- */
+        #p14-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        .p14-bar {
+          position: absolute;
+          overflow: hidden;
+          transform-origin: 50% 100%;
+        }
+        #p14-b1 {
+          left: 3.235px;
+          top: 173.69px;
+          width: 26.922px;
+          height: 40.62px;
+        }
+        #p14-b2 {
+          left: 63.447px;
+          top: 124.447px;
+          width: 26.863px;
+          height: 89.863px;
+        }
+        #p14-b3 {
+          left: 129.325px;
+          top: 77.812px;
+          width: 26.863px;
+          height: 136.376px;
+        }
+        .p14-fill {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #p14-f1,
+        #p14-f2 {
+          background: var(--logo-grey);
+        }
+        #p14-f3 {
+          background: var(--logo-navy);
+        }
+        #p14-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .p14-sl {
+          position: absolute;
+          top: 900px;
+          width: 240px;
+          margin-left: -120px;
+          text-align: center;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 32px;
+          line-height: 1;
+          color: var(--muted);
+          direction: ltr;
+          white-space: nowrap;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p14-w {
+          display: inline-block;
+        }
+        .p14-hook {
+          position: absolute;
+          left: 0;
+          top: 730px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 84px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p14-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p14-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p14-la {
+          font-weight: 800;
+          font-size: 68px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p14-lb {
+          font-size: 44px;
+          line-height: 1.2;
+          white-space: nowrap;
+          color: var(--muted);
+        }
+        .p14-lb .p14-w {
+          font-weight: 400;
+        }
+        .p14-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 44px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .p14-num {
+          font-family: var(--latin);
+          font-weight: 800;
+        }
+        #p14-t1 {
+          top: 96px;
+        }
+        #p14-t2 {
+          top: 150px;
+        }
+        #p14-t2 .p14-la {
+          font-size: 80px;
+        }
+        #p14-t3 {
+          top: 150px;
+        }
+        #p14-t3 .p14-la {
+          font-size: 62px;
+        }
+        .p14-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p14-end .p14-mask {
+          display: inline-block;
+        }
+        .p14-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post14"
+        data-start="0"
+        data-duration="19.6"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p14-main" class="p14-main clip" data-start="0" data-duration="19.6" data-track-index="0">
+          <div class="p14-bg"></div>
+          <div class="p14-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--latin); font-weight: 800">abc 6.65</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- file grid (tiles generated in the script: 8 x 5, stable ids p14-tile-0..39) -->
+          <div id="p14-grid" data-layout-allow-overflow="true"></div>
+
+          <!-- graph edges + nodes -->
+          <svg id="p14-edges" class="p14-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p14-e1" class="p14-edge" d="M 540 680 C 430 680 380 500 290 480" />
+            <path id="p14-e2" class="p14-edge" d="M 540 680 C 650 680 700 500 800 480" />
+            <path id="p14-e3" class="p14-edge" d="M 540 680 C 540 760 540 820 540 890" />
+          </svg>
+          <div id="p14-n0" class="p14-node">login()</div>
+          <div id="p14-n1" class="p14-node">authenticate()</div>
+          <div id="p14-n2" class="p14-node">test_login()</div>
+          <div id="p14-n3" class="p14-node">login_route()</div>
+
+          <!-- measured: grep vs graph -->
+          <div id="p14-hl1" class="p14-hl">grep</div>
+          <div id="p14-hl2" class="p14-hl">code-review-graph</div>
+          <div id="p14-hg" class="p14-hbar">
+            <div id="p14-k1" class="p14-tick" style="left: 675px"></div>
+            <div id="p14-k2" class="p14-tick" style="left: 555px"></div>
+            <div id="p14-k3" class="p14-tick" style="left: 435px"></div>
+            <div id="p14-k4" class="p14-tick" style="left: 315px"></div>
+            <div id="p14-k5" class="p14-tick" style="left: 195px"></div>
+            <div id="p14-k6" class="p14-tick" style="left: 75px"></div>
+          </div>
+          <div id="p14-hc" class="p14-hbar"></div>
+
+          <!-- project-size labels (x set in the script from the bar pose) -->
+          <div id="p14-sl1" class="p14-sl">200</div>
+          <div id="p14-sl2" class="p14-sl">500+</div>
+          <div id="p14-sl3" class="p14-sl">monorepo</div>
+
+          <!-- size bars + the official logo, sharing one coordinate space (logo image px) -->
+          <div id="p14-lock" data-layout-allow-overflow="true">
+            <div id="p14-b1" class="p14-bar"><div id="p14-f1" class="p14-fill"></div></div>
+            <div id="p14-b2" class="p14-bar"><div id="p14-f2" class="p14-fill"></div></div>
+            <div id="p14-b3" class="p14-bar"><div id="p14-f3" class="p14-fill"></div></div>
+            <svg id="p14-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p14-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p14-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p14-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p14-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p14-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p14-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p14-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p14-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p14-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p14-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p14-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p14-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p14-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p14-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p14-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p14-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p14-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p14-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p14-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p14-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p14-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p14-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p14-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p14-parts">
+                <g id="p14-pt-bar1"><use href="#p14-img" clip-path="url(#p14-c-bar1)" /></g>
+                <g id="p14-pt-bar2"><use href="#p14-img" clip-path="url(#p14-c-bar2)" /></g>
+                <g id="p14-pt-stem"><use href="#p14-img" clip-path="url(#p14-c-stem)" /></g>
+                <g id="p14-pt-bowl"><use href="#p14-img" clip-path="url(#p14-c-bowl)" /></g>
+                <g id="p14-pt-i"><use href="#p14-img" clip-path="url(#p14-c-i)" /></g>
+                <g id="p14-pt-bg0" class="p14-pt-berger"><use href="#p14-img" clip-path="url(#p14-c-bg0)" /></g>
+                <g id="p14-pt-bg1" class="p14-pt-berger"><use href="#p14-img" clip-path="url(#p14-c-bg1)" /></g>
+                <g id="p14-pt-bg2" class="p14-pt-berger"><use href="#p14-img" clip-path="url(#p14-c-bg2)" /></g>
+                <g id="p14-pt-bg3" class="p14-pt-berger"><use href="#p14-img" clip-path="url(#p14-c-bg3)" /></g>
+                <g id="p14-pt-bg4" class="p14-pt-berger"><use href="#p14-img" clip-path="url(#p14-c-bg4)" /></g>
+                <g id="p14-pt-bg5" class="p14-pt-berger"><use href="#p14-img" clip-path="url(#p14-c-bg5)" /></g>
+                <g id="p14-pt-cn0" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn0)" /></g>
+                <g id="p14-pt-cn1" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn1)" /></g>
+                <g id="p14-pt-cn2" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn2)" /></g>
+                <g id="p14-pt-cn3" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn3)" /></g>
+                <g id="p14-pt-cn4" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn4)" /></g>
+                <g id="p14-pt-cn5" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn5)" /></g>
+                <g id="p14-pt-cn6" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn6)" /></g>
+                <g id="p14-pt-cn7" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn7)" /></g>
+                <g id="p14-pt-cn8" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn8)" /></g>
+                <g id="p14-pt-cn9" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn9)" /></g>
+                <g id="p14-pt-cn10" class="p14-pt-cons"><use href="#p14-img" clip-path="url(#p14-c-cn10)" /></g>
+              </g>
+              <use id="p14-full" href="#p14-img" />
+            </svg>
+          </div>
+
+          <!-- hook lines -->
+          <div id="p14-h1" class="p14-hook"><span class="p14-w">שינוי</span> <span class="p14-w">של</span> <span class="p14-w">עשר</span> <span class="p14-w">שורות</span></div>
+          <div id="p14-h2" class="p14-hook"><span class="p14-w">והסוכן</span> <span class="p14-w">קורא</span> <span class="p14-w">חצי</span> <span class="p14-w">פרויקט</span></div>
+
+          <!-- scene lines -->
+          <div id="p14-t1" class="p14-t">
+            <div class="p14-mask" data-layout-allow-overflow="true"><div class="p14-la"><span class="p14-w">נותנים</span> <span class="p14-w">לסוכן</span> <span class="p14-w">מפה</span> <span class="p14-w">של</span> <span class="p14-w">הקוד</span></div></div>
+            <div class="p14-mask" data-layout-allow-overflow="true"><div class="p14-lb"><span class="p14-w">עם</span> <bdi dir="ltr" class="p14-tool">code-review-graph</bdi></div></div>
+          </div>
+          <div id="p14-t2" class="p14-t">
+            <div class="p14-mask" data-layout-allow-overflow="true"><div class="p14-la"><span class="p14-w">פי</span> <span class="p14-w"><bdi dir="ltr" class="p14-num">6.65</bdi></span> <span class="p14-w">פחות</span> <span class="p14-w">טוקנים</span></div></div>
+            <div class="p14-mask" data-layout-allow-overflow="true"><div class="p14-lb"><span class="p14-w">לעומת</span> <span class="p14-w">חיפוש</span> <span class="p14-w">עם</span> <span class="p14-w"><bdi dir="ltr" class="p14-tool">grep</bdi>,</span> <span class="p14-w">לפי</span> <span class="p14-w">המפתחים</span></div></div>
+          </div>
+          <div id="p14-t3" class="p14-t">
+            <div class="p14-mask" data-layout-allow-overflow="true"><div class="p14-la"><span class="p14-w">המפה</span> <span class="p14-w">שווה</span> <span class="p14-w">בעיקר</span> <span class="p14-w">בפרויקט</span> <span class="p14-w">גדול</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p14-end" class="p14-end">
+            <div class="p14-mask" data-layout-allow-overflow="true"><div class="p14-end-line"><span class="p14-w">הקישורים</span> <span class="p14-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            surface: "#FFFFFF",
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            track: "#DCE2EA",
+            readLine: "#8FA6C0",
+          };
+          var tl = gsap.timeline({ paused: true });
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function prepPath(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 20);
+            p.style.strokeDashoffset = L + 10;
+            return L;
+          }
+          function draw(p, at, dur, ease) {
+            prepPath(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power3.inOut" }, at);
+          }
+          function retract(p, at, dur) {
+            var L = p.getTotalLength();
+            tl.to(p, { strokeDashoffset: -L - 10, duration: dur, ease: "power2.in" }, at);
+            tl.set(p, { autoAlpha: 0 }, at + dur);
+          }
+          function textBlock(id, T, outAt, stagger) {
+            var box = byId(id);
+            var rows = q(box, ".p14-la, .p14-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rows.forEach(function (row, r) {
+              rise(q(row, ":scope > .p14-w, :scope > bdi"), T + 0.05 + r * 0.3, stagger || 0.07);
+            });
+            tl.to(rows, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+
+          // =====================================================
+          // file grid: 8 cols x 5 rows
+          // =====================================================
+          var COLS = 8, ROWS = 5, GX = 111, GY = 200, PX = 110, PY = 88;
+          var LINES = [
+            [16, 58], [30, 38], [44, 50],
+          ];
+          var grid = byId("p14-grid");
+          var tiles = [];
+          for (var r = 0; r < ROWS; r += 1) {
+            for (var c = 0; c < COLS; c += 1) {
+              var t = document.createElement("div");
+              var idx = r * COLS + c;
+              t.id = "p14-tile-" + idx;
+              t.className = "p14-tile";
+              t.style.left = GX + c * PX + "px";
+              t.style.top = GY + r * PY + "px";
+              // line lengths vary per tile, deterministically
+              for (var k = 0; k < 3; k += 1) {
+                var ln = document.createElement("div");
+                ln.className = "p14-ln";
+                ln.style.top = LINES[k][0] + "px";
+                ln.style.width = (LINES[k][1] - ((idx * 7 + k * 11) % 4) * 6) + "px";
+                t.appendChild(ln);
+              }
+              grid.appendChild(t);
+              tiles.push(t);
+            }
+          }
+          function tileCenter(i) {
+            return { x: GX + (i % COLS) * PX + 44, y: GY + Math.floor(i / COLS) * PY + 33 };
+          }
+          var CH = 19; // the changed file (row 2, col 3)
+          var DEPS = [10, 13, 35]; // authenticate(), test_login(), login_route()
+          var changed = tiles[CH];
+
+          // =====================================================
+          // HOOK 0 – 4.0 : a ten-line change, the agent reads half the project
+          // =====================================================
+          tl.fromTo(tiles, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: { each: 0.012, from: CH } }, 0.0);
+          tl.to(changed, { backgroundColor: C.accent, duration: 0.25, ease: "power1.out" }, 0.45);
+          tl.to(q(changed, ".p14-ln"), { backgroundColor: C.surface, duration: 0.25, ease: "power1.out" }, 0.45);
+          tl.fromTo(changed, { scale: 1 }, { scale: 1.16, duration: 0.18, ease: "power2.out", immediateRender: false }, 0.45);
+          tl.to(changed, { scale: 1, duration: 0.5, ease: "back.out(2.4)" }, 0.63);
+
+          // reads ripple outward from the change: the nearest half of the grid
+          var order = tiles
+            .map(function (tile, i) {
+              var a = tileCenter(i), b = tileCenter(CH);
+              var d = Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow((a.y - b.y) * 1.25, 2));
+              return { i: i, d: d };
+            })
+            .filter(function (o) { return o.i !== CH; })
+            .sort(function (u, v) { return u.d - v.d || u.i - v.i; })
+            .slice(0, 20);
+          var readT0 = 1.85;
+          order.forEach(function (o, n) {
+            var at = readT0 + n * 0.075;
+            var tile = tiles[o.i];
+            var lns = q(tile, ".p14-ln");
+            tl.to(tile, { backgroundColor: C.accent, duration: 0.08, ease: "none" }, at);
+            tl.to(lns, { backgroundColor: C.surface, duration: 0.08, ease: "none" }, at);
+            tl.to(tile, { backgroundColor: C.accentTint, duration: 0.4, ease: "power2.out" }, at + 0.1);
+            tl.to(lns, { backgroundColor: C.readLine, duration: 0.4, ease: "power2.out" }, at + 0.1);
+          });
+
+          var h1w = q(byId("p14-h1"), ".p14-w");
+          var h2w = q(byId("p14-h2"), ".p14-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 0.35);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.6);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.09 }, 1.75);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 3.75);
+
+          // =====================================================
+          // MAP 4.0 – 8.8 : the change and the files it touches leave the grid as a graph
+          // =====================================================
+          var M = 4.05;
+          var others = tiles.filter(function (tile, i) {
+            return i !== CH && DEPS.indexOf(i) < 0;
+          });
+          // read marks clear, the city recedes
+          order.forEach(function (o) {
+            if (DEPS.indexOf(o.i) >= 0) return;
+            tl.to(tiles[o.i], { backgroundColor: C.surface, duration: 0.35, ease: "power1.inOut" }, M);
+            tl.to(q(tiles[o.i], ".p14-ln"), { backgroundColor: C.track, duration: 0.35, ease: "power1.inOut" }, M);
+          });
+          tl.to(others, { autoAlpha: 0.28, duration: 0.5, ease: "power1.inOut" }, M + 0.1);
+          // the city slides down, out from under the headline
+          var GSHIFT = 150;
+          tl.to(grid, { y: GSHIFT, duration: 0.8, ease: "power3.inOut" }, M);
+          // the three dependents light up as "touched"
+          DEPS.forEach(function (i, n) {
+            tl.to(tiles[i], { backgroundColor: C.accentTint, duration: 0.3, ease: "power1.out" }, M + 0.1 + n * 0.05);
+            tl.to(q(tiles[i], ".p14-ln"), { backgroundColor: C.readLine, duration: 0.3, ease: "power1.out" }, M + 0.1 + n * 0.05);
+          });
+
+          var nodes = [byId("p14-n0"), byId("p14-n1"), byId("p14-n2"), byId("p14-n3")];
+          var NODE = [
+            { x: 540, y: 680 },
+            { x: 290, y: 480 },
+            { x: 800, y: 480 },
+            { x: 540, y: 890 },
+          ];
+          var flyTiles = [CH].concat(DEPS);
+          nodes.forEach(function (nd, n) {
+            gsap.set(nd, { left: NODE[n].x, top: NODE[n].y, xPercent: -50, yPercent: -50 });
+          });
+          hidden(nodes);
+          var FLY = M + 0.55;
+          flyTiles.forEach(function (ti, n) {
+            var a = tileCenter(ti);
+            var at = FLY + n * 0.09;
+            tl.to(tiles[ti], { x: NODE[n].x - a.x, y: NODE[n].y - a.y - GSHIFT, scale: 1.5, duration: 0.7, ease: "expo.inOut" }, at);
+            tl.set(tiles[ti], { autoAlpha: 0 }, at + 0.66);
+            tl.set(nodes[n], { autoAlpha: 1 }, at + 0.66);
+            tl.fromTo(nodes[n], { scale: 0.55 }, { scale: 1, duration: 0.55, ease: "back.out(1.9)", immediateRender: false }, at + 0.66);
+          });
+          // edges draw outward from the change (the blast radius)
+          var edges = [byId("p14-e1"), byId("p14-e2"), byId("p14-e3")];
+          var E0 = FLY + 1.05;
+          edges.forEach(function (e, n) {
+            draw(e, E0 + n * 0.14, 0.55, "power3.out");
+            tl.to(nodes[n + 1], { borderColor: C.accent, duration: 0.25, ease: "power1.out" }, E0 + n * 0.14 + 0.45);
+            tl.fromTo(nodes[n + 1], { scale: 1 }, { scale: 1.07, duration: 0.14, ease: "power2.out", immediateRender: false }, E0 + n * 0.14 + 0.45);
+            tl.to(nodes[n + 1], { scale: 1, duration: 0.45, ease: "back.out(2)" }, E0 + n * 0.14 + 0.59);
+          });
+          // the city behind dims a little more once the map is complete
+          tl.to(others, { autoAlpha: 0.16, duration: 0.8, ease: "power1.inOut" }, E0 + 0.9);
+          textBlock("p14-t1", M + 0.25, 8.45);
+
+          // =====================================================
+          // MEASURED 8.8 – 13.2 : grep bar vs graph bar, cut into graph-bar lengths
+          // =====================================================
+          var N = 8.8;
+          tl.to(others, { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, N - 0.2);
+          edges.forEach(function (e, n) {
+            retract(e, N - 0.2 + n * 0.04, 0.35);
+          });
+          // nodes gather into the graph bar's right end
+          var HC = { x: 900, y: 712 };
+          nodes.forEach(function (nd, n) {
+            var at = N + n * 0.05;
+            tl.to(nd, { x: HC.x - NODE[n].x, y: HC.y - NODE[n].y, scale: 0.4, duration: 0.55, ease: "expo.in" }, at);
+            tl.set(nd, { autoAlpha: 0 }, at + 0.55);
+          });
+          var hc = byId("p14-hc");
+          var hg = byId("p14-hg");
+          var ticks = [1, 2, 3, 4, 5, 6].map(function (k) {
+            return byId("p14-k" + k);
+          });
+          var hl = [byId("p14-hl1"), byId("p14-hl2")];
+          hidden([hc, hg, hl[0], hl[1]]);
+          var HB = N + 0.72;
+          tl.set(hc, { autoAlpha: 1 }, HB);
+          tl.fromTo(hc, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, HB);
+          tl.set(hg, { autoAlpha: 1 }, HB + 0.22);
+          tl.fromTo(hg, { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: "expo.out", immediateRender: false }, HB + 0.22);
+          tl.fromTo(hl, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.1 }, HB + 0.2);
+          // cut the grep bar into graph-bar lengths, right to left
+          hidden(ticks);
+          var K0 = HB + 1.15;
+          ticks.forEach(function (tk, k) {
+            tl.set(tk, { autoAlpha: 1 }, K0 + k * 0.13);
+            tl.fromTo(tk, { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power3.out", immediateRender: false }, K0 + k * 0.13);
+          });
+          textBlock("p14-t2", K0 + 0.55, 12.85, 0.08);
+
+          // =====================================================
+          // CAVEAT 13.2 – 15.9 : project-size bars (logo proportions)
+          // =====================================================
+          var lock = byId("p14-lock");
+          var bars = [byId("p14-b1"), byId("p14-b2"), byId("p14-b3")];
+          var fills = [byId("p14-f1"), byId("p14-f2"), byId("p14-f3")];
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var POSE = {
+            size: { x: 198.9, y: 237.07, scale: 3.0, spread: 34 },
+            logo: { x: 190, y: 590, scale: 0.7, spread: 0 },
+          };
+          function barCx(i, p) {
+            return p.x + p.scale * (RECT[i].x + RECT[i].w / 2 + i * p.spread);
+          }
+          function moveLock(p, at, dur, ease) {
+            tl.to(lock, { x: p.x, y: p.y, scale: p.scale, duration: dur, ease: ease }, at);
+            tl.to(bars[1], { x: p.spread, duration: dur, ease: ease }, at);
+            tl.to(bars[2], { x: 2 * p.spread, duration: dur, ease: ease }, at);
+          }
+          gsap.set(lock, { x: POSE.size.x, y: POSE.size.y, scale: POSE.size.scale });
+          gsap.set(bars[1], { x: POSE.size.spread });
+          gsap.set(bars[2], { x: 2 * POSE.size.spread });
+          gsap.set(fills, { yPercent: 101 });
+          hidden(bars);
+          var sl = [byId("p14-sl1"), byId("p14-sl2"), byId("p14-sl3")];
+          sl.forEach(function (el, i) {
+            gsap.set(el, { left: Math.round(barCx(i, POSE.size)) });
+          });
+          hidden(sl);
+          var parts = q(byId("p14-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p14-full"));
+
+          var S = 13.2;
+          tl.to([hg, hc], { scaleX: 0, duration: 0.4, ease: "power3.in", stagger: 0.06 }, S - 0.3);
+          tl.to(hl, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, S - 0.3);
+          tl.set([hg, hc], { autoAlpha: 0 }, S + 0.2);
+          tl.set(bars, { autoAlpha: 1 }, S);
+          fills.forEach(function (f, i) {
+            tl.to(f, { yPercent: 0, duration: 0.75, ease: "expo.out" }, S + 0.15 + i * 0.16);
+            tl.fromTo(bars[i], { scaleY: 1 }, { scaleY: 1.04, duration: 0.15, ease: "power2.out", immediateRender: false }, S + 0.55 + i * 0.16);
+            tl.to(bars[i], { scaleY: 1, duration: 0.5, ease: "power3.out" }, S + 0.7 + i * 0.16);
+          });
+          tl.fromTo(sl, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.16 }, S + 0.35);
+          textBlock("p14-t3", S + 0.3, 15.55);
+          tl.to(sl, { autoAlpha: 0, y: 12, duration: 0.3, ease: "power2.in", stagger: 0.04 }, 15.55);
+
+          // =====================================================
+          // RESOLVE 15.9 – 19.6 : the size bars land on the logo's bars
+          // =====================================================
+          var R = 15.9;
+          moveLock(POSE.logo, R, 0.8, "expo.inOut");
+          var Lt = R + 0.9;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p14-pt-bar1"), byId("p14-pt-bar2"), byId("p14-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p14-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p14-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          var bergerParts = q(byId("p14-parts"), ".p14-pt-berger");
+          var consParts = q(byId("p14-parts"), ".p14-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p14-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p14-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p14-end"));
+          tl.set(byId("p14-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p14-end"), ".p14-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post14"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

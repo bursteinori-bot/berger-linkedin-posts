@@ -1,0 +1,769 @@
+<!doctype html>
+<!--
+  post17-cli-anything — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.6s, silent. Idea: plain words -> ordinary commands -> the real Blender renders.
+  Hook: an idle mouse pointer leaves. S1: the README's real REPL commands type out, ticked.
+  S2 (signature): render buckets clear centre-out over the real Blender render from the README demo, then it turns.
+  S3: the render shrinks into the Blender tile of a row of real app marks (CLI hub) + the caveat.
+  Resolve: LibreOffice / GIMP / Blender tiles square off onto the official logo's bar1, bar2 and B stem
+  (clipped parts of assets/brand/logo-official-transparent.png); the logo builds; full PNG held at the end.
+  Generated from a source with icon/logo tokens; the logo clip rects are the reference file's.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post17 cli-anything</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p17-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p17-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p17-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        .p17-w {
+          display: inline-block;
+        }
+        .p17-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+
+        /* ---------- hook ---------- */
+        #p17-pointer {
+          position: absolute;
+          left: 486px;
+          top: 250px;
+          width: 108px;
+          height: 150px;
+        }
+        #p17-pointer path {
+          fill: var(--surface);
+          stroke: var(--ink);
+          stroke-width: 1.6;
+          stroke-linejoin: round;
+        }
+        .p17-hook {
+          position: absolute;
+          left: 0;
+          top: 560px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 80px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- headline blocks ---------- */
+        .p17-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p17-la {
+          font-weight: 800;
+          font-size: 64px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p17-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 44px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p17-lb .p17-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p17-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 44px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #p17-t1 {
+          top: 112px;
+        }
+        #p17-t2 {
+          top: 92px;
+        }
+        .p17-c {
+          position: absolute;
+          left: 0;
+          top: 316px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p17-c .p17-mask {
+          display: inline-block;
+        }
+        .p17-c .p17-la {
+          font-size: 60px;
+        }
+
+        /* ---------- S1 commands ---------- */
+        #p17-cmd {
+          position: absolute;
+          left: 96px;
+          top: 438px;
+          width: 888px;
+          height: 330px;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 500;
+        }
+        .p17-cmdl {
+          position: absolute;
+          left: 0;
+          display: flex;
+          align-items: center;
+          gap: 22px;
+          white-space: nowrap;
+          font-size: 44px;
+          line-height: 1;
+          color: var(--ink);
+        }
+        .p17-ok {
+          display: block;
+          width: 38px;
+          height: 38px;
+        }
+        .p17-ok path {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 3.2;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        #p17-l1 {
+          top: 0;
+        }
+        #p17-l2 {
+          top: 84px;
+        }
+        #p17-l3 {
+          top: 168px;
+        }
+        #p17-out {
+          position: absolute;
+          left: 0;
+          top: 262px;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          white-space: nowrap;
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 29px;
+          color: var(--muted);
+        }
+        #p17-out .p17-ok {
+          width: 30px;
+          height: 30px;
+        }
+        #p17-out b {
+          font-weight: 500;
+          color: var(--accent);
+        }
+        #p17-caret {
+          position: absolute;
+          left: 96px;
+          top: 440px;
+          width: 6px;
+          height: 42px;
+          background: var(--accent);
+          transform-origin: 0 0;
+        }
+
+        /* ---------- S2 real render ---------- */
+        #p17-card {
+          position: absolute;
+          left: 96px;
+          top: 296px;
+          width: 888px;
+          height: 500px;
+          overflow: hidden;
+          border-radius: 18px;
+          background: var(--track);
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.16);
+          transform-origin: 0 0;
+        }
+        .p17-frame {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 888px;
+          height: 500px;
+          display: block;
+        }
+        .p17-bucket {
+          position: absolute;
+          width: 111px;
+          height: 125px;
+          background: var(--track);
+          border: 1px solid rgba(132, 147, 168, 0.35);
+        }
+        #p17-cap {
+          position: absolute;
+          left: 96px;
+          top: 826px;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 22px;
+          color: var(--soft);
+          white-space: nowrap;
+        }
+
+        /* ---------- S3 hub ---------- */
+        .p17-tile {
+          position: absolute;
+          top: 560px;
+          width: 112px;
+          height: 112px;
+          border-radius: 56px;
+          background: var(--surface);
+          transform-origin: 0 0;
+          box-shadow: 0 10px 24px rgba(11, 22, 38, 0.08);
+        }
+        .p17-tile svg {
+          position: absolute;
+          left: 29px;
+          top: 29px;
+          width: 54px;
+          height: 54px;
+          fill: var(--ink);
+        }
+        .p17-name {
+          position: absolute;
+          top: 692px;
+          width: 160px;
+          text-align: center;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 22px;
+          color: var(--soft);
+          white-space: nowrap;
+        }
+
+        /* ---------- logo, in logo-image units ---------- */
+        #p17-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #p17-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .p17-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p17-end .p17-mask {
+          display: inline-block;
+        }
+        .p17-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post17"
+        data-start="0"
+        data-duration="19.6"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p17-main" class="p17-main clip" data-start="0" data-duration="19.6" data-track-index="0">
+          <div class="p17-bg"></div>
+          <div class="p17-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- hook: an idle pointer that nobody moves -->
+          <svg id="p17-pointer" viewBox="0 0 36 50" aria-hidden="true">
+            <path d="M3 2 L3 40 L12.5 31.5 L19 46 L25.5 43 L19.2 28.8 L31.5 28.8 Z" />
+          </svg>
+          <div id="p17-h1" class="p17-hook"><span class="p17-w">תבנה</span> <span class="p17-w">לי</span> <span class="p17-w">סצנה</span> <span class="p17-w">ותרנדר</span> <span class="p17-w">אותה</span></div>
+          <div id="p17-h2" class="p17-hook"><span class="p17-w">בלי</span> <span class="p17-w">שאף</span> <span class="p17-w">אחד</span> <span class="p17-w">נוגע</span> <span class="p17-w">בעכבר</span></div>
+
+          <!-- S1: the README's REPL commands -->
+          <div id="p17-cmd">
+            <div id="p17-l1" class="p17-cmdl"><span class="p17-txt">scene new --name ProductShot</span><svg class="p17-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" /></svg></div>
+            <div id="p17-l2" class="p17-cmdl"><span class="p17-txt">object add-mesh --type cube</span><svg class="p17-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" /></svg></div>
+            <div id="p17-l3" class="p17-cmdl"><span class="p17-txt">render execute --engine CYCLES</span><svg class="p17-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" /></svg></div>
+            <div id="p17-out"><svg class="p17-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" /></svg><span>Rendered: render.png via <b>blender --background</b></span></div>
+          </div>
+          <div id="p17-caret"></div>
+
+          <!-- S2: the real render from the README Blender demo -->
+          <div id="p17-card">
+            <img id="p17-fr1" class="p17-frame" src="../assets/repo/drone-1.png" alt="Blender render, README demo" />
+            <img id="p17-fr2" class="p17-frame" src="../assets/repo/drone-2.png" alt="" />
+            <img id="p17-fr3" class="p17-frame" src="../assets/repo/drone-3.png" alt="" />
+            <img id="p17-fr4" class="p17-frame" src="../assets/repo/drone-4.png" alt="" />
+            <img id="p17-fr5" class="p17-frame" src="../assets/repo/drone-5.png" alt="" />
+            <img id="p17-fr6" class="p17-frame" src="../assets/repo/drone-6.png" alt="" />
+            <img id="p17-fr7" class="p17-frame" src="../assets/repo/drone-7.png" alt="" />
+            <img id="p17-fr8" class="p17-frame" src="../assets/repo/drone-8.png" alt="" />
+            <div id="p17-buckets"></div>
+          </div>
+          <div id="p17-cap">README demo · HKUDS/CLI-Anything</div>
+
+          <!-- S3: CLI hub, real marks (simple-icons), right to left -->
+          <div id="p17-tl-blender" class="p17-tile" style="left: 854px"><svg viewBox="0 0 24 24" aria-label="Blender"><path d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626" /></svg></div>
+          <div id="p17-tl-gimp" class="p17-tile" style="left: 706px"><svg viewBox="0 0 24 24" aria-label="GIMP"><path d="M15.496 8.608a2.175 2.385 0 0 0-2.175 2.384 2.175 2.385 0 0 0 2.175 2.385 2.175 2.385 0 0 0 2.175-2.385 2.175 2.385 0 0 0-2.175-2.384zm0 .15a.934.934 0 0 1 .933.935.934.934 0 0 1-.933.934.934.934 0 0 1-.934-.934.934.934 0 0 1 .934-.934zm4.903 9.433a.314.314 0 0 0-.094.014c-.278.08-.642.735-.563 1.013.079.278.356.152.524.245.149.083.196.33.4.329-.033.446.125.903.398 1.231.464.564 1.173.576 1.627.68.453.103.789.38.955.683h-.01c.14.253.413-.965.313-1.81-.199-1.692-1.827-2.294-2.657-1.856-.095-.218-.349-.112-.507-.2-.147-.082-.195-.323-.39-.329zM2.01 8.207a2.938 2.279 78.561 0 0-.296.036 2.938 2.279 78.561 0 0-1.637 3.343 2.938 2.279 78.561 0 0 2.824 2.412 2.938 2.279 78.561 0 0 1.637-3.343A2.938 2.279 78.561 0 0 2.01 8.207zm.02.182a1.24 1.24 89.982 0 1 1.24 1.24 1.24 1.24 89.982 0 1-1.24 1.241 1.24 1.24 89.982 0 1-1.24-1.24 1.24 1.24 89.982 0 1 1.24-1.24zm7.296.619a1.61 1.957 0 0 0-1.61 1.957 1.61 1.957 0 0 0 1.61 1.957 1.61 1.957 0 0 0 1.61-1.957 1.61 1.957 0 0 0-1.61-1.957zm.01.142a.734.734 0 0 1 .733.733.734.734 0 0 1-.733.734.734.734 0 0 1-.734-.734.734.734 0 0 1 .734-.733zm13.785-7.57c-.082.01-.178.056-.278.184-2.255 3.385-5.54 4.902-7.936 5.521a3.513 3.586 0 0 1 3.25 3.576 3.513 3.586 0 0 1-3.513 3.586 3.513 3.586 0 0 1-3.375-2.595 2.676 2.998 0 0 1-2.52 2 2.676 2.998 0 0 1-2.676-2.998 2.676 2.998 0 0 1 2.675-2.999 2.676 2.998 0 0 1 2.517 2.037 3.513 3.586 0 0 1 1.878-2.27c-1.887.246-2.89-.025-4.335-.649-1.024-.56-1.722-1.173-2.48-2.359-.036-.055-.11-.086-.16-.025-.18.241-.97 5.723-.98 6.227-.033 1.632-.706 3.593-2.73 3.661 1.864 3.799 5.919 5.465 10.586 5.397 1.404.01 3.329-.332 5.171-1.243a213.84 213.84 0 0 1-1.568-.996c-1.347.788-2.935 1.09-4.674 1.019-2.217-.09-1.847-.732-1.36-.667 3.574.506 5.82-.624 7.315-2.547a34.596 34.596 0 0 1-.556-.377c-.164-.114.032-.291.385-.304h.04c.205-.002.458.056.722.206.757.433.783.965.535 1.081-.08.037-.263-.048-.439-.151-.255.329-.53.622-.818.887h.01c.668.29 1.568.684 2.005.89a9.634 9.634 0 0 0 3.017-3.574c2.18-4.449.652-12.176.614-12.29-.039-.112-.15-.211-.242-.226h-.076z" /></svg></div>
+          <div id="p17-tl-libreoffice" class="p17-tile" style="left: 558px"><svg viewBox="0 0 24 24" aria-label="LibreOffice"><path d="M16.365 0a.597.597 0 00-.555.352.582.582 0 00.128.635l4.985 4.996a.605.605 0 00.635.133.59.59 0 00.363-.53V.577A.605.605 0 0021.335 0zM2.661 0a.59.59 0 00-.582.59v22.82a.59.59 0 00.582.59h18.67a.59.59 0 00.59-.59V8.716a.59.59 0 00-.17-.42L13.674.182a.59.59 0 00-.42-.181zm.59 1.184h9.754l7.733 7.77v13.863H3.251z" /></svg></div>
+          <div id="p17-tl-krita" class="p17-tile" style="left: 410px"><svg viewBox="0 0 24 24" aria-label="Krita"><path d="M.652.76a.625.625 0 00-.5.246c-.352.448-.035.898.362 1.262.206.189 1.77 1.794 3.428 3.527a11.054 11.054 0 011.815-1.983C3.667 2.515 1.694 1.266 1.461 1.1 1.201.914.917.762.652.76zm5.105 3.052c1.848 1.148 3.786 2.332 4.693 2.84 1.469.821 3.758 2.684 4.092 4.434.535.466 2.182 1.916 2.596 2.413.698-.211 1.518.133 2.06 1.12.866 1.583.227 3.747-1.968 4.988a5.42 5.42 0 01-.296.267l.296-.267c1.14-1.468-.714-2.44-1.175-3.864a2.06 2.06 0 01-.11-.78c-.533-.282-2.11-1.452-2.795-1.965-1.801.16-4.207-1.773-5.35-3.08-.7-.802-2.32-2.517-3.858-4.123a11.052 11.052 0 00-2.046 6.393A11.052 11.052 0 1012.948 1.136c-2.64.004-5.19.954-7.19 2.676zm8.71 7.552c-.515.126-.968.831-1.118 1.306-.038.115-.04.303.066.342.802.592 1.556 1.168 2.4 1.7.162-.393.746-.963 1.096-1.2zm-11.53 1.639c.812 1.898 5.798 7.17 12.06 2.695a2.07 2.07 0 00.114.715c.46 1.42 2.36 2.427 1.238 3.89-2.135 1.364-5 1.201-6.989.528-3.558-1.204-5.914-4.332-6.424-7.828zm13.782.7a.771.771 0 00-.065.049c-.004.003-.008.008-.011.008.003-.003.007-.008.01-.008.024-.015.044-.034.066-.048z" /></svg></div>
+          <div id="p17-tl-n8n" class="p17-tile" style="left: 262px"><svg viewBox="0 0 24 24" aria-label="n8n"><path d="M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6" /></svg></div>
+          <div id="p17-tl-obsidian" class="p17-tile" style="left: 114px"><svg viewBox="0 0 24 24" aria-label="Obsidian"><path d="M19.355 18.538a68.967 68.959 0 0 0 1.858-2.954.81.81 0 0 0-.062-.9c-.516-.685-1.504-2.075-2.042-3.362-.553-1.321-.636-3.375-.64-4.377a1.707 1.707 0 0 0-.358-1.05l-3.198-4.064a3.744 3.744 0 0 1-.076.543c-.106.503-.307 1.004-.536 1.5-.134.29-.29.6-.446.914l-.31.626c-.516 1.068-.997 2.227-1.132 3.59-.124 1.26.046 2.73.815 4.481.128.011.257.025.386.044a6.363 6.363 0 0 1 3.326 1.505c.916.79 1.744 1.922 2.415 3.5zM8.199 22.569c.073.012.146.02.22.02.78.024 2.095.092 3.16.29.87.16 2.593.64 4.01 1.055 1.083.316 2.198-.548 2.355-1.664.114-.814.33-1.735.725-2.58l-.01.005c-.67-1.87-1.522-3.078-2.416-3.849a5.295 5.295 0 0 0-2.778-1.257c-1.54-.216-2.952.19-3.84.45.532 2.218.368 4.829-1.425 7.531zM5.533 9.938c-.023.1-.056.197-.098.29L2.82 16.059a1.602 1.602 0 0 0 .313 1.772l4.116 4.24c2.103-3.101 1.796-6.02.836-8.3-.728-1.73-1.832-3.081-2.55-3.831zM9.32 14.01c.615-.183 1.606-.465 2.745-.534-.683-1.725-.848-3.233-.716-4.577.154-1.552.7-2.847 1.235-3.95.113-.235.223-.454.328-.664.149-.297.288-.577.419-.86.217-.47.379-.885.46-1.27.08-.38.08-.72-.014-1.043-.095-.325-.297-.675-.68-1.06a1.6 1.6 0 0 0-1.475.36l-4.95 4.452a1.602 1.602 0 0 0-.513.952l-.427 2.83c.672.59 2.328 2.316 3.335 4.711.09.21.175.43.253.653z" /></svg></div>
+          <div id="p17-nm-blender" class="p17-name" style="left: 830px">blender</div>
+          <div id="p17-nm-gimp" class="p17-name" style="left: 682px">gimp</div>
+          <div id="p17-nm-libreoffice" class="p17-name" style="left: 534px">libreoffice</div>
+          <div id="p17-nm-krita" class="p17-name" style="left: 386px">krita</div>
+          <div id="p17-nm-n8n" class="p17-name" style="left: 238px">n8n</div>
+          <div id="p17-nm-obsidian" class="p17-name" style="left: 90px">obsidian</div>
+
+          <!-- the official logo (clipped parts of the PNG), logo-image units -->
+          <div id="p17-lock" data-layout-allow-overflow="true">
+            <svg id="p17-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+<defs>
+<image id="p17-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+<clipPath id="p17-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+<clipPath id="p17-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+<clipPath id="p17-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+<clipPath id="p17-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+<clipPath id="p17-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+<clipPath id="p17-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+<clipPath id="p17-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+<clipPath id="p17-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+<clipPath id="p17-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+<clipPath id="p17-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+<clipPath id="p17-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+<clipPath id="p17-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+<clipPath id="p17-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+<clipPath id="p17-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+<clipPath id="p17-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+<clipPath id="p17-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+<clipPath id="p17-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+<clipPath id="p17-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+<clipPath id="p17-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+<clipPath id="p17-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+<clipPath id="p17-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+<clipPath id="p17-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+</defs>
+<g id="p17-parts">
+<g id="p17-pt-bar1"><use href="#p17-img" clip-path="url(#p17-c-bar1)" /></g>
+<g id="p17-pt-bar2"><use href="#p17-img" clip-path="url(#p17-c-bar2)" /></g>
+<g id="p17-pt-stem"><use href="#p17-img" clip-path="url(#p17-c-stem)" /></g>
+<g id="p17-pt-bowl"><use href="#p17-img" clip-path="url(#p17-c-bowl)" /></g>
+<g id="p17-pt-i"><use href="#p17-img" clip-path="url(#p17-c-i)" /></g>
+<g id="p17-pt-bg0" class="p17-pt-berger"><use href="#p17-img" clip-path="url(#p17-c-bg0)" /></g>
+<g id="p17-pt-bg1" class="p17-pt-berger"><use href="#p17-img" clip-path="url(#p17-c-bg1)" /></g>
+<g id="p17-pt-bg2" class="p17-pt-berger"><use href="#p17-img" clip-path="url(#p17-c-bg2)" /></g>
+<g id="p17-pt-bg3" class="p17-pt-berger"><use href="#p17-img" clip-path="url(#p17-c-bg3)" /></g>
+<g id="p17-pt-bg4" class="p17-pt-berger"><use href="#p17-img" clip-path="url(#p17-c-bg4)" /></g>
+<g id="p17-pt-bg5" class="p17-pt-berger"><use href="#p17-img" clip-path="url(#p17-c-bg5)" /></g>
+<g id="p17-pt-cn0" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn0)" /></g>
+<g id="p17-pt-cn1" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn1)" /></g>
+<g id="p17-pt-cn2" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn2)" /></g>
+<g id="p17-pt-cn3" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn3)" /></g>
+<g id="p17-pt-cn4" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn4)" /></g>
+<g id="p17-pt-cn5" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn5)" /></g>
+<g id="p17-pt-cn6" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn6)" /></g>
+<g id="p17-pt-cn7" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn7)" /></g>
+<g id="p17-pt-cn8" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn8)" /></g>
+<g id="p17-pt-cn9" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn9)" /></g>
+<g id="p17-pt-cn10" class="p17-pt-cons"><use href="#p17-img" clip-path="url(#p17-c-cn10)" /></g>
+</g>
+<use id="p17-full" href="#p17-img" />
+</svg>
+          </div>
+
+          <!-- headline blocks -->
+          <div id="p17-t1" class="p17-t">
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-la"><span class="p17-w">הסוכן</span> <span class="p17-w">מפעיל</span> <span class="p17-w">את</span> <bdi dir="ltr" class="p17-w">Blender</bdi></div></div>
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-lb"><span class="p17-w">בפקודות של</span><bdi dir="ltr" class="p17-tool">cli-anything-blender</bdi></div></div>
+          </div>
+          <div id="p17-t2" class="p17-t">
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-la"><span class="p17-w">ומאחורי</span> <span class="p17-w">הפקודות</span></div></div>
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-la"><span class="p17-w">רץ</span> <bdi dir="ltr" class="p17-w">Blender</bdi> <span class="p17-w">האמיתי</span></div></div>
+          </div>
+          <div id="p17-t3" class="p17-c">
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-la"><span class="p17-w">ויש</span> <span class="p17-w">מאגר</span> <span class="p17-w">של</span> <bdi dir="ltr" class="p17-w">CLI</bdi> <span class="p17-w">מוכנים</span></div></div>
+          </div>
+          <div id="p17-t4" class="p17-c">
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-la"><span class="p17-w">רק</span> <span class="p17-w">צריך</span> <span class="p17-w">שהתוכנה</span> <span class="p17-w">תהיה</span> <span class="p17-w">מותקנת</span> <span class="p17-w">אצלכם</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p17-end" class="p17-end">
+            <div class="p17-mask" data-layout-allow-overflow="true"><div class="p17-end-line"><span class="p17-w">הקישורים</span> <span class="p17-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            muted: "#4A5A70",
+            soft: "#8493A8",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i] === " " ? " " : t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          // a line block (.p17-t / .p17-c): words rise RTL; optional tool line types; exits up
+          function block(id, T, outAt) {
+            var box = byId(id);
+            var masks = q(box, ".p17-mask > div");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(masks[0], ".p17-w"), T + 0.05, 0.07);
+            if (masks[1] && !masks[1].querySelector(".p17-tool")) {
+              rise(q(masks[1], ".p17-w"), T + 0.2, 0.07);
+            } else if (masks[1]) {
+              rise(masks[1].querySelector(".p17-w"), T + 0.32, 0);
+              var ch = splitChars(masks[1].querySelector(".p17-tool"));
+              hidden(ch);
+              ch.forEach(function (c, i) {
+                tl.set(c, { autoAlpha: 1 }, T + 0.42 + i * 0.026);
+              });
+            }
+            tl.to(masks, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+
+          // ---------- logo pose + bar rects (logo-image px; same as the reference) ----------
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          function scr(r) {
+            return { l: LOGO.x + LOGO.s * r.x, t: LOGO.y + LOGO.s * r.y, w: LOGO.s * r.w, h: LOGO.s * r.h };
+          }
+          var lock = byId("p17-lock");
+          gsap.set(lock, { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          var parts = q(byId("p17-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p17-full"));
+
+          // =====================================================
+          // HOOK 0 – 3.1 : the request, and a pointer nobody touches
+          // =====================================================
+          var ptr = byId("p17-pointer");
+          tl.fromTo(ptr, { y: 40, autoAlpha: 0, rotation: -8 }, { y: 0, autoAlpha: 1, rotation: 0, duration: 0.6, ease: "back.out(1.6)" }, 0.05);
+          var h1w = q(byId("p17-h1"), ".p17-w");
+          var h2w = q(byId("p17-h2"), ".p17-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 0.2);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.6);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 1.72);
+          // "no one touches the mouse": the pointer greys out and slides off
+          tl.to(ptr, { opacity: 0.35, duration: 0.3, ease: "power1.out" }, 1.85);
+          tl.to(ptr, { x: 600, y: -420, rotation: 14, duration: 0.85, ease: "power3.in" }, 2.1);
+          tl.set(ptr, { autoAlpha: 0 }, 3.05);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 2.85);
+
+          // =====================================================
+          // S1 3.1 – 8.3 : ordinary commands (README REPL demo)
+          // =====================================================
+          var T1 = 3.15;
+          block("p17-t1", T1, 8.05);
+          var caret = byId("p17-caret");
+          var CW = 0.6 * 44;
+          var LY = [0, 84, 168];
+          var lines = [byId("p17-l1"), byId("p17-l2"), byId("p17-l3")];
+          var oks = lines.map(function (l) {
+            return l.querySelector(".p17-ok");
+          });
+          hidden(oks);
+          hidden(caret);
+          tl.fromTo(caret, { scaleY: 0 }, { scaleY: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(2)" }, T1 + 0.25);
+          var tt = T1 + 0.5;
+          lines.forEach(function (line, k) {
+            var ch = splitChars(line.querySelector(".p17-txt"));
+            hidden(ch);
+            tl.set(caret, { x: 0, y: LY[k] }, tt);
+            ch.forEach(function (c, i) {
+              tl.set(c, { autoAlpha: 1 }, tt + 0.06 + i * 0.033);
+              tl.set(caret, { x: (i + 1) * CW }, tt + 0.06 + i * 0.033);
+            });
+            var done = tt + 0.06 + ch.length * 0.033 + 0.08;
+            tl.fromTo(oks[k], { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "back.out(2.4)" }, done);
+            tl.to(line.querySelector(".p17-txt"), { color: C.soft, duration: 0.3, ease: "power1.out" }, done + 0.25);
+            tt = done + 0.14;
+          });
+          tl.set(caret, { autoAlpha: 0 }, tt);
+          var out = byId("p17-out");
+          tl.fromTo(out, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, tt + 0.1);
+          tl.to(byId("p17-cmd"), { y: -70, autoAlpha: 0, duration: 0.42, ease: "power3.in" }, 8.05);
+
+          // =====================================================
+          // S2 8.3 – 12.4 : render buckets clear over the real Blender render, then it turns
+          // =====================================================
+          var T2 = 8.35;
+          block("p17-t2", T2, 12.15);
+          var card = byId("p17-card");
+          var bwrap = byId("p17-buckets");
+          var buckets = [];
+          for (var r = 0; r < 4; r += 1) {
+            for (var c = 0; c < 8; c += 1) {
+              var b = document.createElement("div");
+              b.className = "p17-bucket";
+              b.style.left = c * 111 + "px";
+              b.style.top = r * 125 + "px";
+              bwrap.appendChild(b);
+              var dx = c - 3.5;
+              var dy = (r - 1.5) * 1.12;
+              buckets.push({ el: b, d: dx * dx + dy * dy, a: Math.atan2(dy, dx) });
+            }
+          }
+          // centre-out, like Cycles' tile order
+          buckets.sort(function (m, n) {
+            return m.d - n.d || m.a - n.a;
+          });
+          hidden(card);
+          tl.fromTo(card, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out" }, T2 + 0.05);
+          buckets.forEach(function (bk, i) {
+            tl.set(bk.el, { autoAlpha: 0 }, T2 + 0.55 + i * 0.034);
+          });
+          var cap = byId("p17-cap");
+          tl.fromTo(cap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power1.out" }, T2 + 0.8);
+          var frames = [];
+          for (var f = 1; f <= 8; f += 1) {
+            frames.push(byId("p17-fr" + f));
+          }
+          hidden(frames.slice(1));
+          var turn = T2 + 1.95;
+          for (var k = 1; k < 8; k += 1) {
+            tl.set(frames[k], { autoAlpha: 1 }, turn + k * 0.24);
+            tl.set(frames[k - 1], { autoAlpha: 0 }, turn + k * 0.24);
+          }
+          tl.to(cap, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, 12.1);
+
+          // =====================================================
+          // S3 12.4 – 15.5 : the render drops into the Blender tile of the CLI hub
+          // =====================================================
+          var T3 = 12.4;
+          var TL = 112;
+          var tiles = ["blender", "gimp", "libreoffice", "krita", "n8n", "obsidian"].map(function (n) {
+            return byId("p17-tl-" + n);
+          });
+          var names = ["blender", "gimp", "libreoffice", "krita", "n8n", "obsidian"].map(function (n) {
+            return byId("p17-nm-" + n);
+          });
+          var TILE_L = [854, 706, 558, 410, 262, 114];
+          var TILE_T = 560;
+          hidden(tiles);
+          hidden(names);
+          // card (888x500 at 96,296) -> centred on the Blender tile, 0.26x
+          var cs = 0.26;
+          tl.to(card, {
+            x: 854 + TL / 2 - 96 - (888 * cs) / 2,
+            y: TILE_T + TL / 2 - 296 - (500 * cs) / 2,
+            scale: cs,
+            borderRadius: 160,
+            duration: 0.62,
+            ease: "power3.inOut",
+          }, T3);
+          tl.to(card, { autoAlpha: 0, duration: 0.16, ease: "power1.in" }, T3 + 0.5);
+          tl.fromTo(tiles[0], { scale: 1.45, x: -0.225 * TL, y: -0.225 * TL, autoAlpha: 0 }, { scale: 1, x: 0, y: 0, autoAlpha: 1, duration: 0.55, ease: "back.out(1.8)" }, T3 + 0.5);
+          tiles.slice(1).forEach(function (t, i) {
+            tl.fromTo(t, { scale: 0.4, x: 0.3 * TL, y: 0.3 * TL, autoAlpha: 0 }, { scale: 1, x: 0, y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)" }, T3 + 0.62 + i * 0.07);
+          });
+          tl.fromTo(names, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out", stagger: 0.06 }, T3 + 0.8);
+          block("p17-t3", T3 + 0.2, 13.95);
+          block("p17-t4", 14.08, 15.35);
+
+          // =====================================================
+          // RESOLVE : LibreOffice / GIMP / Blender tiles -> bar1 / bar2 / B stem, cut to the real PNG
+          // =====================================================
+          var R = 15.5;
+          var keep = [tiles[2], tiles[1], tiles[0]]; // -> bar1, bar2, stem
+          var keepL = [TILE_L[2], TILE_L[1], TILE_L[0]];
+          var COL = [C.grey, C.grey, C.navy];
+          tl.to(q(byId("p17-main"), ".p17-tile svg"), { autoAlpha: 0, duration: 0.2, ease: "power1.in" }, R - 0.1);
+          tl.to(names, { autoAlpha: 0, duration: 0.2, ease: "power1.in" }, R - 0.1);
+          tl.to([tiles[3], tiles[4], tiles[5]], { scale: 0, x: TL / 2, y: TL / 2, duration: 0.35, ease: "power2.in", stagger: 0.04 }, R - 0.05);
+          keep.forEach(function (t, i) {
+            var s = scr(RECT[i]);
+            tl.set(t, { boxShadow: "none" }, R);
+            tl.to(t, { backgroundColor: COL[i], duration: 0.3, ease: "power1.inOut" }, R);
+            tl.to(t, { borderRadius: 0, duration: 0.45, ease: "power2.inOut" }, R + 0.05);
+            tl.to(t, {
+              x: s.l - keepL[i],
+              y: s.t - TILE_T,
+              scaleX: s.w / TL,
+              scaleY: s.h / TL,
+              duration: 0.85,
+              ease: "expo.inOut",
+            }, R + 0.04 * i);
+          });
+          var Lt = R + 1.0;
+          tl.set(keep, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p17-pt-bar1"), byId("p17-pt-bar2"), byId("p17-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p17-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p17-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("p17-parts"), ".p17-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("p17-parts"), ".p17-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p17-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p17-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p17-end"));
+          tl.set(byId("p17-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p17-end"), ".p17-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post17"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

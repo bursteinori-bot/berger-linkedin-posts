@@ -1,0 +1,744 @@
+<!doctype html>
+<!--
+  post04-graphify — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 18.8s, silent. Idea: popularity vs measurement. One motif: three bars.
+  The stars bar (logo navy) towers; the two measured bars (logo grey: with graph / grep) stand level.
+  Resolve: the three bars travel onto the official logo's bar1, bar2 and B stem (clipped parts of
+  assets/brand/logo-official-transparent.png), the rest of the logo builds from clipped parts, and the
+  final hold shows the PNG unclipped. Bars live in screen space; each bar's DOM box IS its final logo rect
+  (logo pose x190 y590 scale 0.7) and every other pose is translate + scaleX/scaleY from the bottom centre.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post04 graphify</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --latin: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .g-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .g-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .g-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- type ---------- */
+        .g-w {
+          display: inline-block;
+        }
+        .g-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .g-t.g-center {
+          right: 0;
+          width: 1080px;
+          text-align: center;
+        }
+        .g-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .g-la {
+          font-weight: 800;
+          font-size: 80px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .g-lb {
+          font-weight: 400;
+          font-size: 46px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .g-tool {
+          display: inline-block;
+          font-family: var(--mono);
+          font-weight: 500;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #g-t0 {
+          top: 285px;
+        }
+        #g-t0 .g-la {
+          font-size: 76px;
+        }
+        #g-t0 .g-tool {
+          font-size: 40px;
+          color: var(--muted);
+        }
+        #g-t1 {
+          top: 742px;
+        }
+        #g-t2 {
+          top: 128px;
+        }
+        #g-t2 .g-la {
+          font-size: 84px;
+        }
+        #g-t3 {
+          top: 140px;
+        }
+        #g-t3 .g-la {
+          font-size: 88px;
+        }
+        .g-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .g-end .g-mask {
+          display: inline-block;
+        }
+        .g-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- hook: real graph + star counter ---------- */
+        #g-card {
+          position: absolute;
+          left: 80px;
+          top: 500px;
+          width: 620px;
+          height: 477px;
+          overflow: hidden;
+          border-radius: 18px;
+          background: #0f111a;
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.16);
+        }
+        #g-cam {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 620px;
+          height: 477px;
+          transform-origin: 52% 44%;
+        }
+        #g-cam img {
+          display: block;
+          width: 620px;
+          height: 477px;
+        }
+        #g-count {
+          position: absolute;
+          left: 200px;
+          top: 110px;
+          width: 784px;
+          height: 170px;
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-end;
+          align-items: center;
+          gap: 26px;
+          direction: ltr;
+          transform-origin: 100% 50%;
+        }
+        #g-count svg {
+          width: 104px;
+          height: 104px;
+          flex: none;
+          fill: var(--accent);
+        }
+        #g-num {
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 150px;
+          line-height: 1;
+          letter-spacing: -0.03em;
+          font-variant-numeric: tabular-nums;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- bars (boxes = final logo rects, set in script) ---------- */
+        .g-bar {
+          position: absolute;
+          transform-origin: 50% 100%;
+        }
+        #g-b1,
+        #g-b2 {
+          background: var(--logo-grey);
+        }
+        #g-b3 {
+          background: var(--logo-navy);
+        }
+        .g-base {
+          position: absolute;
+          height: 3px;
+          background: var(--soft);
+          transform-origin: 100% 50%;
+        }
+        #g-base1 {
+          left: 300px;
+          top: 640px;
+          width: 680px;
+        }
+        #g-base2 {
+          left: 300px;
+          top: 880px;
+          width: 480px;
+        }
+        #g-eq {
+          position: absolute;
+          left: 330px;
+          top: 430px;
+          width: 360px;
+          height: 4px;
+          background: repeating-linear-gradient(90deg, var(--muted) 0 14px, rgba(0, 0, 0, 0) 14px 26px);
+          transform-origin: 100% 50%;
+        }
+        .g-lab {
+          position: absolute;
+          top: 660px;
+          width: 260px;
+          text-align: center;
+          direction: rtl;
+          font-size: 38px;
+          font-weight: 500;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .g-lab.g-mono {
+          font-family: var(--mono);
+          font-weight: 500;
+          direction: ltr;
+          color: var(--ink);
+        }
+        #g-lab1 {
+          left: 290px;
+        }
+        #g-lab2 {
+          left: 470px;
+        }
+        #g-lab3 {
+          left: 730px;
+        }
+
+        /* ---------- 1 of 36 ---------- */
+        #g-grid {
+          position: absolute;
+          left: 96px;
+          top: 470px;
+          width: 454px;
+          height: 454px;
+        }
+        .g-cell {
+          position: absolute;
+          width: 64px;
+          height: 64px;
+          border-radius: 8px;
+          background: var(--track);
+        }
+
+        /* ---------- lesson star ---------- */
+        #g-star {
+          position: absolute;
+          left: 652px;
+          top: 404px;
+          width: 96px;
+          height: 96px;
+        }
+        #g-star svg {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 96px;
+          height: 96px;
+        }
+        #g-star-o {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 1.6;
+          stroke-linejoin: round;
+        }
+        #g-star-f {
+          fill: var(--accent);
+        }
+        #g-plus {
+          position: absolute;
+          left: 760px;
+          top: 396px;
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 54px;
+          line-height: 1;
+          color: var(--accent);
+          direction: ltr;
+        }
+
+        /* ---------- logo ---------- */
+        #g-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #g-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post04"
+        data-start="0"
+        data-duration="18.8"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="g-main" class="g-main clip" data-start="0" data-duration="18.8" data-track-index="0">
+          <div class="g-bg"></div>
+          <div class="g-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-family: var(--latin); font-weight: 700">0123456789,+</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- hook: the real graphify graph (README graph-hero, cropped to the graph) -->
+          <div id="g-card">
+            <div id="g-cam" data-layout-allow-overflow="true">
+              <img src="../assets/repo/graph-hero-crop.png" alt="graphify knowledge graph" />
+            </div>
+          </div>
+
+          <!-- the 1-of-36 grid (cells built in script) -->
+          <div id="g-grid"></div>
+
+          <!-- chart furniture -->
+          <div id="g-base1" class="g-base"></div>
+          <div id="g-base2" class="g-base"></div>
+          <div id="g-eq"></div>
+          <div id="g-lab1" class="g-lab"><span>עם הגרף</span></div>
+          <div id="g-lab2" class="g-lab g-mono"><span>grep</span></div>
+          <div id="g-lab3" class="g-lab"><span>כוכבים</span></div>
+
+          <!-- the three bars -->
+          <div id="g-b1" class="g-bar"></div>
+          <div id="g-b2" class="g-bar"></div>
+          <div id="g-b3" class="g-bar"></div>
+
+          <!-- lesson star -->
+          <div id="g-star">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="g-star-o" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" /></svg>
+            <svg id="g-star-fs" viewBox="0 0 24 24" aria-hidden="true"><path id="g-star-f" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" /></svg>
+          </div>
+          <div id="g-plus">+1</div>
+
+          <!-- star counter -->
+          <div id="g-count">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" /></svg>
+            <div id="g-num">0</div>
+          </div>
+
+          <!-- official logo, in logo-image px -->
+          <div id="g-lock" data-layout-allow-overflow="true">
+            <svg id="g-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="g-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="g-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="g-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="g-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="g-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="g-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="g-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="g-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="g-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="g-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="g-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="g-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="g-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="g-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="g-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="g-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="g-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="g-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="g-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="g-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="g-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="g-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="g-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="g-parts">
+                <g id="g-pt-bar1"><use href="#g-img" clip-path="url(#g-c-bar1)" /></g>
+                <g id="g-pt-bar2"><use href="#g-img" clip-path="url(#g-c-bar2)" /></g>
+                <g id="g-pt-stem"><use href="#g-img" clip-path="url(#g-c-stem)" /></g>
+                <g id="g-pt-bowl"><use href="#g-img" clip-path="url(#g-c-bowl)" /></g>
+                <g id="g-pt-i"><use href="#g-img" clip-path="url(#g-c-i)" /></g>
+                <g id="g-pt-bg0" class="g-pt-berger"><use href="#g-img" clip-path="url(#g-c-bg0)" /></g>
+                <g id="g-pt-bg1" class="g-pt-berger"><use href="#g-img" clip-path="url(#g-c-bg1)" /></g>
+                <g id="g-pt-bg2" class="g-pt-berger"><use href="#g-img" clip-path="url(#g-c-bg2)" /></g>
+                <g id="g-pt-bg3" class="g-pt-berger"><use href="#g-img" clip-path="url(#g-c-bg3)" /></g>
+                <g id="g-pt-bg4" class="g-pt-berger"><use href="#g-img" clip-path="url(#g-c-bg4)" /></g>
+                <g id="g-pt-bg5" class="g-pt-berger"><use href="#g-img" clip-path="url(#g-c-bg5)" /></g>
+                <g id="g-pt-cn0" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn0)" /></g>
+                <g id="g-pt-cn1" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn1)" /></g>
+                <g id="g-pt-cn2" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn2)" /></g>
+                <g id="g-pt-cn3" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn3)" /></g>
+                <g id="g-pt-cn4" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn4)" /></g>
+                <g id="g-pt-cn5" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn5)" /></g>
+                <g id="g-pt-cn6" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn6)" /></g>
+                <g id="g-pt-cn7" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn7)" /></g>
+                <g id="g-pt-cn8" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn8)" /></g>
+                <g id="g-pt-cn9" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn9)" /></g>
+                <g id="g-pt-cn10" class="g-pt-cons"><use href="#g-img" clip-path="url(#g-c-cn10)" /></g>
+              </g>
+              <use id="g-full" href="#g-img" />
+            </svg>
+          </div>
+
+          <!-- text -->
+          <div id="g-t0" class="g-t">
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-la"><span class="g-w">כוכבים</span> <span class="g-w">ב-<bdi>GitHub</bdi></span></div></div>
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-lb"><bdi dir="ltr" class="g-tool">Graphify-Labs/graphify</bdi></div></div>
+          </div>
+          <div id="g-t1" class="g-t">
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-la"><span class="g-w">הדיוק</span> <span class="g-w">יצא</span> <span class="g-w">כמעט</span> <span class="g-w">זהה</span></div></div>
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-lb"><span class="g-w">בבנצ'מרק</span> <span class="g-w">עצמאי</span> <span class="g-w">מול</span> <bdi dir="ltr" class="g-tool">grep</bdi></div></div>
+          </div>
+          <div id="g-t2" class="g-t">
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-la"><span class="g-w">רק</span> <span class="g-w">פעם</span> <span class="g-w">אחת</span> <span class="g-w">מתוך</span> <span class="g-w">36</span></div></div>
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-lb"><span class="g-w">פנה</span> <bdi dir="ltr" class="g-tool">Claude</bdi> <span class="g-w">לכלים</span> <span class="g-w">של</span> <span class="g-w">הגרף</span></div></div>
+          </div>
+          <div id="g-t3" class="g-t g-center">
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-la"><span class="g-w">כוכב</span> <span class="g-w">נותנים</span> <span class="g-w">בשנייה</span></div></div>
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-lb"><span class="g-w">עוד</span> <span class="g-w">לפני</span> <span class="g-w">שמתקינים</span></div></div>
+          </div>
+
+          <div id="g-end" class="g-end">
+            <div class="g-mask" data-layout-allow-overflow="true"><div class="g-end-line"><span class="g-w">הקישורים</span> <span class="g-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = { accent: "#1F4570", navy: "#133950", track: "#DCE2EA" };
+          var tl = gsap.timeline({ paused: true });
+
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          // a two-line text block: big line rises word by word (RTL = DOM order), then the sub line
+          function textIn(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".g-la");
+            var lb = box.querySelector(".g-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(la, ".g-w"), T + 0.05, 0.07);
+            rise(q(lb, ".g-w, .g-tool"), T + 0.32, 0.06);
+            tl.to([la, lb], { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+
+          // ---------- bars: DOM box = final logo rect ----------
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var bars = [byId("g-b1"), byId("g-b2"), byId("g-b3")];
+          var FIN = RECT.map(function (r, i) {
+            var f = {
+              left: LOGO.x + LOGO.s * r.x,
+              top: LOGO.y + LOGO.s * r.y,
+              w: LOGO.s * r.w,
+              h: LOGO.s * r.h,
+            };
+            f.cx = f.left + f.w / 2;
+            f.b = f.top + f.h;
+            gsap.set(bars[i], { left: f.left, top: f.top, width: f.w, height: f.h });
+            return f;
+          });
+          function pose(i, cx, bottom, w, h) {
+            var f = FIN[i];
+            return { x: cx - f.cx, y: bottom - f.b, scaleX: w / f.w, scaleY: h / f.h };
+          }
+
+          // ---------- initial state ----------
+          gsap.set(byId("g-lock"), { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          var parts = q(byId("g-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("g-full"));
+          hidden(bars);
+          hidden([byId("g-base1"), byId("g-base2"), byId("g-eq"), byId("g-star"), byId("g-plus")]);
+          hidden(q(document, ".g-lab"));
+
+          // =====================================================
+          // HOOK 0 – 3.6 : the real graph + 157,495 stars
+          // =====================================================
+          var card = byId("g-card");
+          tl.fromTo(card, { x: -140, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.8, ease: "expo.out" }, 0.1);
+          tl.fromTo(byId("g-cam"), { scale: 1 }, { scale: 1.14, duration: 3.6, ease: "sine.inOut" }, 0.1);
+          var count = byId("g-count");
+          var num = byId("g-num");
+          var starI = count.querySelector("svg");
+          tl.fromTo(count, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: "power1.out" }, 0.15);
+          tl.fromTo(starI, { scale: 0.3, rotation: -40, transformOrigin: "50% 50%" }, { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2.2)" }, 0.15);
+          var cnt = { v: 0 };
+          function fmt(n) {
+            return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+          }
+          tl.to(
+            cnt,
+            {
+              v: 157495,
+              duration: 1.9,
+              ease: "power3.out",
+              onUpdate: function () {
+                num.textContent = fmt(cnt.v);
+              },
+            },
+            0.25,
+          );
+          tl.fromTo(num, { scale: 1 }, { scale: 1.04, duration: 0.14, ease: "power2.out", immediateRender: false, transformOrigin: "100% 50%" }, 2.1);
+          tl.to(num, { scale: 1, duration: 0.5, ease: "power3.out" }, 2.24);
+          textIn("g-t0", 0.55, 3.25);
+          tl.to(card, { x: -140, autoAlpha: 0, duration: 0.42, ease: "power2.in" }, 3.3);
+
+          // =====================================================
+          // S2 3.6 – 7.9 : stars bar towers, the measured bars stand level
+          // =====================================================
+          var S2 = [pose(0, 420, 640, 130, 200), pose(1, 600, 640, 130, 196), pose(2, 860, 640, 130, 450)];
+          // the counter becomes the stars bar's label
+          tl.to(count, { x: -4, y: -75, scale: 0.32, duration: 0.8, ease: "power3.inOut" }, 3.55);
+          gsap.set(bars[2], { x: S2[2].x, y: S2[2].y, scaleX: S2[2].scaleX, scaleY: 0 });
+          tl.set(bars[2], { autoAlpha: 1 }, 3.7);
+          tl.to(bars[2], { scaleY: S2[2].scaleY, duration: 0.9, ease: "expo.out" }, 3.7);
+          tl.fromTo(byId("g-base1"), { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.7, ease: "expo.out", immediateRender: false }, 3.65);
+          [0, 1].forEach(function (i) {
+            gsap.set(bars[i], { x: S2[i].x, y: S2[i].y, scaleX: S2[i].scaleX, scaleY: 0 });
+            tl.set(bars[i], { autoAlpha: 1 }, 4.5 + i * 0.12);
+            tl.to(bars[i], { scaleY: S2[i].scaleY * 1.04, duration: 0.55, ease: "power3.out" }, 4.5 + i * 0.12);
+            tl.to(bars[i], { scaleY: S2[i].scaleY, duration: 0.5, ease: "power2.inOut" }, 5.05 + i * 0.12);
+          });
+          var labs = [byId("g-lab3"), byId("g-lab1"), byId("g-lab2")];
+          tl.fromTo(labs, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.1 }, 4.4);
+          tl.fromTo(byId("g-eq"), { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.6, ease: "power3.inOut", immediateRender: false }, 5.55);
+          textIn("g-t1", 5.0, 7.7);
+          // out
+          tl.to(labs, { y: 20, autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.04 }, 7.7);
+          tl.to(count, { y: -150, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, 7.72);
+          tl.to(byId("g-eq"), { scaleX: 0, duration: 0.3, ease: "power2.in" }, 7.7);
+          tl.to(bars, { scaleY: 0, duration: 0.4, ease: "power3.in", stagger: 0.05 }, 7.75);
+          tl.to(byId("g-base1"), { scaleX: 0, duration: 0.4, ease: "power3.in" }, 7.85);
+          tl.set(bars, { autoAlpha: 0 }, 8.3);
+
+          // =====================================================
+          // S3 8.0 – 11.6 : Claude used the graph tools in 1 run of 36
+          // =====================================================
+          var grid = byId("g-grid");
+          var cells = [];
+          for (var r = 0; r < 6; r += 1) {
+            for (var c = 0; c < 6; c += 1) {
+              var d = document.createElement("div");
+              d.className = "g-cell";
+              d.id = "g-cell-" + (r * 6 + c);
+              d.style.left = c * 78 + "px";
+              d.style.top = r * 78 + "px";
+              grid.appendChild(d);
+              cells.push({ el: d, r: r, c: c });
+            }
+          }
+          // reveal right-to-left, row by row
+          var order = cells
+            .slice()
+            .sort(function (a, b) {
+              return a.r - b.r || b.c - a.c;
+            })
+            .map(function (o) {
+              return o.el;
+            });
+          hidden(order);
+          tl.fromTo(order, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "back.out(2)", stagger: 0.018 }, 8.05);
+          var lit = byId("g-cell-15");
+          tl.to(lit, { backgroundColor: C.accent, duration: 0.2, ease: "power1.out" }, 9.55);
+          tl.fromTo(lit, { scale: 1.3 }, { scale: 1, duration: 0.6, ease: "back.out(3)", immediateRender: false }, 9.55);
+          textIn("g-t2", 8.25, 11.4);
+          tl.to(order, { scale: 0.3, autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.008 }, 11.4);
+
+          // =====================================================
+          // S4 11.75 – 14.9 : a star is a one-second click
+          // =====================================================
+          var S4 = [pose(0, 400, 880, 110, 150), pose(1, 540, 880, 110, 147), pose(2, 700, 880, 110, 360)];
+          var JUMP = pose(2, 700, 880, 110, 404);
+          bars.forEach(function (b, i) {
+            tl.set(b, { x: S4[i].x, y: S4[i].y, scaleX: S4[i].scaleX, scaleY: 0, autoAlpha: 1 }, 11.75);
+            tl.to(b, { scaleY: S4[i].scaleY, duration: 0.8, ease: "expo.out" }, 11.8 + i * 0.08);
+          });
+          tl.fromTo(byId("g-base2"), { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.7, ease: "expo.out", immediateRender: false }, 11.75);
+          textIn("g-t3", 11.9, 14.75);
+          var star = byId("g-star");
+          var starF = byId("g-star-fs");
+          hidden(starF);
+          tl.fromTo(star, { scale: 0.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(2)" }, 12.5);
+          // the click
+          var K = 13.3;
+          tl.to(star, { scale: 0.82, duration: 0.1, ease: "power2.in" }, K - 0.1);
+          tl.set(starF, { autoAlpha: 1 }, K);
+          tl.to(star, { scale: 1.18, duration: 0.14, ease: "power2.out" }, K);
+          tl.to(star, { scale: 1, duration: 0.5, ease: "back.out(2.5)" }, K + 0.14);
+          tl.to(bars[2], { scaleY: JUMP.scaleY, duration: 0.32, ease: "back.out(2.4)" }, K);
+          tl.to(star, { y: -44, duration: 0.32, ease: "back.out(2.4)" }, K);
+          tl.fromTo(byId("g-plus"), { y: 30, autoAlpha: 0 }, { y: -44, autoAlpha: 1, duration: 0.45, ease: "expo.out" }, K + 0.04);
+          tl.to([star, byId("g-plus")], { autoAlpha: 0, y: "-=24", duration: 0.3, ease: "power2.in" }, 14.7);
+          tl.to(byId("g-base2"), { scaleX: 0, duration: 0.45, ease: "power3.in" }, 14.85);
+
+          // =====================================================
+          // RESOLVE 15.0 : the bars land on the logo's bar1, bar2 and B stem
+          // =====================================================
+          var R = 15.0;
+          tl.to(bars, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.85, ease: "expo.inOut", stagger: 0.03 }, R);
+          var Lt = R + 0.95;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("g-pt-bar1"), byId("g-pt-bar2"), byId("g-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("g-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("g-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("g-parts"), ".g-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("g-parts"), ".g-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("g-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("g-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("g-end"));
+          tl.set(byId("g-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("g-end"), ".g-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post04"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

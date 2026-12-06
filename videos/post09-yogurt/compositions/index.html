@@ -1,0 +1,971 @@
+<!doctype html>
+<!--
+  post09-yogurt — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.5s, silent. The meeting where nobody wrote anything down.
+  Motif: the conversation as a waveform under a row of participants. It gets carried off to a server
+  (the one red moment), then flows into a notes page on your own computer. At the end three of its bars
+  land on the logo's bar1, bar2 and B stem (screen rects of the logo at its final pose), where they are
+  swapped for clipped parts of assets/brand/logo-official-transparent.png; the full PNG holds at the end.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post09 yogurt</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --line: #c3ccd8;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p9-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p9-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p9-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p9-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- participants ---------- */
+        .p9-av {
+          position: absolute;
+          top: 404px;
+          width: 132px;
+          height: 132px;
+          border-radius: 50%;
+          background: var(--surface);
+          overflow: hidden;
+        }
+        .p9-av-head {
+          position: absolute;
+          left: 44px;
+          top: 26px;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: var(--soft);
+        }
+        .p9-av-body {
+          position: absolute;
+          left: 22px;
+          top: 80px;
+          width: 88px;
+          height: 80px;
+          border-radius: 44px 44px 0 0;
+          background: var(--soft);
+        }
+        #p9-bot {
+          position: absolute;
+          left: 114px;
+          top: 404px;
+          width: 132px;
+          height: 132px;
+          border-radius: 50%;
+          background: var(--surface);
+          border: 5px solid var(--red);
+        }
+        #p9-bot svg {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 122px;
+          height: 122px;
+        }
+        .p9-check {
+          position: absolute;
+          width: 52px;
+          height: 52px;
+          margin: -26px 0 0 -26px;
+        }
+
+        /* ---------- waveform ---------- */
+        #p9-wave {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          transform-origin: 540px 720px;
+        }
+        .p9-wb {
+          position: absolute;
+          top: 660px;
+          width: 12px;
+          height: 120px;
+          border-radius: 6px;
+          background: var(--logo-grey);
+        }
+
+        /* ---------- arrows / red line ---------- */
+        .p9-arc {
+          fill: none;
+          stroke: var(--muted);
+          stroke-width: 5;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .p9-redline {
+          fill: none;
+          stroke: var(--red);
+          stroke-width: 6;
+          stroke-linecap: round;
+        }
+        .p9-redflow {
+          fill: none;
+          stroke: var(--surface);
+          stroke-width: 3;
+          stroke-linecap: round;
+          stroke-dasharray: 2 26;
+        }
+
+        /* ---------- notes page ---------- */
+        #p9-page {
+          position: absolute;
+          left: 320px;
+          top: 236px;
+          width: 440px;
+          height: 524px;
+          border-radius: 18px;
+          background: var(--surface);
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.08);
+          direction: rtl;
+        }
+        .p9-page-h {
+          position: absolute;
+          right: 44px;
+          top: 38px;
+          font-weight: 800;
+          font-size: 38px;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p9-rule {
+          position: absolute;
+          left: 44px;
+          width: 352px;
+          height: 3px;
+          border-radius: 2px;
+          background: var(--track);
+        }
+        .p9-tx {
+          position: absolute;
+          right: 44px;
+          height: 14px;
+          border-radius: 7px;
+          background: var(--line);
+          transform-origin: 100% 50%;
+        }
+        #p9-caret {
+          position: absolute;
+          right: 42px;
+          top: 116px;
+          width: 4px;
+          height: 40px;
+          background: var(--accent);
+        }
+
+        /* ---------- Ask card (real README crop) ---------- */
+        #p9-ask {
+          position: absolute;
+          left: 98px;
+          top: 396px;
+          width: 884px;
+          height: 336px;
+          border-radius: 22px;
+          background: var(--surface);
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.08);
+          overflow: hidden;
+        }
+        #p9-ask img {
+          position: absolute;
+          left: 36px;
+          display: block;
+        }
+        #p9-ask-qa {
+          top: 34px;
+          width: 812px;
+          height: 160px;
+        }
+        #p9-ask-src {
+          top: 236px;
+          width: 812px;
+          height: 62px;
+        }
+        #p9-ask-ul {
+          position: absolute;
+          left: 236px;
+          top: 290px;
+          width: 340px;
+          height: 5px;
+          border-radius: 3px;
+          background: var(--accent);
+          transform-origin: 0 50%;
+        }
+
+        /* ---------- consent bubble ---------- */
+        #p9-bubble {
+          position: absolute;
+          left: 150px;
+          top: 236px;
+          width: 780px;
+          height: 120px;
+          border-radius: 30px;
+          background: var(--surface);
+          transform-origin: 700px 150px;
+          direction: rtl;
+          text-align: center;
+        }
+        #p9-bubble-tail {
+          position: absolute;
+          left: 660px;
+          top: 112px;
+          width: 60px;
+          height: 46px;
+          background: var(--surface);
+          clip-path: polygon(0 0, 100% 0, 80% 100%);
+        }
+        .p9-bubble-mask {
+          position: absolute;
+          left: 0;
+          top: 22px;
+          width: 780px;
+          overflow: hidden;
+          padding: 2px 0 8px;
+        }
+        .p9-bubble-line {
+          font-weight: 800;
+          font-size: 54px;
+          line-height: 1.1;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- logo at its final pose ---------- */
+        #p9-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+          transform: translate(190px, 590px) scale(0.7);
+        }
+        #p9-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p9-w {
+          display: inline-block;
+        }
+        .p9-hook {
+          position: absolute;
+          left: 60px;
+          top: 100px;
+          width: 960px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 64px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p9-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p9-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p9-la {
+          font-weight: 800;
+          font-size: 64px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p9-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 14px;
+          font-size: 44px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p9-lb .p9-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p9-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 46px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #p9-t3,
+        #p9-t4 {
+          top: 838px;
+        }
+        #p9-t3,
+        #p9-t4 {
+          right: 60px;
+          width: 960px;
+        }
+        #p9-t3 .p9-la,
+        #p9-t4 .p9-la {
+          font-size: 54px;
+        }
+        #p9-t5 {
+          top: 790px;
+        }
+        #p9-t7 {
+          top: 150px;
+        }
+        #p9-t7 .p9-la {
+          font-size: 58px;
+        }
+        .p9-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p9-end .p9-mask {
+          display: inline-block;
+        }
+        .p9-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post09"
+        data-start="0"
+        data-duration="19.5"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p9-main" class="p9-main clip" data-start="0" data-duration="19.5" data-track-index="0">
+          <div class="p9-bg"></div>
+          <div class="p9-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- hook arrows (d is set by the script) + red line to the server -->
+          <svg id="p9-lines" class="p9-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <g id="p9-arcs"></g>
+            <g id="p9-server">
+              <rect x="70" y="92" width="160" height="44" rx="10" fill="#FFFFFF" stroke="#D8343A" stroke-width="4" />
+              <rect x="70" y="146" width="160" height="44" rx="10" fill="#FFFFFF" stroke="#D8343A" stroke-width="4" />
+              <rect x="70" y="200" width="160" height="44" rx="10" fill="#FFFFFF" stroke="#D8343A" stroke-width="4" />
+              <circle cx="96" cy="114" r="6" fill="#D8343A" />
+              <circle cx="96" cy="168" r="6" fill="#D8343A" />
+              <circle cx="96" cy="222" r="6" fill="#D8343A" />
+            </g>
+            <path id="p9-red" class="p9-redline" d="M 214 720 C 70 720 70 420 150 256" />
+            <path id="p9-redflow" class="p9-redflow" d="M 214 720 C 70 720 70 420 150 256" />
+          </svg>
+
+          <!-- notes page -->
+          <div id="p9-page">
+            <div class="p9-page-h"><span class="p9-w">סיכום</span> <span class="p9-w">הפגישה</span></div>
+            <div id="p9-rules"></div>
+            <div id="p9-caret"></div>
+          </div>
+
+          <!-- waveform (bars built by the script) -->
+          <div id="p9-wave" data-layout-allow-overflow="true"></div>
+
+          <!-- participants -->
+          <div id="p9-av0" class="p9-av" data-layout-allow-overflow="true" style="left: 794px"><div class="p9-av-head"></div><div class="p9-av-body"></div></div>
+          <div id="p9-av1" class="p9-av" data-layout-allow-overflow="true" style="left: 634px"><div class="p9-av-head"></div><div class="p9-av-body"></div></div>
+          <div id="p9-av2" class="p9-av" data-layout-allow-overflow="true" style="left: 474px"><div class="p9-av-head"></div><div class="p9-av-body"></div></div>
+          <div id="p9-av3" class="p9-av" data-layout-allow-overflow="true" style="left: 314px"><div class="p9-av-head"></div><div class="p9-av-body"></div></div>
+          <div id="p9-av4" class="p9-av" data-layout-allow-overflow="true" style="left: 154px"><div class="p9-av-head"></div><div class="p9-av-body"></div></div>
+          <div id="p9-bot">
+            <svg viewBox="0 0 122 122" aria-label="bot">
+              <line x1="61" y1="22" x2="61" y2="36" stroke="#D8343A" stroke-width="4" stroke-linecap="round" />
+              <circle cx="61" cy="19" r="5" fill="#D8343A" />
+              <rect x="30" y="38" width="62" height="50" rx="12" fill="none" stroke="#D8343A" stroke-width="4" />
+              <circle cx="48" cy="61" r="6" fill="#D8343A" />
+              <circle cx="74" cy="61" r="6" fill="#D8343A" />
+              <line x1="22" y1="56" x2="22" y2="70" stroke="#D8343A" stroke-width="4" stroke-linecap="round" />
+              <line x1="100" y1="56" x2="100" y2="70" stroke="#D8343A" stroke-width="4" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- consent check marks -->
+          <svg id="p9-ck1" class="p9-check" style="left: 746px; top: 444px" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#1F4570" /><path d="M 15 27 L 23 35 L 38 18" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg id="p9-ck2" class="p9-check" style="left: 586px; top: 444px" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#1F4570" /><path d="M 15 27 L 23 35 L 38 18" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg id="p9-ck3" class="p9-check" style="left: 426px; top: 444px" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#1F4570" /><path d="M 15 27 L 23 35 L 38 18" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg id="p9-ck4" class="p9-check" style="left: 266px; top: 444px" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#1F4570" /><path d="M 15 27 L 23 35 L 38 18" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+
+          <!-- Ask: real crops of the Yogurt README banner (the answer's second line names a person and is left out) -->
+          <div id="p9-ask">
+            <img id="p9-ask-qa" src="../assets/repo/yogurt-ask-qa.png" alt="Yogurt Ask: When are we launching? The page goes live Tuesday." />
+            <img id="p9-ask-src" src="../assets/repo/yogurt-ask-source.png" alt="Copy, Searched Launch planning" />
+            <div id="p9-ask-ul"></div>
+          </div>
+
+          <!-- consent bubble -->
+          <div id="p9-bubble">
+            <div id="p9-bubble-tail"></div>
+            <div class="p9-bubble-mask" data-layout-allow-overflow="true"><div class="p9-bubble-line"><span class="p9-w">אני</span> <span class="p9-w">מקליט</span> <span class="p9-w">כדי</span> <span class="p9-w">לסכם,</span> <span class="p9-w">זה</span> <span class="p9-w">בסדר?</span></div></div>
+          </div>
+
+          <!-- the official logo at its final pose (logo image px) -->
+          <div id="p9-lock" data-layout-allow-overflow="true">
+            <svg id="p9-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p9-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p9-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p9-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p9-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p9-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p9-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p9-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p9-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p9-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p9-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p9-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p9-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p9-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p9-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p9-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p9-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p9-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p9-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p9-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p9-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p9-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p9-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p9-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p9-parts">
+                <g id="p9-pt-bar1"><use href="#p9-img" clip-path="url(#p9-c-bar1)" /></g>
+                <g id="p9-pt-bar2"><use href="#p9-img" clip-path="url(#p9-c-bar2)" /></g>
+                <g id="p9-pt-stem"><use href="#p9-img" clip-path="url(#p9-c-stem)" /></g>
+                <g id="p9-pt-bowl"><use href="#p9-img" clip-path="url(#p9-c-bowl)" /></g>
+                <g id="p9-pt-i"><use href="#p9-img" clip-path="url(#p9-c-i)" /></g>
+                <g id="p9-pt-bg0" class="p9-pt-berger"><use href="#p9-img" clip-path="url(#p9-c-bg0)" /></g>
+                <g id="p9-pt-bg1" class="p9-pt-berger"><use href="#p9-img" clip-path="url(#p9-c-bg1)" /></g>
+                <g id="p9-pt-bg2" class="p9-pt-berger"><use href="#p9-img" clip-path="url(#p9-c-bg2)" /></g>
+                <g id="p9-pt-bg3" class="p9-pt-berger"><use href="#p9-img" clip-path="url(#p9-c-bg3)" /></g>
+                <g id="p9-pt-bg4" class="p9-pt-berger"><use href="#p9-img" clip-path="url(#p9-c-bg4)" /></g>
+                <g id="p9-pt-bg5" class="p9-pt-berger"><use href="#p9-img" clip-path="url(#p9-c-bg5)" /></g>
+                <g id="p9-pt-cn0" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn0)" /></g>
+                <g id="p9-pt-cn1" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn1)" /></g>
+                <g id="p9-pt-cn2" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn2)" /></g>
+                <g id="p9-pt-cn3" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn3)" /></g>
+                <g id="p9-pt-cn4" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn4)" /></g>
+                <g id="p9-pt-cn5" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn5)" /></g>
+                <g id="p9-pt-cn6" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn6)" /></g>
+                <g id="p9-pt-cn7" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn7)" /></g>
+                <g id="p9-pt-cn8" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn8)" /></g>
+                <g id="p9-pt-cn9" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn9)" /></g>
+                <g id="p9-pt-cn10" class="p9-pt-cons"><use href="#p9-img" clip-path="url(#p9-c-cn10)" /></g>
+              </g>
+              <use id="p9-full" href="#p9-img" />
+            </svg>
+          </div>
+
+          <!-- lines -->
+          <div id="p9-h1" class="p9-hook"><span class="p9-w">כל</span> <span class="p9-w">אחד</span> <span class="p9-w">בטוח</span> <span class="p9-w">שמישהו</span> <span class="p9-w">אחר</span> <span class="p9-w">רושם</span></div>
+          <div id="p9-h2" class="p9-hook"><span class="p9-w">ובסוף</span> <span class="p9-w">אף</span> <span class="p9-w">אחד</span> <span class="p9-w">לא</span> <span class="p9-w">רשם</span> <span class="p9-w">כלום</span></div>
+          <div id="p9-t3" class="p9-t">
+            <div class="p9-mask" data-layout-allow-overflow="true"><div class="p9-la"><span class="p9-w">בחלק</span> <span class="p9-w">מהכלים</span> <span class="p9-w">מצטרף</span> <span class="p9-w">בוט</span> <span class="p9-w">לשיחה</span></div></div>
+          </div>
+          <div id="p9-t4" class="p9-t">
+            <div class="p9-mask" data-layout-allow-overflow="true"><div class="p9-la"><span class="p9-w">וההקלטה</span> <span class="p9-w">עוברת</span> <span class="p9-w">לשרת</span> <span class="p9-w">של</span> <span class="p9-w">מישהו</span> <span class="p9-w">אחר</span></div></div>
+          </div>
+          <div id="p9-t5" class="p9-t">
+            <div class="p9-mask" data-layout-allow-overflow="true"><div class="p9-la"><span class="p9-w">הכל</span> <span class="p9-w">קורה</span> <span class="p9-w">על</span> <span class="p9-w">המחשב</span> <span class="p9-w">שלכם</span></div></div>
+            <div class="p9-mask" data-layout-allow-overflow="true"><div class="p9-lb"><span class="p9-w">חינם</span><span class="p9-w">ובקוד</span><span class="p9-w">פתוח,</span><span class="p9-w">עם</span><bdi dir="ltr" class="p9-tool">Yogurt</bdi></div></div>
+          </div>
+          <div id="p9-t7" class="p9-t">
+            <div class="p9-mask" data-layout-allow-overflow="true"><div class="p9-la"><span class="p9-w">ואפשר</span> <span class="p9-w">לשאול</span> <span class="p9-w">על</span> <span class="p9-w">כל</span> <span class="p9-w">הפגישות</span> <span class="p9-w">ביחד</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p9-end" class="p9-end">
+            <div class="p9-mask" data-layout-allow-overflow="true"><div class="p9-end-line"><span class="p9-w">הקישורים</span> <span class="p9-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            soft: "#8493A8",
+          };
+          var tl = gsap.timeline({ paused: true });
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function r1(v) {
+            return Math.round(v * 10) / 10;
+          }
+          function hash(a, b) {
+            var s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+            return s - Math.floor(s);
+          }
+
+          // ---------- participants ----------
+          var AVX = [860, 700, 540, 380, 220]; // centres, right to left (RTL order)
+          var AVY = 470;
+          var avs = [0, 1, 2, 3, 4].map(function (i) {
+            return byId("p9-av" + i);
+          });
+          var bot = byId("p9-bot");
+          var checks = [1, 2, 3, 4].map(function (i) {
+            return byId("p9-ck" + i);
+          });
+
+          // ---------- waveform ----------
+          var NB = 29;
+          var PITCH = 22;
+          var X0 = 540 - ((NB - 1) * PITCH) / 2 - 6;
+          var wave = byId("p9-wave");
+          var wbs = [];
+          for (var i = 0; i < NB; i += 1) {
+            var b = document.createElement("div");
+            b.className = "p9-wb";
+            b.id = "p9-wb" + i;
+            b.style.left = X0 + i * PITCH + "px";
+            wave.appendChild(b);
+            wbs.push(b);
+          }
+          var REST = 0.1;
+          function talk(a, bEnd, seed) {
+            var STEP = 0.15;
+            var n = Math.max(2, Math.floor((bEnd - a - 0.25) / STEP));
+            wbs.forEach(function (bar, i) {
+              var env = 0.42 + 0.58 * Math.cos(((i - 14) / 15) * (Math.PI / 2));
+              var kf = [];
+              for (var k = 0; k < n; k += 1) {
+                var h = hash(i + seed * 31, k + seed * 7);
+                var pause = hash(k + seed, 3.1) < 0.12 ? 0.35 : 1;
+                kf.push({ scaleY: Math.max(REST, (0.18 + 0.82 * h) * env * pause), duration: STEP, ease: "sine.inOut" });
+              }
+              kf.push({ scaleY: REST, duration: 0.25, ease: "power2.out" });
+              tl.to(bar, { keyframes: kf }, a);
+            });
+          }
+
+          // ---------- notes page ----------
+          var page = byId("p9-page");
+          var rules = byId("p9-rules");
+          var TXW = [352, 296, 330, 214, 344, 268, 150];
+          var txs = [];
+          for (var k = 0; k < 7; k += 1) {
+            var ry = 146 + k * 52;
+            var r = document.createElement("div");
+            r.className = "p9-rule";
+            r.style.top = ry + "px";
+            rules.appendChild(r);
+            var t = document.createElement("div");
+            t.className = "p9-tx";
+            t.id = "p9-tx" + k;
+            t.style.top = ry - 24 + "px";
+            t.style.width = TXW[k] + "px";
+            rules.appendChild(t);
+            txs.push(t);
+          }
+          var caret = byId("p9-caret");
+
+          // ---------- hook arrows: each participant points at the next, the last points back to the first ----------
+          var arcs = byId("p9-arcs");
+          var NS = "http://www.w3.org/2000/svg";
+          var arcDefs = [];
+          for (var a = 0; a < 4; a += 1) {
+            var x1 = AVX[a] - 22;
+            var x2 = AVX[a + 1] + 22;
+            arcDefs.push({ p0: [x1, 392], c: [(x1 + x2) / 2, 300], p1: [x2, 392], quad: true });
+          }
+          arcDefs.push({ p0: [AVX[4], 552], c1: [AVX[4] + 40, 640], c2: [AVX[0] - 40, 640], p1: [AVX[0], 552], quad: false });
+          var arcEls = [];
+          var headEls = [];
+          arcDefs.forEach(function (d, i) {
+            var p = document.createElementNS(NS, "path");
+            p.setAttribute("class", "p9-arc");
+            p.setAttribute("id", "p9-arc" + i);
+            var dd;
+            var tx;
+            var ty;
+            if (d.quad) {
+              dd = "M " + d.p0.join(" ") + " Q " + d.c.join(" ") + " " + d.p1.join(" ");
+              tx = d.p1[0] - d.c[0];
+              ty = d.p1[1] - d.c[1];
+            } else {
+              dd = "M " + d.p0.join(" ") + " C " + d.c1.join(" ") + " " + d.c2.join(" ") + " " + d.p1.join(" ");
+              tx = d.p1[0] - d.c2[0];
+              ty = d.p1[1] - d.c2[1];
+            }
+            p.setAttribute("d", dd);
+            arcs.appendChild(p);
+            arcEls.push(p);
+            var len = Math.sqrt(tx * tx + ty * ty);
+            var ux = tx / len;
+            var uy = ty / len;
+            var H = 20;
+            var ca = Math.cos(0.5);
+            var sa = Math.sin(0.5);
+            var ax = d.p1[0] - H * (ux * ca - uy * sa);
+            var ay = d.p1[1] - H * (uy * ca + ux * sa);
+            var bx = d.p1[0] - H * (ux * ca + uy * sa);
+            var by = d.p1[1] - H * (uy * ca - ux * sa);
+            var hp = document.createElementNS(NS, "path");
+            hp.setAttribute("class", "p9-arc");
+            hp.setAttribute("id", "p9-arh" + i);
+            hp.setAttribute("d", "M " + r1(ax) + " " + r1(ay) + " L " + d.p1.join(" ") + " L " + r1(bx) + " " + r1(by));
+            arcs.appendChild(hp);
+            headEls.push(hp);
+          });
+
+          // ---------- helpers ----------
+          function prep(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 20);
+            p.style.strokeDashoffset = L + 10;
+            return L;
+          }
+          function draw(p, at, dur, ease) {
+            prep(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power2.inOut" }, at);
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 145 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function hookLine(id, inAt, outAt) {
+            var w = q(byId(id), ".p9-w");
+            tl.fromTo(w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, inAt);
+            tl.to(w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, outAt);
+          }
+          function textBlock(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".p9-la");
+            var lb = box.querySelector(".p9-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            rise(q(la, ".p9-w"), T + 0.05, 0.07);
+            var outs = [la];
+            if (lb) {
+              rise(q(lb, ".p9-w"), T + 0.35, 0.06);
+              var tool = lb.querySelector(".p9-tool");
+              tl.fromTo(tool, { yPercent: 145 }, { yPercent: 0, duration: 0.7, ease: "expo.out" }, T + 0.62);
+              outs.push(lb);
+            }
+            tl.to(outs, { yPercent: -125, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+          }
+
+          // ---------- initial state ----------
+          hidden(avs);
+          hidden(bot);
+          hidden(checks);
+          hidden(page);
+          hidden(txs);
+          hidden(caret);
+          hidden(byId("p9-server"));
+          hidden([byId("p9-red"), byId("p9-redflow")]);
+          hidden(headEls);
+          hidden(byId("p9-ask"));
+          hidden(byId("p9-bubble"));
+          hidden(wave);
+          gsap.set(wbs, { scaleY: REST });
+          var parts = q(byId("p9-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p9-full"));
+          hidden(byId("p9-end"));
+
+          // =====================================================
+          // HOOK 0 – 2.5 : five people talk, each one points at the next
+          // =====================================================
+          avs.forEach(function (av, i) {
+            tl.fromTo(av, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(2)" }, 0.08 + i * 0.07);
+          });
+          tl.set(wave, { autoAlpha: 1 }, 0.2);
+          talk(0.25, 2.35, 1);
+          hookLine("p9-h1", 0.3, 2.35);
+          arcEls.forEach(function (p, i) {
+            var at = 0.75 + i * 0.26;
+            draw(p, at, i === 4 ? 0.42 : 0.26, i === 4 ? "power2.inOut" : "power1.inOut");
+            tl.set(headEls[i], { autoAlpha: 1 }, at + (i === 4 ? 0.42 : 0.26));
+          });
+
+          // =====================================================
+          // 2.5 – 4.6 : a week later, the page is empty
+          // =====================================================
+          var E = 2.45;
+          tl.to(arcEls.concat(headEls), { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, E);
+          avs.forEach(function (av, i) {
+            tl.to(av, { y: -40, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, E + i * 0.03);
+          });
+          tl.to(wave, { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, E);
+          tl.fromTo(page, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: "expo.out" }, E + 0.15);
+          hookLine("p9-h2", E + 0.25, 4.45);
+          // the caret blinks on the first line: nothing gets typed
+          for (var bk = 0; bk < 6; bk += 1) {
+            tl.set(caret, { autoAlpha: 1 }, E + 0.6 + bk * 0.5);
+            tl.set(caret, { autoAlpha: 0 }, E + 0.85 + bk * 0.5);
+          }
+          tl.to(page, { y: 80, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 4.45);
+
+          // =====================================================
+          // 4.7 – 8.0 : the problem: a bot joins, the recording leaves for a server (the one red moment)
+          // =====================================================
+          var P = 4.7;
+          var SHIFT = [60, 80, 100, 120, 140]; // make room on the left for the bot
+          avs.forEach(function (av, i) {
+            tl.set(av, { x: 0, y: 0 }, P - 0.01);
+            tl.fromTo(av, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: "back.out(2)", immediateRender: false }, P + i * 0.05);
+          });
+          tl.set(wave, { autoAlpha: 1 }, P);
+          talk(P + 0.1, 8.05, 2);
+          var BJ = P + 0.55;
+          avs.forEach(function (av, i) {
+            tl.to(av, { x: SHIFT[i], duration: 0.55, ease: "power3.inOut" }, BJ);
+          });
+          tl.fromTo(bot, { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.55, ease: "back.out(2.2)" }, BJ + 0.35);
+          textBlock("p9-t3", P + 0.35, 6.25);
+          var SV = 6.35;
+          tl.fromTo(byId("p9-server"), { y: -30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, SV);
+          draw(byId("p9-red"), SV + 0.2, 0.6, "power2.inOut");
+          var flow = byId("p9-redflow");
+          tl.fromTo(flow, { autoAlpha: 0, strokeDashoffset: 0 }, { autoAlpha: 1, duration: 0.2, ease: "none" }, SV + 0.8);
+          tl.to(flow, { strokeDashoffset: 168, duration: 1.4, ease: "none" }, SV + 0.8);
+          textBlock("p9-t4", SV + 0.1, 7.95);
+
+          // =====================================================
+          // 8.1 – 11.0 : Yogurt: no bot, nothing leaves, the page fills on your computer
+          // =====================================================
+          var Y = 8.1;
+          tl.to(bot, { scale: 0, autoAlpha: 0, duration: 0.4, ease: "back.in(2)" }, Y);
+          tl.to([byId("p9-red"), flow, byId("p9-server")], { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, Y);
+          avs.forEach(function (av) {
+            tl.to(av, { x: 0, duration: 0.5, ease: "power3.inOut" }, Y + 0.15);
+          });
+          textBlock("p9-t5", Y + 0.3, 10.85);
+          avs.forEach(function (av, i) {
+            tl.to(av, { y: -50, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, Y + 0.3 + i * 0.03);
+          });
+          // the waveform drops into the page and turns into its lines
+          tl.to(wave, { y: -240, scaleY: 0.35, scaleX: 0.7, duration: 0.7, ease: "power3.inOut" }, Y + 0.75);
+          tl.to(wave, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, Y + 1.2);
+          tl.fromTo(page, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out" }, Y + 0.75);
+          txs.forEach(function (t, k) {
+            tl.fromTo(t, { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.45, ease: "power3.out", immediateRender: false }, Y + 1.25 + k * 0.13);
+          });
+          tl.to(page, { x: -110, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 10.9);
+
+          // =====================================================
+          // 11.1 – 13.8 : ask across meetings, the answer points to its meeting (real README crop)
+          // =====================================================
+          var A = 11.15;
+          textBlock("p9-t7", A, 13.7);
+          var ask = byId("p9-ask");
+          tl.fromTo(ask, { x: 140, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.75, ease: "expo.out" }, A + 0.3);
+          tl.fromTo(byId("p9-ask-ul"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, A + 1.3);
+          tl.to(ask, { x: -120, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 13.7);
+
+          // =====================================================
+          // 13.9 – 15.9 : consent: say it at the start, everyone agrees
+          // =====================================================
+          var K = 13.95;
+          avs.forEach(function (av, i) {
+            tl.set(av, { x: 0, y: 70 }, K - 0.01);
+            tl.to(av, { autoAlpha: 1, duration: 0.35, ease: "power1.out" }, K + i * 0.05);
+            tl.fromTo(av, { scale: 0.6 }, { scale: 1, duration: 0.45, ease: "back.out(2)", immediateRender: false }, K + i * 0.05);
+          });
+          var you = avs[0];
+          tl.set(q(you, "div"), { backgroundColor: C.accent }, K - 0.01);
+          gsap.set(checks, { y: 70 });
+          var bub = byId("p9-bubble");
+          tl.fromTo(bub, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)" }, K + 0.3);
+          rise(q(bub, ".p9-w"), K + 0.42, 0.07);
+          checks.forEach(function (c, i) {
+            tl.fromTo(c, { scale: 0, autoAlpha: 0, transformOrigin: "50% 50%" }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "back.out(2.6)" }, K + 1.15 + i * 0.13);
+          });
+          tl.set(wave, { y: 0, scaleX: 1, scaleY: 1 }, K);
+          tl.set(wave, { autoAlpha: 1 }, K + 1.1);
+          talk(K + 1.15, 16.25, 3);
+
+          // =====================================================
+          // RESOLVE : the waveform collapses to three bars that land on the logo's bars
+          // =====================================================
+          var R = 15.85;
+          tl.to(bub, { scale: 0.92, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, R);
+          tl.to(checks, { scale: 0.5, autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.03 }, R);
+          avs.forEach(function (av, i) {
+            tl.to(av, { y: 30, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, R + 0.05 + i * 0.03);
+          });
+          var KEEP = [13, 14, 15];
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var LOGO = { x: 190, y: 590, scale: 0.7 };
+          var LAND = 16.3;
+          wbs.forEach(function (bar, i) {
+            var k = KEEP.indexOf(i);
+            if (k < 0) {
+              tl.to(bar, { scaleY: 0, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, LAND - 0.05 + Math.abs(i - 14) * 0.012);
+              return;
+            }
+            var rc = RECT[k];
+            var tx = LOGO.x + LOGO.scale * (rc.x + rc.w / 2);
+            var ty = LOGO.y + LOGO.scale * (rc.y + rc.h / 2);
+            var bx = X0 + i * PITCH + 6;
+            tl.to(
+              bar,
+              {
+                x: tx - bx,
+                y: ty - 720,
+                scaleX: (LOGO.scale * rc.w) / 12,
+                scaleY: (LOGO.scale * rc.h) / 120,
+                borderRadius: 0,
+                backgroundColor: k === 2 ? C.navy : C.grey,
+                duration: 0.85,
+                ease: "expo.inOut",
+              },
+              LAND,
+            );
+          });
+          var Lt = LAND + 0.9;
+          tl.set(
+            KEEP.map(function (i) {
+              return wbs[i];
+            }),
+            { autoAlpha: 0 },
+            Lt,
+          );
+          tl.set([byId("p9-pt-bar1"), byId("p9-pt-bar2"), byId("p9-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p9-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p9-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          var bergerParts = q(byId("p9-parts"), ".p9-pt-berger");
+          var consParts = q(byId("p9-parts"), ".p9-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p9-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p9-parts"), { autoAlpha: 0 }, F);
+          tl.set(byId("p9-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p9-end"), ".p9-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post09"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

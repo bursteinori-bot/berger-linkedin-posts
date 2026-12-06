@@ -1,0 +1,853 @@
+<!doctype html>
+<!--
+  post01-token-limit v3 — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19s, silent. One motif: a three-bar token gauge (abstract bars, coloured like the logo bars).
+  Hook: the gauge drains to zero. Tools: each refills one bar (each scene has its own layout).
+  Resolve: the three bars travel and scale onto the official logo's bar1, bar2 and B stem, cut to the
+  real PNG pixels (clipped parts of assets/brand/logo-official-transparent.png, viewBox 0 0 1000 235),
+  and the rest of the logo builds from clipped parts of the same PNG. The final hold shows the PNG unclipped.
+  #p3-lock is in logo-image units (1000 x 235); every pose is a translate + uniform scale of it.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post01 token limit v3</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p3-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p3-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p3-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p3-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- gauge + logo, in logo-image units ---------- */
+        #p3-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        .p3-bar {
+          position: absolute;
+          overflow: hidden;
+          background: var(--track);
+          transform-origin: 50% 100%;
+        }
+        /* exact rects of bar1, bar2 and the B's left stem, measured from the PNG's alpha edges */
+        #p3-b1 {
+          left: 3.235px;
+          top: 173.69px;
+          width: 26.922px;
+          height: 40.62px;
+        }
+        #p3-b2 {
+          left: 63.447px;
+          top: 124.447px;
+          width: 26.863px;
+          height: 89.863px;
+        }
+        #p3-b3 {
+          left: 129.325px;
+          top: 77.812px;
+          width: 26.863px;
+          height: 136.376px;
+        }
+        .p3-fill {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #p3-f1,
+        #p3-f2 {
+          background: var(--logo-grey);
+        }
+        #p3-f3 {
+          background: var(--logo-navy);
+        }
+        #p3-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+
+        /* ---------- feed lines ---------- */
+        .p3-feed {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 6;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p3-w {
+          display: inline-block;
+        }
+        .p3-hook {
+          position: absolute;
+          left: 0;
+          top: 716px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 84px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p3-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p3-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p3-la {
+          font-weight: 800;
+          font-size: 72px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p3-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p3-lb .p3-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p3-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 46px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #p3-t1 {
+          top: 128px;
+        }
+        #p3-t2 {
+          top: 748px;
+        }
+        #p3-t3 {
+          top: 112px;
+        }
+        #p3-t3 .p3-la {
+          font-size: 64px;
+        }
+        .p3-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p3-end .p3-mask {
+          display: inline-block;
+        }
+        .p3-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- S1 commands ---------- */
+        #p3-cmd {
+          position: absolute;
+          left: 96px;
+          top: 560px;
+          width: 520px;
+          height: 190px;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 500;
+        }
+        .p3-cmdl {
+          position: absolute;
+          left: 0;
+          white-space: nowrap;
+          line-height: 1;
+          color: var(--ink);
+        }
+        #p3-c1 {
+          top: 0;
+          font-size: 64px;
+        }
+        #p3-c2 {
+          top: 92px;
+          font-size: 80px;
+        }
+        .p3-caret {
+          position: absolute;
+          left: 2px;
+          top: 0.04em;
+          width: 6px;
+          height: 0.96em;
+          background: var(--ink);
+        }
+
+        /* ---------- S2 router ---------- */
+        #p3-rt {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+        }
+        .p3-prov {
+          position: absolute;
+          left: 860px;
+          width: 96px;
+          height: 96px;
+          border-radius: 50%;
+          background: var(--surface);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .p3-prov svg {
+          width: 46px;
+          height: 46px;
+          fill: var(--ink);
+        }
+        #p3-pv-claude svg {
+          fill: var(--soft);
+        }
+        .p3-route {
+          fill: none;
+          stroke: var(--muted);
+          stroke-width: 3.5;
+          stroke-linecap: round;
+        }
+        #p3-r-claude {
+          stroke: var(--soft);
+          stroke-dasharray: 2 10;
+        }
+
+        /* ---------- S3 picker ---------- */
+        #p3-pk {
+          position: absolute;
+          left: 80px;
+          top: 430px;
+          width: 600px;
+          height: 298px;
+          overflow: hidden;
+          border-radius: 18px;
+          background: #1f1f28;
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.16);
+        }
+        #p3-pk-cam {
+          position: absolute;
+          left: 0;
+          top: -47px;
+          width: 600px;
+          height: 345px;
+          transform-origin: 20% 80%;
+        }
+        #p3-pk-cam img {
+          display: block;
+          width: 600px;
+          height: 345px;
+        }
+        #p3-pk-hl {
+          position: absolute;
+          left: 8.4%;
+          top: 75.2%;
+          width: 20.6%;
+          height: 9%;
+          border: 3px solid var(--surface);
+          border-radius: 8px;
+          transform-origin: 0 50%;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post01"
+        data-start="0"
+        data-duration="19"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p3-main" class="p3-main clip" data-start="0" data-duration="19" data-track-index="0">
+          <div class="p3-bg"></div>
+          <div class="p3-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- feed lines (screen coords; d is computed from the gauge pose in the script) -->
+          <svg id="p3-feeds" class="p3-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p3-fd1" class="p3-feed" d="M 0 0" />
+            <path id="p3-fd2" class="p3-feed" d="M 0 0" />
+            <path id="p3-fd3" class="p3-feed" d="M 0 0" />
+          </svg>
+
+          <!-- S2 router: providers on the right converge into one node that feeds bar 2 (gauge top-left) -->
+          <div id="p3-rt">
+            <svg class="p3-full" viewBox="0 0 1080 1080" aria-hidden="true">
+              <path id="p3-r-claude" class="p3-route" d="M 860 198 C 740 198 700 520 616 520" />
+              <path id="p3-r-deepseek" class="p3-route" d="M 860 308 C 750 308 710 520 616 520" />
+              <path id="p3-r-kimi" class="p3-route" d="M 860 418 C 760 418 720 520 616 520" />
+              <path id="p3-r-ollama" class="p3-route" d="M 860 528 C 770 528 730 520 616 520" />
+              <circle id="p3-node" cx="600" cy="520" r="17" fill="#1F4570" />
+            </svg>
+            <div id="p3-pv-claude" class="p3-prov" style="top: 150px">
+              <svg viewBox="0 0 24 24" aria-label="Claude"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" /></svg>
+            </div>
+            <div id="p3-pv-deepseek" class="p3-prov" style="top: 260px">
+              <svg viewBox="0 0 24 24" aria-label="DeepSeek"><path d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45" /></svg>
+            </div>
+            <div id="p3-pv-kimi" class="p3-prov" style="top: 370px">
+              <svg viewBox="0 0 24 24" aria-label="Kimi"><path d="M21.765.351C22.998.351 24 1.353 24 2.586S22.998 4.82 21.765 4.82h-1.974c-.15 0-.26-.12-.26-.26V2.586A2.237 2.237 0 0 1 21.765.35M9.41 13.388l8.447-8.377c.16-.16.07-.471-.14-.471h-4.55s-.1.02-.14.06l-9.099 9.029c-.14.14-.35.02-.35-.21V4.81c0-.15-.1-.27-.221-.27H.22c-.12 0-.22.12-.22.27v18.57c0 .15.1.27.22.27h3.137c.12 0 .22-.12.22-.27v-3.79c0-.08.03-.16.08-.21l2.826-2.796c.07-.07.16-.08.241-.03l7.546 5.551a8.9 8.9 0 0 0 4.018 1.493c.12.01.23-.11.23-.27V19.76c0-.14-.08-.25-.19-.26a5.8 5.8 0 0 1-2.355-.942l-6.533-4.73c-.14-.09-.15-.32-.03-.441" /></svg>
+            </div>
+            <div id="p3-pv-ollama" class="p3-prov" style="top: 480px">
+              <svg viewBox="0 0 24 24" aria-label="Ollama"><path d="M16.361 10.26a.894.894 0 0 0-.558.47l-.072.148.001.207c0 .193.004.217.059.353.076.193.152.312.291.448.24.238.51.3.872.205a.86.86 0 0 0 .517-.436.752.752 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.06 1.06 0 0 0-.466 0zm-9.203.005c-.305.096-.533.32-.65.639a1.187 1.187 0 0 0-.06.52c.057.309.31.59.598.667.362.095.632.033.872-.205.14-.136.215-.255.291-.448.055-.136.059-.16.059-.353l.001-.207-.072-.148a.894.894 0 0 0-.565-.472 1.02 1.02 0 0 0-.474.007Zm4.184 2c-.131.071-.223.25-.195.383.031.143.157.288.353.407.105.063.112.072.117.136.004.038-.01.146-.029.243-.02.094-.036.194-.036.222.002.074.07.195.143.253.064.052.076.054.255.059.164.005.198.001.264-.03.169-.082.212-.234.15-.525-.052-.243-.042-.28.087-.355.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48.394.394 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053-.053-.032c-.219-.13-.259-.145-.391-.143a.396.396 0 0 0-.193.032zm.39-2.195c-.373.036-.475.05-.654.086-.291.06-.68.195-.951.328-.94.46-1.589 1.226-1.787 2.114-.04.176-.045.234-.045.53 0 .294.005.357.043.524.264 1.16 1.332 2.017 2.714 2.173.3.033 1.596.033 1.896 0 1.11-.125 2.064-.727 2.493-1.571.114-.226.169-.372.22-.602.039-.167.044-.23.044-.523 0-.297-.005-.355-.045-.531-.288-1.29-1.539-2.304-3.072-2.497a6.873 6.873 0 0 0-.855-.031zm.645.937a3.283 3.283 0 0 1 1.44.514c.223.148.537.458.671.662.166.251.26.508.303.82.02.143.01.251-.043.482-.08.345-.332.705-.672.957a3.115 3.115 0 0 1-.689.348c-.382.122-.632.144-1.525.138-.582-.006-.686-.01-.853-.042-.57-.107-1.022-.334-1.35-.68-.264-.28-.385-.535-.45-.946-.03-.192.025-.509.137-.776.136-.326.488-.73.836-.963.403-.269.934-.46 1.422-.512.187-.02.586-.02.773-.002zm-5.503-11a1.653 1.653 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503 0 .544.064 1.24.155 1.721.02.107.031.202.023.208a8.12 8.12 0 0 1-.187.152 5.324 5.324 0 0 0-.949 1.02 5.49 5.49 0 0 0-.94 2.339 6.625 6.625 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195-.037.064c-.269.452-.498 1.105-.605 1.732-.084.496-.095.629-.095 1.294 0 .67.009.803.088 1.266.095.555.288 1.143.503 1.534.071.128.243.393.264.407.007.003-.014.067-.046.141a7.405 7.405 0 0 0-.548 1.873c-.062.417-.071.552-.071.991 0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.915.915 0 0 0-.194-.25 1.74 1.74 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451.124-.486.329-.918.544-1.154a.787.787 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.136 3.136 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834.563-.814 1.353-1.336 2.237-1.475.199-.033.57-.028.776.01.226.04.367.028.512-.041.179-.085.268-.19.374-.431.093-.215.165-.333.36-.576.234-.29.46-.489.822-.729.413-.27.884-.467 1.352-.561.17-.035.25-.04.569-.04.319 0 .398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602.034.057.095.177.132.267.105.241.195.346.374.43.14.068.286.082.503.045.343-.058.607-.053.943.016 1.144.23 2.14 1.173 2.581 2.437.385 1.108.276 2.267-.296 3.153-.097.15-.193.27-.333.419-.301.322-.301.722-.001 1.053.493.539.801 1.866.708 3.036-.062.772-.26 1.463-.533 1.854a2.096 2.096 0 0 1-.224.258.916.916 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295.253 1.008.231 2.01-.059 2.581a.845.845 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074.036-.134c.019-.076.057-.3.088-.516.029-.217.029-1.016 0-1.258-.11-.875-.295-1.57-.597-2.226-.032-.074-.053-.138-.046-.141.008-.005.057-.074.108-.152.376-.569.607-1.284.724-2.228.031-.26.031-1.378 0-1.628-.083-.645-.182-1.082-.348-1.525a6.083 6.083 0 0 0-.329-.7l-.038-.064.131-.194c.402-.604.636-1.262.727-2.04a6.625 6.625 0 0 0-.024-1.358 5.512 5.512 0 0 0-.939-2.339 5.325 5.325 0 0 0-.95-1.02 8.097 8.097 0 0 1-.186-.152.692.692 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503-.19-.924-.535-1.658-.98-2.082-.354-.338-.716-.482-1.15-.455-.996.059-1.8 1.205-2.116 3.01a6.805 6.805 0 0 0-.097.726c0 .036-.007.066-.015.066a.96.96 0 0 1-.149-.078A4.857 4.857 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a.958.958 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a6.71 6.71 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2.096 2.096 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388.03.113.06.244.069.292.007.047.026.152.041.233.067.365.098.76.102 1.24l.002.475-.12.175-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.438 8.438 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711.067-.05.079-.049.157.013zm9.825-.012c.17.126.358.46.498.888.28.854.36 2.028.212 3.145-.019.14-.024.151-.057.144l-.238-.06a3.693 3.693 0 0 0-.954-.124h-.278l-.119-.178-.119-.175.002-.474c.004-.669.066-1.19.214-1.772.157-.623.434-1.185.68-1.382.078-.062.09-.063.159-.012z" /></svg>
+            </div>
+          </div>
+
+          <!-- S3 picker: the real `npx continues` picker, slow push-in toward the selected row -->
+          <div id="p3-pk">
+            <div id="p3-pk-cam" data-layout-allow-overflow="true">
+              <img src="../assets/repo/continues-picker.png" alt="npx continues picker" />
+              <div id="p3-pk-hl"></div>
+            </div>
+          </div>
+
+          <!-- S1 commands -->
+          <div id="p3-cmd">
+            <div id="p3-c1" class="p3-cmdl"><span class="p3-ch">e</span><span class="p3-ch">x</span><span class="p3-ch">i</span><span class="p3-ch">t</span><span id="p3-k1" class="p3-caret"></span></div>
+            <div id="p3-c2" class="p3-cmdl"><span class="p3-ch">k</span><span class="p3-ch">e</span><span class="p3-ch">e</span><span class="p3-ch">p</span><span class="p3-ch">&nbsp;</span><span class="p3-ch">g</span><span class="p3-ch">o</span><span class="p3-ch">i</span><span class="p3-ch">n</span><span class="p3-ch">g</span><span id="p3-k2" class="p3-caret"></span></div>
+          </div>
+
+          <!-- gauge bars + the official logo, sharing one coordinate space (logo image px) -->
+          <div id="p3-lock" data-layout-allow-overflow="true">
+            <div id="p3-b1" class="p3-bar"><div id="p3-f1" class="p3-fill"></div></div>
+            <div id="p3-b2" class="p3-bar"><div id="p3-f2" class="p3-fill"></div></div>
+            <div id="p3-b3" class="p3-bar"><div id="p3-f3" class="p3-fill"></div></div>
+            <svg id="p3-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p3-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p3-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p3-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p3-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p3-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p3-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p3-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p3-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p3-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p3-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p3-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p3-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p3-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p3-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p3-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p3-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p3-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p3-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p3-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p3-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p3-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p3-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p3-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p3-parts">
+                <g id="p3-pt-bar1"><use href="#p3-img" clip-path="url(#p3-c-bar1)" /></g>
+                <g id="p3-pt-bar2"><use href="#p3-img" clip-path="url(#p3-c-bar2)" /></g>
+                <g id="p3-pt-stem"><use href="#p3-img" clip-path="url(#p3-c-stem)" /></g>
+                <g id="p3-pt-bowl"><use href="#p3-img" clip-path="url(#p3-c-bowl)" /></g>
+                <g id="p3-pt-i"><use href="#p3-img" clip-path="url(#p3-c-i)" /></g>
+                <g id="p3-pt-bg0" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg0)" /></g>
+                <g id="p3-pt-bg1" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg1)" /></g>
+                <g id="p3-pt-bg2" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg2)" /></g>
+                <g id="p3-pt-bg3" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg3)" /></g>
+                <g id="p3-pt-bg4" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg4)" /></g>
+                <g id="p3-pt-bg5" class="p3-pt-berger"><use href="#p3-img" clip-path="url(#p3-c-bg5)" /></g>
+                <g id="p3-pt-cn0" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn0)" /></g>
+                <g id="p3-pt-cn1" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn1)" /></g>
+                <g id="p3-pt-cn2" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn2)" /></g>
+                <g id="p3-pt-cn3" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn3)" /></g>
+                <g id="p3-pt-cn4" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn4)" /></g>
+                <g id="p3-pt-cn5" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn5)" /></g>
+                <g id="p3-pt-cn6" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn6)" /></g>
+                <g id="p3-pt-cn7" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn7)" /></g>
+                <g id="p3-pt-cn8" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn8)" /></g>
+                <g id="p3-pt-cn9" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn9)" /></g>
+                <g id="p3-pt-cn10" class="p3-pt-cons"><use href="#p3-img" clip-path="url(#p3-c-cn10)" /></g>
+              </g>
+              <use id="p3-full" href="#p3-img" />
+            </svg>
+          </div>
+
+          <!-- hook lines (one at a time) -->
+          <div id="p3-h1" class="p3-hook"><span class="p3-w">נגמרו</span> <span class="p3-w">הטוקנים</span> <span class="p3-w">לשבוע</span></div>
+          <div id="p3-h2" class="p3-hook"><span class="p3-w">ודווקא</span> <span class="p3-w">באמצע</span> <span class="p3-w">משימה</span></div>
+
+          <!-- tool lines -->
+          <div id="p3-t1" class="p3-t">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-la"><span class="p3-w">להמשיך</span> <span class="p3-w">על</span> <span class="p3-w">מודל</span> <span class="p3-w">מקומי</span></div></div>
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-lb"><span class="p3-w">עם</span><bdi dir="ltr" class="p3-tool">claude-code-local</bdi></div></div>
+          </div>
+          <div id="p3-t2" class="p3-t">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-la"><span class="p3-w">לנתב</span> <span class="p3-w">לספקים</span> <span class="p3-w">אחרים</span></div></div>
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-lb"><span class="p3-w">עם</span><bdi dir="ltr" class="p3-tool">claude-code-router</bdi></div></div>
+          </div>
+          <div id="p3-t3" class="p3-t">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-la"><span class="p3-w">להעביר</span> <span class="p3-w">את</span> <span class="p3-w">הסשן</span> <span class="p3-w">לכלי</span> <span class="p3-w">אחר</span></div></div>
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-lb"><span class="p3-w">עם</span><bdi dir="ltr" class="p3-tool">cli-continues</bdi></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p3-end" class="p3-end">
+            <div class="p3-mask" data-layout-allow-overflow="true"><div class="p3-end-line"><span class="p3-w">הקישורים</span> <span class="p3-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            track: "#DCE2EA",
+            red: "#D8343A",
+            redTint: "#EFB9BB",
+          };
+          var LOGO_COL = [C.grey, C.grey, C.navy];
+          var tl = gsap.timeline({ paused: true });
+
+          // ---------- elements ----------
+          var lock = byId("p3-lock");
+          var bars = [byId("p3-b1"), byId("p3-b2"), byId("p3-b3")];
+          var fills = [byId("p3-f1"), byId("p3-f2"), byId("p3-f3")];
+          var feeds = [byId("p3-fd1"), byId("p3-fd2"), byId("p3-fd3")];
+          // bar rects in logo-image px (same numbers as the CSS)
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var BASE = 214.31;
+
+          // gauge poses: translate + uniform scale of the logo space; spread = extra gap per bar (logo px)
+          var POSE = {
+            hook: { x: 202.65, y: -131.5, scale: 3.6, spread: 14 },
+            s1: { x: 643.7, y: 575.7, scale: 1.7, spread: 22 },
+            s2: { x: 89.85, y: -17.84, scale: 1.9, spread: 22 },
+            s3: { x: 744.8, y: 449.4, scale: 1.3, spread: 14 },
+            logo: { x: 190, y: 590, scale: 0.7, spread: 0 },
+          };
+          function barCx(i, p) {
+            return p.x + p.scale * (RECT[i].x + RECT[i].w / 2 + i * p.spread);
+          }
+          function barTop(i, p) {
+            return p.y + p.scale * RECT[i].y;
+          }
+          function barBottom(p) {
+            return p.y + p.scale * BASE;
+          }
+          function r1(v) {
+            return Math.round(v * 10) / 10;
+          }
+
+          // ---------- helpers ----------
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(
+              words,
+              { yPercent: 118 },
+              { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 },
+              at,
+            );
+          }
+          function typeChars(chars, at, step) {
+            hidden(chars);
+            chars.forEach(function (c, i) {
+              tl.set(c, { autoAlpha: 1 }, at + i * step);
+            });
+            return at + chars.length * step;
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          function prepPath(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 20);
+            p.style.strokeDashoffset = L + 10;
+            return L;
+          }
+          // the line is invisible (autoAlpha 0) until it starts drawing: no stray cap dot before the draw
+          function draw(p, at, dur, ease) {
+            prepPath(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power3.inOut" }, at);
+          }
+          function retract(p, at, dur) {
+            var L = p.getTotalLength();
+            tl.to(p, { strokeDashoffset: -L - 10, duration: dur, ease: "power2.in" }, at);
+            tl.set(p, { autoAlpha: 0 }, at + dur);
+          }
+          function refill(i, at) {
+            tl.to(fills[i], { yPercent: 0, duration: 0.62, ease: "power3.out" }, at);
+            tl.to(bars[i], { scaleY: 1.05, duration: 0.16, ease: "power2.out" }, at + 0.42);
+            tl.to(bars[i], { scaleY: 1, duration: 0.6, ease: "power3.out" }, at + 0.58);
+          }
+          function moveGauge(p, at, dur, ease) {
+            tl.to(lock, { x: p.x, y: p.y, scale: p.scale, duration: dur, ease: ease }, at);
+            tl.to(bars[1], { x: p.spread, duration: dur, ease: ease }, at);
+            tl.to(bars[2], { x: 2 * p.spread, duration: dur, ease: ease }, at);
+          }
+
+          // ---------- initial state ----------
+          gsap.set(lock, { x: POSE.hook.x, y: POSE.hook.y, scale: POSE.hook.scale });
+          gsap.set(bars[1], { x: POSE.hook.spread });
+          gsap.set(bars[2], { x: 2 * POSE.hook.spread });
+          gsap.set(fills, { yPercent: 0 });
+          hidden([byId("p3-cmd"), byId("p3-c2"), byId("p3-k1"), byId("p3-k2")]);
+          hidden([byId("p3-rt"), byId("p3-pk"), byId("p3-pk-hl")]);
+          var parts = q(byId("p3-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p3-full"));
+
+          // =====================================================
+          // HOOK 0 – 2.85 : the gauge drains to zero
+          // =====================================================
+          tl.to(fills, { yPercent: 62, duration: 0.5, ease: "back.out(1.7)", stagger: 0.06 }, 0.1);
+          tl.to(fills, { yPercent: 100, duration: 0.38, ease: "power3.in", stagger: 0.08 }, 0.8);
+          var zero = 0.8 + 0.16 + 0.38;
+          tl.set(bars[2], { backgroundColor: C.red }, zero);
+          tl.fromTo(bars[2], { scaleY: 0.95 }, { scaleY: 1, duration: 0.4, ease: "back.out(3)", immediateRender: false }, zero);
+          tl.set(bars[2], { backgroundColor: C.redTint }, zero + 0.12);
+          tl.set(bars[2], { backgroundColor: C.red }, zero + 0.22);
+          tl.to(bars[2], { backgroundColor: C.redTint, duration: 0.5, ease: "power1.inOut" }, zero + 0.75);
+
+          var h1w = q(byId("p3-h1"), ".p3-w");
+          var h2w = q(byId("p3-h2"), ".p3-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.09 }, 0.18);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.62);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.09 }, 1.74);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 2.8);
+
+          // gauge travels to scene 1 (bottom-right)
+          moveGauge(POSE.s1, 2.85, 0.8, "power3.inOut");
+          tl.to(bars[2], { backgroundColor: C.track, duration: 0.5, ease: "power1.inOut" }, 3.0);
+
+          // =====================================================
+          // TOOL SCENES, one bar each, three different layouts
+          // =====================================================
+          function toolText(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".p3-la");
+            var lb = box.querySelector(".p3-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            rise(q(la, ".p3-w"), T + 0.05, 0.07);
+            rise(lb.querySelector(".p3-w"), T + 0.32, 0);
+            typeChars(splitChars(lb.querySelector(".p3-tool")), T + 0.42, 0.028);
+            tl.to([la, lb], { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+          }
+          function activate(i, T) {
+            tl.set(fills[i], { backgroundColor: C.accent }, T - 0.3);
+            tl.to(bars[i], { backgroundColor: C.accentTint, duration: 0.35, ease: "power1.out" }, T - 0.2);
+          }
+          function settle(i, at) {
+            tl.to(fills[i], { backgroundColor: LOGO_COL[i], duration: 0.3, ease: "power1.inOut" }, at);
+            tl.to(bars[i], { backgroundColor: C.track, duration: 0.3, ease: "power1.inOut" }, at);
+          }
+
+          // ---------- S1 claude-code-local: text top-right, command left, gauge bottom-right ----------
+          var T1 = 3.4;
+          activate(0, T1);
+          toolText("p3-t1", T1, T1 + 3.62);
+          var cmd = byId("p3-cmd");
+          var c1 = q(byId("p3-c1"), ".p3-ch");
+          var c2 = q(byId("p3-c2"), ".p3-ch");
+          var k1 = byId("p3-k1");
+          var k2 = byId("p3-k2");
+          tl.fromTo(cmd, { x: -60, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, T1 + 0.4);
+          tl.set(k1, { autoAlpha: 1, x: 0 }, T1 + 0.4);
+          var cw1 = 0.6 * 64;
+          var cw2 = 0.6 * 80;
+          var tA = T1 + 0.62;
+          hidden(c1);
+          c1.forEach(function (c, i) {
+            tl.set(c, { autoAlpha: 1 }, tA + i * 0.07);
+            tl.set(k1, { x: (i + 1) * cw1 }, tA + i * 0.07);
+          });
+          var e1 = tA + 0.42;
+          tl.set(k1, { autoAlpha: 0 }, e1);
+          tl.to(byId("p3-c1"), { color: "#8493A8", duration: 0.25, ease: "power1.out" }, e1);
+          tl.set(byId("p3-c2"), { autoAlpha: 1 }, e1 + 0.08);
+          tl.set(k2, { autoAlpha: 1, x: 0 }, e1 + 0.08);
+          var tB = e1 + 0.18;
+          hidden(c2);
+          c2.forEach(function (c, i) {
+            tl.set(c, { autoAlpha: 1 }, tB + i * 0.055);
+            tl.set(k2, { x: (i + 1) * cw2 }, tB + i * 0.055);
+          });
+          var e2 = tB + 10 * 0.055 + 0.28;
+          tl.set(k2, { autoAlpha: 0 }, e2 - 0.14);
+          tl.set(k2, { autoAlpha: 1 }, e2 - 0.04);
+          tl.set(k2, { autoAlpha: 0 }, e2);
+          // keep going -> the line runs right and pours down into bar 1
+          var p1 = POSE.s1;
+          var kgEnd = 96 + 10 * cw2 + 22;
+          var kgMid = 560 + 92 + 40;
+          feeds[0].setAttribute(
+            "d",
+            "M " + r1(kgEnd) + " " + kgMid + " H " + r1(barCx(0, p1)) + " V " + r1(barTop(0, p1) - 6),
+          );
+          draw(feeds[0], e2, 0.5, "power3.inOut");
+          refill(0, e2 + 0.4);
+          retract(feeds[0], e2 + 0.6, 0.4);
+          tl.to(cmd, { x: -90, autoAlpha: 0, duration: 0.36, ease: "power2.in" }, T1 + 3.62);
+          settle(0, T1 + 3.5);
+
+          // ---------- S2 claude-code-router: gauge top-left, providers right, text bottom-right ----------
+          var T2 = 7.4;
+          moveGauge(POSE.s2, T2 - 0.35, 0.75, "power3.inOut");
+          activate(1, T2);
+          toolText("p3-t2", T2, T2 + 3.62);
+          var rt = byId("p3-rt");
+          var provs = ["claude", "deepseek", "kimi", "ollama"].map(function (n) {
+            return byId("p3-pv-" + n);
+          });
+          var routes = ["deepseek", "kimi", "ollama"].map(function (n) {
+            return byId("p3-r-" + n);
+          });
+          var rClaude = byId("p3-r-claude");
+          var node = byId("p3-node");
+          tl.set(rt, { autoAlpha: 1 }, T2 + 0.3);
+          tl.fromTo(provs, { scale: 0.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)", stagger: 0.08 }, T2 + 0.35);
+          tl.set(provs[0], { opacity: 0.55 }, T2 + 0.9);
+          hidden(rClaude);
+          tl.to(rClaude, { autoAlpha: 1, duration: 0.4, ease: "power1.out" }, T2 + 0.75);
+          routes.forEach(function (r, i) {
+            r.style.strokeDasharray = "";
+            draw(r, T2 + 0.72 + i * 0.07, 0.55, "power2.inOut");
+          });
+          tl.fromTo(node, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.4, ease: "back.out(2.6)" }, T2 + 1.18);
+          var p2 = POSE.s2;
+          feeds[1].setAttribute(
+            "d",
+            "M 584 520 H " + r1(barCx(1, p2)) + " V " + r1(barBottom(p2) + 6),
+          );
+          var rFeed = T2 + 1.3;
+          draw(feeds[1], rFeed, 0.45, "power3.inOut");
+          refill(1, rFeed + 0.34);
+          retract(feeds[1], rFeed + 0.55, 0.4);
+          tl.to(rt, { x: 90, autoAlpha: 0, duration: 0.36, ease: "power2.in" }, T2 + 3.62);
+          settle(1, T2 + 3.5);
+
+          // ---------- S3 cli-continues: text top, picker hero left, gauge small on the right ----------
+          var T3 = 11.4;
+          moveGauge(POSE.s3, T3 - 0.35, 0.75, "power3.inOut");
+          activate(2, T3);
+          toolText("p3-t3", T3, T3 + 3.22);
+          var pk = byId("p3-pk");
+          var cam = byId("p3-pk-cam");
+          var hl = byId("p3-pk-hl");
+          tl.fromTo(pk, { x: -140, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.75, ease: "expo.out" }, T3 + 0.3);
+          tl.fromTo(cam, { scale: 1 }, { scale: 1.2, duration: 3.0, ease: "sine.inOut" }, T3 + 0.3);
+          tl.fromTo(hl, { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T3 + 1.15);
+          var p3 = POSE.s3;
+          var rowY = 658;
+          var under = r1(barBottom(p3) + 40);
+          feeds[2].setAttribute(
+            "d",
+            "M 684 " + rowY + " H 712 V " + under + " H " + r1(barCx(2, p3)) + " V " + r1(barBottom(p3) + 6),
+          );
+          var pFeed = T3 + 1.5;
+          draw(feeds[2], pFeed, 0.5, "power3.inOut");
+          refill(2, pFeed + 0.38);
+          retract(feeds[2], pFeed + 0.6, 0.4);
+          tl.to(pk, { x: -120, autoAlpha: 0, duration: 0.38, ease: "power2.in" }, T3 + 3.22);
+          settle(2, T3 + 3.1);
+
+          // =====================================================
+          // RESOLVE : the three bars land on the logo's bar1, bar2 and B stem, cut to the real PNG
+          // =====================================================
+          var R = 15.0;
+          tl.set(bars, { backgroundColor: "rgba(0,0,0,0)" }, R);
+          tl.set(fills, { yPercent: 0 }, R);
+          moveGauge(POSE.logo, R, 0.8, "expo.inOut");
+          var Lt = R + 0.9; // bars at rest from R+0.8; landing frame: abstract bars out, real pixels in, same frame
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p3-pt-bar1"), byId("p3-pt-bar2"), byId("p3-pt-stem")], { autoAlpha: 1 }, Lt);
+          // the B's bowl and the I rise
+          tl.fromTo(byId("p3-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p3-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          // BERGER letters stagger in, Consulting follows
+          var bergerParts = q(byId("p3-parts"), ".p3-pt-berger");
+          var consParts = q(byId("p3-parts"), ".p3-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          // complete: swap the clipped parts for the whole PNG (identical pixels, no seams)
+          var F = Lt + 1.3;
+          tl.set(byId("p3-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p3-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p3-end"));
+          tl.set(byId("p3-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p3-end"), ".p3-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post01"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

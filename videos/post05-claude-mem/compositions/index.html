@@ -1,0 +1,829 @@
+<!doctype html>
+<!--
+  post05-claude-mem — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 18.8s, silent. Idea: memory works, but every request pays for it.
+  Hook: the same rule is typed, erased, retyped (every new session starts from zero).
+  Then it stays (claude-mem remembers: 3/3 vs 0/3). Then the price: a token bar chart, 7,470 vs 12,701,
+  the extra segment is mostly MCP tool definitions and only a ~250 token sliver is the memory itself.
+  Resolve: "without" bar -> logo bar1, "with" base -> bar2, the extra segment -> B stem; the rest of the
+  logo builds from clipped parts of assets/brand/logo-official-transparent.png; final hold = whole PNG.
+  Bars live in screen space; each bar's DOM box IS its final logo rect (logo pose x190 y590 scale 0.7).
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post05 claude-mem</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --latin: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .m-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .m-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .m-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- type ---------- */
+        .m-w {
+          display: inline-block;
+        }
+        .m-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .m-t.m-center {
+          right: 0;
+          width: 1080px;
+          text-align: center;
+        }
+        .m-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .m-la {
+          font-weight: 800;
+          font-size: 72px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .m-lb {
+          font-weight: 400;
+          font-size: 46px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .m-tool {
+          display: inline-block;
+          font-family: var(--mono);
+          font-weight: 500;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .m-latin {
+          display: inline-block;
+          font-family: var(--latin);
+          font-weight: 500;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #m-t0 {
+          top: 690px;
+        }
+        #m-t0 .m-la {
+          font-size: 84px;
+        }
+        #m-t1 {
+          top: 720px;
+        }
+        #m-t2,
+        #m-t3 {
+          top: 96px;
+        }
+        #m-t2 .m-la {
+          font-size: 62px;
+        }
+        #m-t3 .m-la {
+          font-size: 62px;
+        }
+        #m-t4 {
+          top: 140px;
+        }
+        #m-t4 .m-la {
+          font-size: 66px;
+        }
+        .m-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .m-end .m-mask {
+          display: inline-block;
+        }
+        .m-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- the rule ---------- */
+        #m-rule {
+          position: absolute;
+          left: 194px;
+          top: 380px;
+          width: 700px;
+          height: 80px;
+          direction: ltr;
+          transform-origin: 50% 50%;
+        }
+        #m-rule-txt {
+          position: absolute;
+          left: 0;
+          top: 0;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 64px;
+          line-height: 1;
+          white-space: pre;
+          color: var(--ink);
+        }
+        #m-caret {
+          position: absolute;
+          left: 2px;
+          top: 2px;
+          width: 6px;
+          height: 62px;
+          background: var(--ink);
+        }
+
+        /* ---------- runs (3/3 vs 0/3) ---------- */
+        #m-runs {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+        }
+        .m-cell {
+          position: absolute;
+          width: 112px;
+          height: 112px;
+          border-radius: 14px;
+          background: var(--track);
+        }
+        .m-cell svg {
+          position: absolute;
+          left: 26px;
+          top: 26px;
+          width: 60px;
+          height: 60px;
+          overflow: visible;
+        }
+        .m-check {
+          fill: none;
+          stroke: var(--surface);
+          stroke-width: 9;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .m-x {
+          fill: none;
+          stroke: var(--soft);
+          stroke-width: 6;
+          stroke-linecap: round;
+        }
+        .m-row {
+          position: absolute;
+          left: 760px;
+          width: 230px;
+          direction: rtl;
+          text-align: left;
+          font-size: 42px;
+          font-weight: 700;
+          line-height: 112px;
+          white-space: nowrap;
+        }
+        #m-row-a {
+          top: 330px;
+          color: var(--accent);
+        }
+        #m-row-b {
+          top: 482px;
+          color: var(--soft);
+        }
+
+        /* ---------- token bars ---------- */
+        .m-bar {
+          position: absolute;
+          transform-origin: 50% 100%;
+        }
+        #m-b1,
+        #m-b2 {
+          background: var(--logo-grey);
+        }
+        #m-b3 {
+          background: var(--accent);
+        }
+        #m-sliver {
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          width: 100%;
+          height: 4.78%;
+          background: var(--accent);
+        }
+        .m-base {
+          position: absolute;
+          height: 3px;
+          background: var(--soft);
+          transform-origin: 100% 50%;
+        }
+        #m-base1 {
+          left: 250px;
+          top: 860px;
+          width: 520px;
+        }
+        #m-base2 {
+          left: 726px;
+          top: 940px;
+          width: 254px;
+        }
+        .m-val {
+          position: absolute;
+          width: 260px;
+          text-align: center;
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 46px;
+          line-height: 1;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          direction: ltr;
+        }
+        #m-v1 {
+          left: 250px;
+          top: 506px;
+          color: var(--muted);
+        }
+        #m-v2 {
+          left: 510px;
+          top: 506px;
+          color: var(--accent);
+        }
+        .m-lab {
+          position: absolute;
+          top: 880px;
+          width: 320px;
+          text-align: center;
+          direction: rtl;
+          font-size: 38px;
+          font-weight: 500;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .m-lab .m-tool {
+          font-size: 34px;
+        }
+        #m-lab1 {
+          left: 220px;
+        }
+        #m-lab2 {
+          left: 480px;
+        }
+        #m-mcp {
+          position: absolute;
+          left: 565px;
+          top: 432px;
+          width: 150px;
+          text-align: center;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 40px;
+          line-height: 1;
+          color: var(--accent);
+          direction: ltr;
+        }
+        #m-tag {
+          position: absolute;
+          left: 726px;
+          top: 538px;
+          height: 56px;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 14px;
+          direction: ltr;
+          white-space: nowrap;
+        }
+        #m-tag-line {
+          width: 40px;
+          height: 4px;
+          background: var(--accent);
+          transform-origin: 0 50%;
+        }
+        #m-tag-txt {
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 44px;
+          line-height: 1;
+          color: var(--accent);
+        }
+
+        /* ---------- logo ---------- */
+        #m-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #m-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post05"
+        data-start="0"
+        data-duration="18.8"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="m-main" class="m-main clip" data-start="0" data-duration="18.8" data-track-index="0">
+          <div class="m-bg"></div>
+          <div class="m-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-family: var(--latin); font-weight: 500">HackerNoon</span
+            ><span style="font-family: var(--latin); font-weight: 700">0123456789,+</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- the rule you keep re-explaining -->
+          <div id="m-rule">
+            <div id="m-rule-txt">use pnpm for tests</div>
+            <div id="m-caret"></div>
+          </div>
+
+          <!-- runs: with memory 3/3, without 0/3 (cells built in script) -->
+          <div id="m-runs"></div>
+          <div id="m-row-a" class="m-row">עם זיכרון</div>
+          <div id="m-row-b" class="m-row">בלי זיכרון</div>
+
+          <!-- token chart -->
+          <div id="m-base1" class="m-base"></div>
+          <div id="m-base2" class="m-base"></div>
+          <div id="m-v1" class="m-val">7,470</div>
+          <div id="m-v2" class="m-val">7,470</div>
+          <div id="m-lab1" class="m-lab"><span>בלי</span></div>
+          <div id="m-lab2" class="m-lab"><span>עם</span> <bdi dir="ltr" class="m-tool">claude-mem</bdi></div>
+          <div id="m-b1" class="m-bar"></div>
+          <div id="m-b2" class="m-bar"></div>
+          <div id="m-b3" class="m-bar"><div id="m-sliver"></div></div>
+          <div id="m-mcp">MCP</div>
+          <div id="m-tag"><div id="m-tag-line"></div><div id="m-tag-txt">250</div></div>
+
+          <!-- official logo, in logo-image px -->
+          <div id="m-lock" data-layout-allow-overflow="true">
+            <svg id="m-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="m-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="m-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="m-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="m-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="m-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="m-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="m-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="m-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="m-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="m-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="m-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="m-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="m-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="m-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="m-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="m-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="m-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="m-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="m-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="m-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="m-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="m-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="m-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="m-parts">
+                <g id="m-pt-bar1"><use href="#m-img" clip-path="url(#m-c-bar1)" /></g>
+                <g id="m-pt-bar2"><use href="#m-img" clip-path="url(#m-c-bar2)" /></g>
+                <g id="m-pt-stem"><use href="#m-img" clip-path="url(#m-c-stem)" /></g>
+                <g id="m-pt-bowl"><use href="#m-img" clip-path="url(#m-c-bowl)" /></g>
+                <g id="m-pt-i"><use href="#m-img" clip-path="url(#m-c-i)" /></g>
+                <g id="m-pt-bg0" class="m-pt-berger"><use href="#m-img" clip-path="url(#m-c-bg0)" /></g>
+                <g id="m-pt-bg1" class="m-pt-berger"><use href="#m-img" clip-path="url(#m-c-bg1)" /></g>
+                <g id="m-pt-bg2" class="m-pt-berger"><use href="#m-img" clip-path="url(#m-c-bg2)" /></g>
+                <g id="m-pt-bg3" class="m-pt-berger"><use href="#m-img" clip-path="url(#m-c-bg3)" /></g>
+                <g id="m-pt-bg4" class="m-pt-berger"><use href="#m-img" clip-path="url(#m-c-bg4)" /></g>
+                <g id="m-pt-bg5" class="m-pt-berger"><use href="#m-img" clip-path="url(#m-c-bg5)" /></g>
+                <g id="m-pt-cn0" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn0)" /></g>
+                <g id="m-pt-cn1" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn1)" /></g>
+                <g id="m-pt-cn2" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn2)" /></g>
+                <g id="m-pt-cn3" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn3)" /></g>
+                <g id="m-pt-cn4" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn4)" /></g>
+                <g id="m-pt-cn5" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn5)" /></g>
+                <g id="m-pt-cn6" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn6)" /></g>
+                <g id="m-pt-cn7" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn7)" /></g>
+                <g id="m-pt-cn8" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn8)" /></g>
+                <g id="m-pt-cn9" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn9)" /></g>
+                <g id="m-pt-cn10" class="m-pt-cons"><use href="#m-img" clip-path="url(#m-c-cn10)" /></g>
+              </g>
+              <use id="m-full" href="#m-img" />
+            </svg>
+          </div>
+
+          <!-- text -->
+          <div id="m-t0" class="m-t m-center">
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-la"><span class="m-w">כל</span> <span class="m-w">סשן</span> <span class="m-w">חדש</span> <span class="m-w">מתחיל</span> <span class="m-w">מאפס</span></div></div>
+          </div>
+          <div id="m-t1" class="m-t">
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-la"><span class="m-w">בסשן</span> <span class="m-w">חדש</span> <span class="m-w">הוא</span> <span class="m-w">זכר</span> <span class="m-w">את</span> <span class="m-w">הכלל</span></div></div>
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-lb"><span class="m-w">עם</span> <bdi dir="ltr" class="m-tool">claude-mem</bdi></div></div>
+          </div>
+          <div id="m-t2" class="m-t">
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-la"><span class="m-w">עוד</span> <span class="m-w">כ-5,200</span> <span class="m-w">טוקנים</span> <span class="m-w">בכל</span> <span class="m-w">בקשה</span></div></div>
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-lb"><span class="m-w">לפי</span> <span class="m-w">הבדיקה</span> <span class="m-w">של</span> <bdi dir="ltr" class="m-latin">HackerNoon</bdi></div></div>
+          </div>
+          <div id="m-t3" class="m-t">
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-la"><span class="m-w">ורק</span> <span class="m-w">כ-250</span> <span class="m-w">מהם</span> <span class="m-w">הם</span> <span class="m-w">הזיכרון</span> <span class="m-w">עצמו</span></div></div>
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-lb"><span class="m-w">השאר</span> <span class="m-w">הגדרות</span> <span class="m-w">של</span> <span class="m-w">כלי</span> <bdi dir="ltr" class="m-tool">MCP</bdi></div></div>
+          </div>
+          <div id="m-t4" class="m-t m-center">
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-la"><span class="m-w">במשימה</span> <span class="m-w">קטנה</span> <span class="m-w">זול</span> <span class="m-w">יותר</span> <span class="m-w">להסביר</span> <span class="m-w">שוב</span></div></div>
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-lb"><span class="m-w">או</span> <span class="m-w">לשים</span> <span class="m-w">את</span> <span class="m-w">הכלל</span> <span class="m-w">ב-<bdi dir="ltr" class="m-tool">CLAUDE.md</bdi></span></div></div>
+          </div>
+
+          <div id="m-end" class="m-end">
+            <div class="m-mask" data-layout-allow-overflow="true"><div class="m-end-line"><span class="m-w">הקישורים</span> <span class="m-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = { accent: "#1F4570", accentTint: "#C9D5E4", navy: "#133950", ink: "#0B1626", track: "#DCE2EA" };
+          var tl = gsap.timeline({ paused: true });
+
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function textIn(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".m-la");
+            var lb = box.querySelector(".m-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(la, ".m-w"), T + 0.05, 0.07);
+            var outs = [la];
+            if (lb) {
+              rise(q(lb, ".m-w, :scope > .m-tool, :scope > .m-latin"), T + 0.32, 0.06);
+              outs.push(lb);
+            }
+            tl.to(outs, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+          function fmt(n) {
+            return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+          }
+
+          // ---------- bars: DOM box = final logo rect ----------
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var bars = [byId("m-b1"), byId("m-b2"), byId("m-b3")];
+          var FIN = RECT.map(function (r, i) {
+            var f = { left: LOGO.x + LOGO.s * r.x, top: LOGO.y + LOGO.s * r.y, w: LOGO.s * r.w, h: LOGO.s * r.h };
+            f.cx = f.left + f.w / 2;
+            f.b = f.top + f.h;
+            gsap.set(bars[i], { left: f.left, top: f.top, width: f.w, height: f.h });
+            return f;
+          });
+          function pose(i, cx, bottom, w, h) {
+            var f = FIN[i];
+            return { x: cx - f.cx, y: bottom - f.b, scaleX: w / f.w, scaleY: h / f.h };
+          }
+
+          // ---------- initial state ----------
+          gsap.set(byId("m-lock"), { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          hidden(q(byId("m-parts"), ":scope > g"));
+          hidden(byId("m-full"));
+          hidden(bars);
+          hidden([byId("m-base1"), byId("m-base2"), byId("m-v1"), byId("m-v2"), byId("m-mcp"), byId("m-tag")]);
+          hidden(q(document, ".m-lab"));
+          hidden([byId("m-row-a"), byId("m-row-b")]);
+
+          // =====================================================
+          // HOOK 0 – 3.4 : typed, erased, typed again
+          // =====================================================
+          var ruleBox = byId("m-rule");
+          var ruleTxt = byId("m-rule-txt");
+          var caret = byId("m-caret");
+          var t = ruleTxt.textContent;
+          ruleTxt.textContent = "";
+          var chars = [];
+          for (var i = 0; i < t.length; i += 1) {
+            var s = document.createElement("span");
+            s.textContent = t[i];
+            ruleTxt.appendChild(s);
+            chars.push(s);
+          }
+          var CW = 0.6 * 64;
+          hidden(chars);
+          hidden(caret);
+          function typeIn(at, step) {
+            chars.forEach(function (c, k) {
+              tl.set(c, { autoAlpha: 1 }, at + k * step);
+              tl.set(caret, { x: (k + 1) * CW }, at + k * step);
+            });
+            return at + chars.length * step;
+          }
+          function erase(at, step) {
+            var n = chars.length;
+            for (var k = n - 1; k >= 0; k -= 1) {
+              tl.set(chars[k], { autoAlpha: 0 }, at + (n - 1 - k) * step);
+              tl.set(caret, { x: k * CW }, at + (n - 1 - k) * step);
+            }
+            return at + n * step;
+          }
+          tl.set(caret, { autoAlpha: 1, x: 0 }, 0.2);
+          typeIn(0.3, 0.045);
+          erase(1.4, 0.012);
+          typeIn(1.78, 0.03);
+          erase(2.46, 0.01);
+          var typed3 = typeIn(2.74, 0.02);
+          tl.set(caret, { autoAlpha: 0 }, typed3 + 0.2);
+          textIn("m-t0", 0.45, 3.3);
+
+          // =====================================================
+          // S1 3.4 – 7.6 : with claude-mem the rule stays (3/3 vs 0/3)
+          // =====================================================
+          tl.to(ruleBox, { y: -240, scale: 0.72, duration: 0.8, ease: "power3.inOut" }, 3.4);
+          tl.to(ruleTxt, { color: C.accent, duration: 0.5, ease: "power1.inOut" }, 3.6);
+          var runs = byId("m-runs");
+          var rowCells = [[], []];
+          var checks = [];
+          var crosses = [];
+          var NS = "http://www.w3.org/2000/svg";
+          for (var r = 0; r < 2; r += 1) {
+            for (var c = 2; c >= 0; c -= 1) {
+              var d = document.createElement("div");
+              d.className = "m-cell";
+              d.id = "m-cell-" + r + "-" + c;
+              d.style.left = 348 + c * 136 + "px";
+              d.style.top = (r === 0 ? 330 : 482) + "px";
+              var svg = document.createElementNS(NS, "svg");
+              svg.setAttribute("viewBox", "0 0 60 60");
+              var p = document.createElementNS(NS, "path");
+              if (r === 0) {
+                p.setAttribute("class", "m-check");
+                p.setAttribute("d", "M 8 31 L 24 46 L 52 14");
+                checks.push(p);
+              } else {
+                p.setAttribute("class", "m-x");
+                p.setAttribute("d", "M 16 16 L 44 44 M 44 16 L 16 44");
+                crosses.push(p);
+              }
+              svg.appendChild(p);
+              d.appendChild(svg);
+              runs.appendChild(d);
+              rowCells[r].push(d); // pushed right-to-left
+            }
+          }
+          var allCells = rowCells[0].concat(rowCells[1]);
+          hidden(allCells);
+          hidden(crosses);
+          tl.fromTo(allCells, { scale: 0.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(2)", stagger: 0.06 }, 3.75);
+          tl.fromTo([byId("m-row-a"), byId("m-row-b")], { x: 30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out", stagger: 0.1 }, 3.85);
+          checks.forEach(function (pth, k) {
+            var L = pth.getTotalLength();
+            pth.style.strokeDasharray = L + " " + (L + 10);
+            pth.style.strokeDashoffset = L + 5;
+            var at = 4.7 + k * 0.24;
+            tl.to(rowCells[0][k], { backgroundColor: C.accent, duration: 0.2, ease: "power1.out" }, at);
+            tl.fromTo(rowCells[0][k], { scale: 0.92 }, { scale: 1, duration: 0.5, ease: "back.out(3)", immediateRender: false }, at);
+            tl.to(pth, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, at + 0.06);
+          });
+          crosses.forEach(function (pth, k) {
+            tl.fromTo(pth, { scale: 0.4, autoAlpha: 0, transformOrigin: "50% 50%" }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: "back.out(2)", immediateRender: false }, 5.55 + k * 0.14);
+          });
+          textIn("m-t1", 4.3, 7.45);
+          tl.to(allCells, { scale: 0.4, autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.025 }, 7.45);
+          tl.to([byId("m-row-a"), byId("m-row-b")], { x: 30, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 7.45);
+          tl.to(ruleBox, { y: -280, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, 7.5);
+
+          // =====================================================
+          // S2 7.8 – 12.8 : the price, and what it is made of
+          // =====================================================
+          var K = 500 / 12701;
+          var H1 = 7470 * K;
+          var HX = (12701 - 7470) * K;
+          var P2 = [pose(0, 380, 860, 150, H1), pose(1, 640, 860, 150, H1), pose(2, 640, 860 - H1, 150, HX)];
+          bars.forEach(function (b, k) {
+            gsap.set(b, { x: P2[k].x, y: P2[k].y, scaleX: P2[k].scaleX, scaleY: 0 });
+          });
+          tl.fromTo(byId("m-base1"), { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.7, ease: "expo.out", immediateRender: false }, 7.8);
+          tl.set([bars[0], bars[1]], { autoAlpha: 1 }, 7.85);
+          tl.to(bars[0], { scaleY: P2[0].scaleY, duration: 0.8, ease: "expo.out" }, 7.85);
+          tl.to(bars[1], { scaleY: P2[1].scaleY, duration: 0.8, ease: "expo.out" }, 7.97);
+          tl.fromTo(q(document, ".m-lab"), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.1 }, 8.0);
+          var v1 = byId("m-v1");
+          var v2 = byId("m-v2");
+          tl.fromTo([v1, v2], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.1 }, 8.35);
+          // the extra segment stacks on, the counter climbs with it
+          var G = 9.0;
+          var GD = 1.2;
+          tl.set(bars[2], { autoAlpha: 1 }, G);
+          tl.to(bars[2], { scaleY: P2[2].scaleY, duration: GD, ease: "power2.inOut" }, G);
+          tl.to(v2, { y: -HX, duration: GD, ease: "power2.inOut" }, G);
+          var cnt = { v: 7470 };
+          tl.to(
+            cnt,
+            {
+              v: 12701,
+              duration: GD,
+              ease: "power2.inOut",
+              onUpdate: function () {
+                v2.textContent = fmt(cnt.v);
+              },
+            },
+            G,
+          );
+          tl.fromTo(v2, { scale: 1 }, { scale: 1.12, duration: 0.14, ease: "power2.out", immediateRender: false }, G + GD);
+          tl.to(v2, { scale: 1, duration: 0.5, ease: "back.out(2)" }, G + GD + 0.14);
+          textIn("m-t2", 8.6, 10.35);
+          // split: most of it is MCP tool definitions; the memory itself is a sliver
+          var SP = 10.75;
+          tl.to(bars[2], { backgroundColor: C.accentTint, duration: 0.5, ease: "power1.inOut" }, SP);
+          tl.fromTo(byId("m-mcp"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, SP + 0.25);
+          tl.set(byId("m-tag"), { autoAlpha: 1 }, SP + 0.4);
+          tl.fromTo(byId("m-tag-line"), { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, SP + 0.4);
+          tl.fromTo(byId("m-tag-txt"), { x: -20, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out" }, SP + 0.55);
+          textIn("m-t3", SP + 0.05, 12.75);
+          // out
+          tl.to([v1, v2, byId("m-mcp"), byId("m-tag")], { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 12.7);
+          tl.to(q(document, ".m-lab"), { y: 20, autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.05 }, 12.7);
+          tl.to(byId("m-base1"), { scaleX: 0, duration: 0.45, ease: "power3.in" }, 12.8);
+
+          // =====================================================
+          // S3 12.9 – 15.0 : the cost detaches; the cheap alternative
+          // =====================================================
+          var P3 = [pose(0, 772, 940, 60, 132), pose(1, 852, 940, 60, 132), pose(2, 932, 940, 60, 92)];
+          tl.to(bars[2], { backgroundColor: C.navy, duration: 0.4, ease: "power1.inOut" }, 12.85);
+          tl.to(byId("m-sliver"), { autoAlpha: 0, duration: 0.3, ease: "power1.inOut" }, 12.85);
+          tl.to(bars[0], { x: P3[0].x, y: P3[0].y, scaleX: P3[0].scaleX, scaleY: P3[0].scaleY, duration: 0.85, ease: "power3.inOut" }, 12.95);
+          tl.to(bars[1], { x: P3[1].x, y: P3[1].y, scaleX: P3[1].scaleX, scaleY: P3[1].scaleY, duration: 0.85, ease: "power3.inOut" }, 13.0);
+          tl.to(bars[2], { x: P3[2].x, y: P3[2].y, scaleX: P3[2].scaleX, scaleY: P3[2].scaleY, duration: 0.95, ease: "power3.inOut" }, 13.05);
+          tl.fromTo(byId("m-base2"), { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.6, ease: "expo.out", immediateRender: false }, 13.55);
+          textIn("m-t4", 13.1, 14.85);
+          // the rule, typed once more
+          tl.set(chars, { autoAlpha: 0 }, 13.4);
+          tl.set(ruleTxt, { color: C.ink }, 13.4);
+          tl.set(ruleBox, { y: 80, scale: 1, autoAlpha: 1 }, 13.4);
+          tl.set(caret, { autoAlpha: 1, x: 0 }, 13.45);
+          var typed4 = typeIn(13.6, 0.035);
+          tl.set(caret, { autoAlpha: 0 }, typed4 + 0.25);
+          tl.to(ruleBox, { autoAlpha: 0, y: 40, duration: 0.3, ease: "power2.in" }, 14.85);
+          tl.to(byId("m-base2"), { scaleX: 0, duration: 0.4, ease: "power3.in" }, 14.9);
+
+          // =====================================================
+          // RESOLVE 15.1 : the three bars land on the logo's bar1, bar2 and B stem
+          // =====================================================
+          var R = 15.1;
+          tl.to(bars, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.85, ease: "expo.inOut", stagger: 0.03 }, R);
+          var Lt = R + 0.95;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("m-pt-bar1"), byId("m-pt-bar2"), byId("m-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("m-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("m-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("m-parts"), ".m-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("m-parts"), ".m-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("m-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("m-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("m-end"));
+          tl.set(byId("m-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("m-end"), ".m-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post05"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,766 @@
+<!doctype html>
+<!--
+  post18-auto-ontology — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.3s, silent. Idea: "revenue" is three different numbers in one meeting; an agent guesses a
+  fourth; a written, approved definition makes every bar snap to one number.
+  Bars carry no values or axis (no invented numbers). The agreed bar lands on the official logo's B stem,
+  bar1/bar2 rise beside it, then everything is cut to clipped parts of assets/brand/logo-official-transparent.png.
+  Generated from a source with a logo token; the logo clip rects are the reference file's.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post18 auto-ontology</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p18-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p18-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p18-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        .p18-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        .p18-w {
+          display: inline-block;
+        }
+        .p18-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+
+        /* ---------- bars (screen px; home rect 150x440, bottom at 760) ---------- */
+        .p18-bar {
+          position: absolute;
+          top: 320px;
+          width: 150px;
+          height: 440px;
+          transform-origin: 0 0;
+        }
+        #p18-bA {
+          left: 705px;
+          background: var(--accent);
+        }
+        #p18-bB {
+          left: 465px;
+          background: var(--logo-grey);
+        }
+        #p18-bC {
+          left: 225px;
+          background: var(--soft);
+        }
+        #p18-bR {
+          left: 195px;
+          background: #d8343a;
+        }
+        .p18-sbar {
+          position: absolute;
+          transform-origin: 50% 100%;
+          background: var(--logo-grey);
+        }
+        .p18-tag {
+          position: absolute;
+          top: 786px;
+          width: 240px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 500;
+          font-size: 30px;
+          line-height: 1.2;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #p18-tick {
+          position: absolute;
+          left: 240px;
+          top: 222px;
+          width: 60px;
+          height: 60px;
+        }
+        #p18-tick path,
+        .p18-stamp path {
+          fill: none;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        #p18-tick path {
+          stroke: var(--ink);
+          stroke-width: 3;
+        }
+
+        /* ---------- Hebrew lines ---------- */
+        .p18-hook {
+          position: absolute;
+          left: 0;
+          top: 128px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 80px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p18-t {
+          position: absolute;
+          right: 96px;
+          top: 108px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p18-la {
+          font-weight: 800;
+          font-size: 64px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p18-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 44px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p18-lb .p18-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p18-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 44px;
+          color: var(--ink);
+          direction: ltr;
+        }
+
+        /* ---------- SQL ---------- */
+        .p18-sql {
+          position: absolute;
+          direction: ltr;
+          font-family: var(--mono);
+          white-space: nowrap;
+        }
+        #p18-guess {
+          left: 195px;
+          top: 812px;
+          font-weight: 500;
+          font-size: 36px;
+          color: var(--ink);
+        }
+        #p18-ans1,
+        #p18-ans2 {
+          left: 396px;
+          font-weight: 400;
+          font-size: 25px;
+          color: var(--muted);
+        }
+        #p18-ans1 {
+          top: 470px;
+        }
+        #p18-ans2 {
+          top: 508px;
+        }
+        #p18-ans1 b {
+          font-weight: 500;
+          color: var(--accent);
+        }
+
+        /* ---------- definition card ---------- */
+        #p18-card {
+          position: absolute;
+          left: 520px;
+          top: 330px;
+          width: 464px;
+          height: 360px;
+          border-radius: 22px;
+          background: var(--surface);
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.12);
+          direction: rtl;
+        }
+        #p18-term {
+          position: absolute;
+          right: 40px;
+          top: 30px;
+          display: flex;
+          align-items: baseline;
+          gap: 18px;
+          white-space: nowrap;
+        }
+        #p18-term .p18-he {
+          font-weight: 800;
+          font-size: 56px;
+          color: var(--ink);
+        }
+        #p18-term .p18-en {
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 28px;
+          color: var(--soft);
+          direction: ltr;
+        }
+        #p18-div {
+          position: absolute;
+          right: 40px;
+          top: 116px;
+          width: 384px;
+          height: 3px;
+          background: var(--track);
+          transform-origin: 100% 50%;
+        }
+        .p18-rule {
+          position: absolute;
+          right: 40px;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          white-space: nowrap;
+          font-weight: 500;
+          font-size: 36px;
+          color: var(--muted);
+        }
+        .p18-rule i {
+          display: block;
+          width: 22px;
+          height: 5px;
+          border-radius: 3px;
+          background: var(--accent);
+        }
+        #p18-r1 {
+          top: 142px;
+        }
+        #p18-r2 {
+          top: 196px;
+        }
+        .p18-stamp {
+          position: absolute;
+          left: 36px;
+          top: 262px;
+          height: 60px;
+          padding: 0 26px 0 22px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          border-radius: 30px;
+          background: var(--accent);
+          color: var(--surface);
+          font-weight: 700;
+          font-size: 32px;
+          white-space: nowrap;
+        }
+        .p18-stamp svg {
+          display: block;
+          width: 30px;
+          height: 30px;
+        }
+        .p18-stamp path {
+          stroke: var(--surface);
+          stroke-width: 3.4;
+        }
+        .p18-ref {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 5;
+          stroke-linecap: round;
+        }
+
+        /* ---------- logo ---------- */
+        #p18-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #p18-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .p18-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p18-end .p18-mask {
+          display: inline-block;
+        }
+        .p18-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post18"
+        data-start="0"
+        data-duration="19.3"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p18-main" class="p18-main clip" data-start="0" data-duration="19.3" data-track-index="0">
+          <div class="p18-bg"></div>
+          <div class="p18-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- reference line (drawn from the approval stamp across the chart) -->
+          <svg class="p18-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p18-refl" class="p18-ref" d="M 556 622.5 H 100" />
+          </svg>
+
+          <!-- the chart: three people, then the agent -->
+          <div id="p18-bA" class="p18-bar"></div>
+          <div id="p18-bB" class="p18-bar"></div>
+          <div id="p18-bC" class="p18-bar"></div>
+          <div id="p18-bR" class="p18-bar"></div>
+          <div id="p18-s1" class="p18-sbar"></div>
+          <div id="p18-s2" class="p18-sbar"></div>
+          <svg id="p18-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" /></svg>
+
+          <div id="p18-tgA" class="p18-tag" style="left: 660px"><span class="p18-w">בלי</span> <span class="p18-w">החזרים</span></div>
+          <div id="p18-tgB" class="p18-tag" style="left: 420px"><span class="p18-w">עם</span> <span class="p18-w">החזרים</span></div>
+          <div id="p18-tgC" class="p18-tag" style="left: 180px"><span class="p18-w">עם</span> <span class="p18-w">חשבונות</span> <span class="p18-w">בדיקה</span></div>
+
+          <div id="p18-guess" class="p18-sql">SELECT SUM(amount) FROM orders</div>
+
+          <!-- definition card -->
+          <div id="p18-card">
+            <div id="p18-term"><span class="p18-he">הכנסות</span><bdi dir="ltr" class="p18-en">revenue</bdi></div>
+            <div id="p18-div"></div>
+            <div id="p18-r1" class="p18-rule"><i></i><span>בלי החזרים</span></div>
+            <div id="p18-r2" class="p18-rule"><i></i><span>בלי חשבונות בדיקה</span></div>
+            <div id="p18-stamp" class="p18-stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" /></svg><span>אושר</span></div>
+          </div>
+
+          <!-- the README answer's SQL, as the agreed bar's label -->
+          <div id="p18-ans1" class="p18-sql"><b>SELECT SUM(il.extendedprice)</b> AS revenue</div>
+          <div id="p18-ans2" class="p18-sql">FROM sales.invoicelines il</div>
+
+          <div id="p18-lock" data-layout-allow-overflow="true">
+            <svg id="p18-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+<defs>
+<image id="p18-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+<clipPath id="p18-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+<clipPath id="p18-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+<clipPath id="p18-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+<clipPath id="p18-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+<clipPath id="p18-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+<clipPath id="p18-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+<clipPath id="p18-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+<clipPath id="p18-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+<clipPath id="p18-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+<clipPath id="p18-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+<clipPath id="p18-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+<clipPath id="p18-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+<clipPath id="p18-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+<clipPath id="p18-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+<clipPath id="p18-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+<clipPath id="p18-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+<clipPath id="p18-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+<clipPath id="p18-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+<clipPath id="p18-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+<clipPath id="p18-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+<clipPath id="p18-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+<clipPath id="p18-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+</defs>
+<g id="p18-parts">
+<g id="p18-pt-bar1"><use href="#p18-img" clip-path="url(#p18-c-bar1)" /></g>
+<g id="p18-pt-bar2"><use href="#p18-img" clip-path="url(#p18-c-bar2)" /></g>
+<g id="p18-pt-stem"><use href="#p18-img" clip-path="url(#p18-c-stem)" /></g>
+<g id="p18-pt-bowl"><use href="#p18-img" clip-path="url(#p18-c-bowl)" /></g>
+<g id="p18-pt-i"><use href="#p18-img" clip-path="url(#p18-c-i)" /></g>
+<g id="p18-pt-bg0" class="p18-pt-berger"><use href="#p18-img" clip-path="url(#p18-c-bg0)" /></g>
+<g id="p18-pt-bg1" class="p18-pt-berger"><use href="#p18-img" clip-path="url(#p18-c-bg1)" /></g>
+<g id="p18-pt-bg2" class="p18-pt-berger"><use href="#p18-img" clip-path="url(#p18-c-bg2)" /></g>
+<g id="p18-pt-bg3" class="p18-pt-berger"><use href="#p18-img" clip-path="url(#p18-c-bg3)" /></g>
+<g id="p18-pt-bg4" class="p18-pt-berger"><use href="#p18-img" clip-path="url(#p18-c-bg4)" /></g>
+<g id="p18-pt-bg5" class="p18-pt-berger"><use href="#p18-img" clip-path="url(#p18-c-bg5)" /></g>
+<g id="p18-pt-cn0" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn0)" /></g>
+<g id="p18-pt-cn1" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn1)" /></g>
+<g id="p18-pt-cn2" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn2)" /></g>
+<g id="p18-pt-cn3" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn3)" /></g>
+<g id="p18-pt-cn4" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn4)" /></g>
+<g id="p18-pt-cn5" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn5)" /></g>
+<g id="p18-pt-cn6" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn6)" /></g>
+<g id="p18-pt-cn7" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn7)" /></g>
+<g id="p18-pt-cn8" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn8)" /></g>
+<g id="p18-pt-cn9" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn9)" /></g>
+<g id="p18-pt-cn10" class="p18-pt-cons"><use href="#p18-img" clip-path="url(#p18-c-cn10)" /></g>
+</g>
+<use id="p18-full" href="#p18-img" />
+</svg>
+          </div>
+
+          <!-- lines -->
+          <div id="p18-h1" class="p18-hook"><span class="p18-w">שלושה</span> <span class="p18-w">מספרים</span> <span class="p18-w">להכנסות</span></div>
+          <div id="p18-h2" class="p18-hook"><span class="p18-w">וכולם</span> <span class="p18-w">צודקים</span></div>
+          <div id="p18-h3" class="p18-hook"><span class="p18-w">וסוכן</span> <bdi dir="ltr" class="p18-w">AI</bdi> <span class="p18-w">פשוט</span> <span class="p18-w">מנחש</span></div>
+          <div id="p18-h4" class="p18-hook"><span class="p18-w">ומחזיר</span> <span class="p18-w">מספר</span> <span class="p18-w">בביטחון</span> <span class="p18-w">מלא</span></div>
+          <div id="p18-t5" class="p18-t">
+            <div class="p18-mask" data-layout-allow-overflow="true"><div class="p18-la"><span class="p18-w">קטלוג</span> <span class="p18-w">שמגדיר</span> <span class="p18-w">מה</span> <span class="p18-w">זה</span> <span class="p18-w">הכנסות</span></div></div>
+            <div class="p18-mask" data-layout-allow-overflow="true"><div class="p18-lb"><span class="p18-w">עם</span><bdi dir="ltr" class="p18-tool">NVIDIA/auto-ontology</bdi></div></div>
+          </div>
+          <div id="p18-t6" class="p18-t">
+            <div class="p18-mask" data-layout-allow-overflow="true"><div class="p18-la"><span class="p18-w">כל</span> <span class="p18-w">סוכן</span> <span class="p18-w">עונה</span> <span class="p18-w">לפי</span> <span class="p18-w">אותה</span> <span class="p18-w">הגדרה</span></div></div>
+          </div>
+
+          <div id="p18-end" class="p18-end">
+            <div class="p18-mask" data-layout-allow-overflow="true"><div class="p18-end-line"><span class="p18-w">הקישורים</span> <span class="p18-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            accent: "#1F4570",
+            grey: "#6D8593",
+            navy: "#133950",
+            soft: "#8493A8",
+            dim: "#C9D5E4",
+            red: "#D8343A",
+            redTint: "#EFB9BB",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i] === " " ? " " : t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          function hook(id, inAt, outAt) {
+            var w = q(byId(id), ".p18-w");
+            tl.fromTo(w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, inAt);
+            tl.to(w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, outAt);
+          }
+          function block(id, T, outAt) {
+            var box = byId(id);
+            var masks = q(box, ".p18-mask > div");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(masks[0], ".p18-w"), T + 0.05, 0.07);
+            if (masks[1]) {
+              rise(masks[1].querySelector(".p18-w"), T + 0.32, 0);
+              var ch = splitChars(masks[1].querySelector(".p18-tool"));
+              hidden(ch);
+              ch.forEach(function (c, i) {
+                tl.set(c, { autoAlpha: 1 }, T + 0.42 + i * 0.026);
+              });
+            }
+            tl.to(masks, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+
+          // ---------- bars: every pose is a screen rect {cx, w, h} standing on a baseline ----------
+          var HOME = { w: 150, h: 440, top: 320 };
+          var HOME_L = { A: 705, B: 465, C: 225, R: 195 };
+          var bar = { A: byId("p18-bA"), B: byId("p18-bB"), C: byId("p18-bC"), R: byId("p18-bR") };
+          function pose(k, cx, w, h, base) {
+            return {
+              x: cx - w / 2 - HOME_L[k],
+              y: base - h - HOME.top,
+              scaleX: w / HOME.w,
+              scaleY: h / HOME.h,
+            };
+          }
+          function to(k, p, at, dur, ease, extra) {
+            var v = Object.assign({ duration: dur, ease: ease }, p, extra || {});
+            tl.to(bar[k], v, at);
+          }
+
+          // logo pose + rects (logo-image px; the reference's numbers)
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          function scr(r) {
+            return { l: LOGO.x + LOGO.s * r.x, t: LOGO.y + LOGO.s * r.y, w: LOGO.s * r.w, h: LOGO.s * r.h };
+          }
+          var lock = byId("p18-lock");
+          gsap.set(lock, { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          var parts = q(byId("p18-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p18-full"));
+
+          // =====================================================
+          // HOOK 0 – 4.4 : the meeting: three numbers for the same revenue
+          // =====================================================
+          var S0 = { A: [780, 150, 270], B: [540, 150, 400], C: [300, 150, 330] };
+          ["A", "B", "C"].forEach(function (k, i) {
+            var s = S0[k];
+            var p = pose(k, s[0], s[1], s[2], 760);
+            gsap.set(bar[k], { x: p.x, y: p.y + p.scaleY * HOME.h, scaleX: p.scaleX, scaleY: 0 });
+            to(k, p, 0.3 + i * 0.16, 0.75, "back.out(1.5)");
+          });
+          // red agent bar waits at zero height, already in its S1 slot
+          var pR0 = pose("R", 270, 150, 470, 760);
+          gsap.set(bar.R, { x: pR0.x, y: 760 - HOME.top, scaleX: 1, scaleY: 0 });
+          hook("p18-h1", 0.15, 2.0);
+          hook("p18-h2", 2.12, 4.2);
+          var tags = [byId("p18-tgA"), byId("p18-tgB"), byId("p18-tgC")];
+          tags.forEach(function (t, i) {
+            hidden(t);
+            tl.set(t, { autoAlpha: 1 }, 2.3 + i * 0.22);
+            tl.fromTo(q(t, ".p18-w"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.06 }, 2.3 + i * 0.22);
+          });
+          // a little disagreement: the bars keep nudging while the labels land
+          to("A", { scaleY: (290 / 440) }, 2.5, 0.35, "power2.out", { y: 760 - 290 - HOME.top });
+          to("A", { scaleY: (270 / 440) }, 2.85, 0.5, "back.out(2)", { y: 760 - 270 - HOME.top });
+          to("C", { scaleY: (312 / 440) }, 2.95, 0.35, "power2.out", { y: 760 - 312 - HOME.top });
+          to("C", { scaleY: (330 / 440) }, 3.3, 0.5, "back.out(2)", { y: 760 - 330 - HOME.top });
+          tl.to(tags, { y: 30, autoAlpha: 0, duration: 0.3, ease: "power2.in", stagger: 0.04 }, 4.15);
+
+          // =====================================================
+          // S1 4.4 – 8.5 : the agent guesses a fourth number
+          // =====================================================
+          var S1 = { A: 840, B: 650, C: 460 };
+          ["A", "B", "C"].forEach(function (k, i) {
+            var s = S0[k];
+            to(k, pose(k, S1[k], 150, s[2], 760), 4.35 + i * 0.04, 0.7, "power3.inOut");
+            tl.to(bar[k], { backgroundColor: C.dim, duration: 0.5, ease: "power1.inOut" }, 4.45);
+          });
+          hook("p18-h3", 4.5, 6.35);
+          var guess = splitChars(byId("p18-guess"));
+          hidden(guess);
+          guess.forEach(function (c, i) {
+            tl.set(c, { autoAlpha: 1 }, 4.95 + i * 0.03);
+          });
+          var shoot = 4.95 + guess.length * 0.03 + 0.15;
+          to("R", pR0, shoot, 0.7, "back.out(1.4)");
+          var tick = byId("p18-tick");
+          tl.fromTo(tick, { scale: 0.2, autoAlpha: 0, transformOrigin: "50% 50%" }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: "back.out(2.6)" }, shoot + 0.55);
+          tl.set(bar.R, { backgroundColor: C.redTint }, shoot + 0.75);
+          tl.set(bar.R, { backgroundColor: C.red }, shoot + 0.85);
+          hook("p18-h4", 6.45, 8.3);
+          tl.to(byId("p18-guess"), { y: 30, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, 8.2);
+          tl.to(tick, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, 8.25);
+
+          // =====================================================
+          // S2 8.5 – 11.3 : the definition, approved
+          // =====================================================
+          var k2 = 0.55;
+          var S2 = { A: 450, B: 350, C: 250, R: 150 };
+          var H = { A: 270, B: 400, C: 330, R: 470 };
+          ["R", "C", "B", "A"].forEach(function (k, i) {
+            to(k, pose(k, S2[k], 150 * k2, H[k] * k2, 760), 8.4 + i * 0.04, 0.75, "power3.inOut");
+          });
+          tl.to(bar.R, { backgroundColor: C.redTint, duration: 0.5, ease: "power1.inOut" }, 9.0);
+          block("p18-t5", 8.55, 11.7);
+          var card = byId("p18-card");
+          hidden(card);
+          tl.fromTo(card, { x: 90, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.7, ease: "expo.out" }, 8.75);
+          var term = byId("p18-term");
+          tl.fromTo(term, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, 9.0);
+          tl.fromTo(byId("p18-div"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 9.15);
+          [byId("p18-r1"), byId("p18-r2")].forEach(function (r, i) {
+            tl.fromTo(r, { x: 40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 9.45 + i * 0.32);
+          });
+          var stamp = byId("p18-stamp");
+          tl.fromTo(stamp, { scale: 1.7, rotation: -10, autoAlpha: 0, transformOrigin: "50% 50%" }, { scale: 1, rotation: -3, autoAlpha: 1, duration: 0.5, ease: "back.out(2.2)" }, 10.35);
+
+          // =====================================================
+          // S3 11.0 – 15.1 : one definition -> one number (signature)
+          // =====================================================
+          var refl = byId("p18-refl");
+          var L = refl.getTotalLength();
+          refl.style.strokeDasharray = L + " " + (L + 20);
+          refl.style.strokeDashoffset = L + 10;
+          hidden(refl);
+          tl.set(refl, { autoAlpha: 1 }, 10.95);
+          tl.to(refl, { strokeDashoffset: 0, duration: 0.55, ease: "power3.inOut" }, 10.95);
+          var AG = 137.5; // the agreed height in the S2 chart (meets the line at y 622.5)
+          ["A", "B", "C", "R"].forEach(function (k, i) {
+            to(k, pose(k, S2[k], 150 * k2, AG, 760), 11.4 + i * 0.07, 0.55, "back.out(1.7)");
+            tl.to(bar[k], { backgroundColor: C.accent, duration: 0.35, ease: "power1.inOut" }, 11.45 + i * 0.07);
+          });
+          tl.to(refl, { strokeDashoffset: -L - 10, duration: 0.45, ease: "power2.in" }, 12.1);
+          tl.set(refl, { autoAlpha: 0 }, 12.56);
+          tl.to(card, { x: 90, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 11.8);
+          // merge into one bar, then bring it forward
+          var MCX = 300;
+          ["A", "B", "C", "R"].forEach(function (k) {
+            to(k, pose(k, MCX, 150 * k2, AG, 760), 12.2, 0.5, "power3.inOut");
+          });
+          tl.set([bar.A, bar.C, bar.R], { autoAlpha: 0 }, 12.72);
+          var BIG = { cx: 290, w: 150, h: 300 };
+          to("B", pose("B", BIG.cx, BIG.w, BIG.h, 760), 12.75, 0.6, "expo.out");
+          block("p18-t6", 12.3, 14.85);
+          var a1 = byId("p18-ans1");
+          var a2 = byId("p18-ans2");
+          hidden([a1, a2]);
+          tl.fromTo(a1, { x: -30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, 13.15);
+          tl.fromTo(a2, { x: -30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, 13.3);
+          tl.to([a1, a2], { x: 40, autoAlpha: 0, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 14.85);
+
+          // =====================================================
+          // RESOLVE : the agreed bar becomes the B stem; bar1 / bar2 rise; cut to the PNG
+          // =====================================================
+          var R = 15.1;
+          var st = scr(RECT[2]);
+          to("B", pose("B", st.l + st.w / 2, st.w, st.h, st.t + st.h), R, 0.85, "expo.inOut");
+          tl.to(bar.B, { backgroundColor: C.navy, duration: 0.5, ease: "power1.inOut" }, R + 0.2);
+          var sb = [byId("p18-s1"), byId("p18-s2")];
+          sb.forEach(function (el, i) {
+            var r = scr(RECT[i]);
+            gsap.set(el, { left: r.l, top: r.t, width: r.w, height: r.h });
+            hidden(el);
+            tl.fromTo(el, { scaleY: 0, autoAlpha: 1 }, { scaleY: 1, autoAlpha: 1, duration: 0.42, ease: "power3.out", immediateRender: false }, R + 0.55 + i * 0.1);
+          });
+          var Lt = R + 1.15;
+          tl.set([bar.B, sb[0], sb[1]], { autoAlpha: 0 }, Lt);
+          tl.set([byId("p18-pt-bar1"), byId("p18-pt-bar2"), byId("p18-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p18-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p18-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          tl.fromTo(q(byId("p18-parts"), ".p18-pt-berger"), { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(q(byId("p18-parts"), ".p18-pt-cons"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p18-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p18-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p18-end"));
+          tl.set(byId("p18-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p18-end"), ".p18-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post18"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

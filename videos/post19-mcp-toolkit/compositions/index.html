@@ -1,0 +1,682 @@
+<!doctype html>
+<!--
+  post19-mcp-toolkit — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 26s, silent. One motif: a four-bar chart of the four servers' GitHub stars (from the post's sources,
+  checked 2026-12-06): serena 31,994 · playwright-mcp 40,578 · chrome-devtools-mcp 61,076 · context7 65,949.
+  Hook: the tallest bar, the most popular one, turns red: it got a CVE. Then each server gets one scene: what it is
+  for, then the one thing to know before connecting it ("אבל ..."). The chart moves to a new corner each scene.
+  Resolve: the four bars land on the logo's bar1, bar2, B stem and I, cut to the real PNG pixels.
+  Bars are screen-space 100x100 divs (transform-origin 0 0); every pose is a translate + scaleX/scaleY.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post19 mcp toolkit</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p19-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p19-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p19-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- chart ---------- */
+        .p19-bar {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100px;
+          height: 100px;
+          background: var(--track);
+          transform-origin: 0 0;
+        }
+        .p19-num {
+          position: absolute;
+          top: 0;
+          width: 240px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 28px;
+          line-height: 40px;
+          color: var(--muted);
+          direction: ltr;
+          white-space: nowrap;
+        }
+        .p19-num svg {
+          width: 24px;
+          height: 24px;
+          fill: var(--soft);
+        }
+        #p19-cve {
+          color: var(--red);
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p19-w {
+          display: inline-block;
+        }
+        .p19-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p19-hook {
+          position: absolute;
+          left: 0;
+          top: 706px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 66px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p19-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p19-row {
+          position: relative;
+        }
+        .p19-la {
+          font-weight: 800;
+          font-size: 66px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p19-lc {
+          font-weight: 500;
+          font-size: 46px;
+          line-height: 1.12;
+          padding-top: 0;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .p19-lc .p19-but {
+          font-weight: 800;
+          color: var(--accent);
+        }
+        .p19-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p19-lb .p19-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p19-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 46px;
+          color: var(--ink);
+          direction: ltr;
+          white-space: pre;
+        }
+        .p19-swap {
+          position: relative;
+          display: inline-block;
+        }
+        .p19-swap .p19-cli {
+          position: absolute;
+          left: 0;
+          top: 0;
+          color: var(--accent);
+        }
+        .p19-flag {
+          margin-top: 18px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 36px;
+          line-height: 1.2;
+          color: var(--accent);
+          direction: ltr;
+          text-align: right;
+          white-space: pre;
+        }
+        #p19-t3 .p19-la {
+          font-size: 56px;
+          padding-top: 6px;
+        }
+        #p19-t1,
+        #p19-t3 {
+          top: 112px;
+        }
+        #p19-t2,
+        #p19-t4 {
+          top: 652px;
+        }
+
+        /* ---------- logo ---------- */
+        #p19-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        .p19-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p19-end .p19-mask {
+          display: inline-block;
+        }
+        .p19-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post19"
+        data-start="0"
+        data-duration="26"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p19-main" class="p19-main clip" data-start="0" data-duration="26" data-track-index="0">
+          <div class="p19-bg"></div>
+          <div class="p19-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 500">אבג abc</span
+            ><span style="font-weight: 700">אבג abc</span><span style="font-weight: 800">אבג abc</span
+            ><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- the chart: serena, playwright-mcp, chrome-devtools-mcp, context7 (left to right, by stars) -->
+          <div id="p19-b0" class="p19-bar"></div>
+          <div id="p19-b1" class="p19-bar"></div>
+          <div id="p19-b2" class="p19-bar"></div>
+          <div id="p19-b3" class="p19-bar"></div>
+          <div id="p19-n0" class="p19-num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z" /></svg><span>32.0k</span></div>
+          <div id="p19-n1" class="p19-num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z" /></svg><span>40.6k</span></div>
+          <div id="p19-n2" class="p19-num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z" /></svg><span>61.1k</span></div>
+          <div id="p19-n3" class="p19-num"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z" /></svg><span>65.9k</span></div>
+          <div id="p19-cve" class="p19-num">CVE-2026-75130</div>
+
+          <!-- hook lines -->
+          <div id="p19-h1" class="p19-hook"><span class="p19-w">ארבעה</span> <span class="p19-w">שרתי</span> <bdi dir="ltr" class="p19-w">MCP</bdi> <span class="p19-w">שכדאי</span> <span class="p19-w">להכיר</span></div>
+          <div id="p19-h2" class="p19-hook"><span class="p19-w">והפופולרי</span> <span class="p19-w">מכולם</span> <span class="p19-w">קיבל</span> <bdi dir="ltr" class="p19-w">CVE</bdi></div>
+
+          <!-- S1 context7 -->
+          <div id="p19-t1" class="p19-t">
+            <div class="p19-row">
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-la"><span class="p19-w">תיעוד</span> <span class="p19-w">עדכני</span> <span class="p19-w">לגרסה</span> <span class="p19-w">שלכם</span></div></div>
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lc"><span class="p19-w p19-but">אבל</span> <span class="p19-w">תתייחסו</span> <span class="p19-w">למה</span> <span class="p19-w">שחוזר</span> <span class="p19-w">ממנו</span> <span class="p19-w">כמו</span> <span class="p19-w">לאתר</span> <span class="p19-w">זר</span></div></div>
+            </div>
+            <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lb"><span class="p19-w">עם</span><bdi dir="ltr" class="p19-tool">context7</bdi></div></div>
+          </div>
+
+          <!-- S2 chrome-devtools-mcp -->
+          <div id="p19-t2" class="p19-t">
+            <div class="p19-row">
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-la"><span class="p19-w">דיבאג</span> <span class="p19-w">בכרום</span> <span class="p19-w">אמיתי</span></div></div>
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lc"><span class="p19-w p19-but">אבל</span> <span class="p19-w">שולח</span> <span class="p19-w">נתוני</span> <span class="p19-w">שימוש</span> <span class="p19-w">לגוגל</span> <span class="p19-w">כברירת</span> <span class="p19-w">מחדל</span></div></div>
+            </div>
+            <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lb"><span class="p19-w">עם</span><bdi dir="ltr" class="p19-tool">chrome-devtools-mcp</bdi></div></div>
+            <div id="p19-flag" class="p19-flag">--no-usage-statistics</div>
+          </div>
+
+          <!-- S3 playwright-mcp -->
+          <div id="p19-t3" class="p19-t">
+            <div class="p19-row">
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-la"><span class="p19-w">אוטומציה</span> <span class="p19-w">של</span> <span class="p19-w">דפדפן</span> <span class="p19-w">בלי</span> <span class="p19-w">צילומי</span> <span class="p19-w">מסך</span></div></div>
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lc"><span class="p19-w p19-but">אבל</span> <span class="p19-w">מיקרוסופט</span> <span class="p19-w">כותבים</span> <span class="p19-w">שעדיף</span> <span class="p19-w">כנראה</span> <span class="p19-w">ה-<bdi dir="ltr">CLI</bdi></span></div></div>
+            </div>
+            <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lb"><span class="p19-w">עם</span><bdi dir="ltr" id="p19-pw" class="p19-tool"><span class="p19-ch">p</span><span class="p19-ch">l</span><span class="p19-ch">a</span><span class="p19-ch">y</span><span class="p19-ch">w</span><span class="p19-ch">r</span><span class="p19-ch">i</span><span class="p19-ch">g</span><span class="p19-ch">h</span><span class="p19-ch">t</span><span class="p19-ch">-</span><span class="p19-swap"><span id="p19-mcp"><span class="p19-ch">m</span><span class="p19-ch">c</span><span class="p19-ch">p</span></span><span id="p19-cli" class="p19-cli"><span class="p19-cc">c</span><span class="p19-cc">l</span><span class="p19-cc">i</span></span></span></bdi></div></div>
+          </div>
+
+          <!-- S4 serena -->
+          <div id="p19-t4" class="p19-t">
+            <div class="p19-row">
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-la"><span class="p19-w">כלים</span> <span class="p19-w">של</span> <bdi dir="ltr" class="p19-w">IDE</bdi> <span class="p19-w">לסוכן</span></div></div>
+              <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lc"><span class="p19-w p19-but">אבל</span> <span class="p19-w">יש</span> <span class="p19-w">מי</span> <span class="p19-w">ששואל</span> <span class="p19-w">אם</span> <span class="p19-w">זה</span> <span class="p19-w">עדיין</span> <span class="p19-w">שווה</span> <span class="p19-w">התקנה</span></div></div>
+            </div>
+            <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-lb"><span class="p19-w">עם</span><bdi dir="ltr" class="p19-tool">serena</bdi></div></div>
+          </div>
+
+          <!-- the official logo (logo-image px), posed once -->
+          <div id="p19-lock" data-layout-allow-overflow="true">
+            <svg id="p19-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p19-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p19-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p19-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p19-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p19-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p19-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p19-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p19-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p19-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p19-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p19-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p19-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p19-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p19-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p19-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p19-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p19-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p19-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p19-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p19-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p19-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p19-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p19-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p19-parts">
+                <g id="p19-pt-bar1"><use href="#p19-img" clip-path="url(#p19-c-bar1)" /></g>
+                <g id="p19-pt-bar2"><use href="#p19-img" clip-path="url(#p19-c-bar2)" /></g>
+                <g id="p19-pt-stem"><use href="#p19-img" clip-path="url(#p19-c-stem)" /></g>
+                <g id="p19-pt-bowl"><use href="#p19-img" clip-path="url(#p19-c-bowl)" /></g>
+                <g id="p19-pt-i"><use href="#p19-img" clip-path="url(#p19-c-i)" /></g>
+                <g id="p19-pt-bg0" class="p19-pt-berger"><use href="#p19-img" clip-path="url(#p19-c-bg0)" /></g>
+                <g id="p19-pt-bg1" class="p19-pt-berger"><use href="#p19-img" clip-path="url(#p19-c-bg1)" /></g>
+                <g id="p19-pt-bg2" class="p19-pt-berger"><use href="#p19-img" clip-path="url(#p19-c-bg2)" /></g>
+                <g id="p19-pt-bg3" class="p19-pt-berger"><use href="#p19-img" clip-path="url(#p19-c-bg3)" /></g>
+                <g id="p19-pt-bg4" class="p19-pt-berger"><use href="#p19-img" clip-path="url(#p19-c-bg4)" /></g>
+                <g id="p19-pt-bg5" class="p19-pt-berger"><use href="#p19-img" clip-path="url(#p19-c-bg5)" /></g>
+                <g id="p19-pt-cn0" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn0)" /></g>
+                <g id="p19-pt-cn1" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn1)" /></g>
+                <g id="p19-pt-cn2" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn2)" /></g>
+                <g id="p19-pt-cn3" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn3)" /></g>
+                <g id="p19-pt-cn4" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn4)" /></g>
+                <g id="p19-pt-cn5" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn5)" /></g>
+                <g id="p19-pt-cn6" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn6)" /></g>
+                <g id="p19-pt-cn7" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn7)" /></g>
+                <g id="p19-pt-cn8" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn8)" /></g>
+                <g id="p19-pt-cn9" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn9)" /></g>
+                <g id="p19-pt-cn10" class="p19-pt-cons"><use href="#p19-img" clip-path="url(#p19-c-cn10)" /></g>
+              </g>
+              <use id="p19-full" href="#p19-img" />
+            </svg>
+          </div>
+
+          <div id="p19-end" class="p19-end">
+            <div class="p19-mask" data-layout-allow-overflow="true"><div class="p19-end-line"><span class="p19-w">הקישורים</span> <span class="p19-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            track: "#DCE2EA",
+            soft: "#8493A8",
+            red: "#D8343A",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          // ---------- data (GitHub stars from the post's sources) ----------
+          var STARS = [31994, 40578, 61076, 65949];
+          var MAX = 65949;
+          var bars = [0, 1, 2, 3].map(function (i) {
+            return byId("p19-b" + i);
+          });
+          var nums = [0, 1, 2, 3].map(function (i) {
+            return byId("p19-n" + i);
+          });
+
+          // chart poses: x0 = left edge, base = baseline y, w = bar width, gap, hmax = height of 65.9k
+          var POSE = {
+            hook: { x0: 230, base: 640, w: 110, gap: 60, hmax: 400 },
+            s1: { x0: 96, base: 960, w: 76, gap: 36, hmax: 520 },
+            s2: { x0: 536, base: 560, w: 86, gap: 40, hmax: 440 },
+            s3: { x0: 536, base: 960, w: 86, gap: 40, hmax: 520 },
+            s4: { x0: 96, base: 560, w: 76, gap: 36, hmax: 440 },
+          };
+          function rectOf(i, p) {
+            var h = (p.hmax * STARS[i]) / MAX;
+            return { x: p.x0 + i * (p.w + p.gap), y: p.base - h, w: p.w, h: h };
+          }
+          function poseVars(r) {
+            return { x: r.x, y: r.y, scaleX: r.w / 100, scaleY: r.h / 100 };
+          }
+          function moveChart(p, at, dur, ease) {
+            bars.forEach(function (b, i) {
+              var v = poseVars(rectOf(i, p));
+              v.duration = dur;
+              v.ease = ease;
+              tl.to(b, v, at + i * 0.03);
+            });
+          }
+
+          // logo pose + exact rects of bar1, bar2, B stem and I (logo-image px, from the PNG alpha edges)
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var LRECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+            { x: 329, y: 6, w: 27, h: 209 },
+          ];
+          var LCOL = [C.grey, C.grey, C.navy, C.navy];
+          var lock = byId("p19-lock");
+          gsap.set(lock, { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+
+          // ---------- helpers ----------
+          function hidden(t) {
+            gsap.set(t, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          function typeChars(chars, at, step) {
+            hidden(chars);
+            chars.forEach(function (c, i) {
+              tl.set(c, { autoAlpha: 1 }, at + i * step);
+            });
+            return at + chars.length * step;
+          }
+
+          // ---------- initial state ----------
+          var parts = q(byId("p19-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p19-full"));
+          bars.forEach(function (b, i) {
+            var r = rectOf(i, POSE.hook);
+            gsap.set(b, { x: r.x, y: POSE.hook.base, scaleX: r.w / 100, scaleY: 0.0001 });
+          });
+          nums.forEach(function (n, i) {
+            var r = rectOf(i, POSE.hook);
+            gsap.set(n, { x: r.x + r.w / 2 - 120, y: r.y - 54 });
+          });
+          var cve = byId("p19-cve");
+          var r3 = rectOf(3, POSE.hook);
+          gsap.set(cve, { x: r3.x + r3.w / 2 - 120, y: r3.y - 54 });
+          hidden(nums.concat([cve]));
+
+          // =====================================================
+          // HOOK 0 – 2.6 : four servers by stars; the most popular one turns red (CVE)
+          // =====================================================
+          bars.forEach(function (b, i) {
+            var r = rectOf(i, POSE.hook);
+            tl.to(b, { y: r.y, scaleY: r.h / 100, duration: 0.75, ease: "expo.out" }, 0.1 + i * 0.08);
+          });
+          nums.forEach(function (n, i) {
+            var r = rectOf(i, POSE.hook);
+            tl.fromTo(n, { y: r.y - 30, autoAlpha: 0 }, { y: r.y - 54, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 0.4 + i * 0.08);
+          });
+          var h1w = q(byId("p19-h1"), ".p19-w");
+          var h2w = q(byId("p19-h2"), ".p19-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.06 }, 0.05);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.22, ease: "power2.in", stagger: 0.02 }, 3.0);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 3.25);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.24, ease: "power2.in", stagger: 0.03 }, 6.2);
+          // the red moment (the only red in the video)
+          var redAt = 3.45;
+          tl.set(bars[3], { backgroundColor: C.red }, redAt);
+          tl.fromTo(bars[3], { x: r3.x }, { x: r3.x + 7, duration: 0.05, ease: "power1.inOut", yoyo: true, repeat: 3, immediateRender: false }, redAt);
+          tl.to([nums[0], nums[1], nums[2]], { autoAlpha: 0.25, duration: 0.3, ease: "power1.out" }, redAt);
+          tl.set(nums[3], { autoAlpha: 0 }, redAt);
+          tl.set(cve, { autoAlpha: 1 }, redAt);
+          var cveChars = splitChars(cve);
+          typeChars(cveChars, redAt, 0.022);
+          tl.to(nums.concat([cve]), { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, 6.15);
+
+          // =====================================================
+          // TOOL SCENES : purpose -> "but ..." caveat; the chart moves to a new corner each time
+          // =====================================================
+          function activate(i, T) {
+            tl.to(bars[i], { backgroundColor: C.accent, duration: 0.35, ease: "power1.out" }, T - 0.25);
+          }
+          function settle(i, at) {
+            tl.to(bars[i], { backgroundColor: C.track, duration: 0.35, ease: "power1.inOut" }, at);
+          }
+          function scene(id, T, dur) {
+            var box = byId(id);
+            var masks = q(box, ".p19-row > .p19-mask");
+            var la = masks[0].querySelector(".p19-la");
+            var lc = masks[1].querySelector(".p19-lc");
+            var lb = box.querySelector(".p19-lb");
+            hidden(box);
+            hidden(masks[1]);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rise(q(la, ".p19-w"), T + 0.05, 0.07);
+            rise(lb.querySelector(".p19-w"), T + 0.32, 0);
+            var tool = lb.querySelector(".p19-tool");
+            if (!tool.querySelector(".p19-ch")) {
+              typeChars(splitChars(tool), T + 0.42, 0.028);
+            }
+            // purpose out, caveat in (same slot)
+            // caveat rises under the purpose line; both hold together (each fully on screen >= 2.2s)
+            var cAt = T + 0.7;
+            tl.set(masks[1], { autoAlpha: 1 }, cAt);
+            rise(q(lc, ".p19-w"), cAt, 0.035);
+            var outAt = T + dur - 0.3;
+            tl.to([la, lc, lb], { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.04 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            return { cAt: cAt, outAt: outAt };
+          }
+
+          var SD = 4.0;
+          var T1 = 6.45;
+          var T2 = T1 + SD;
+          var T3 = T2 + SD;
+          var T4 = T3 + SD;
+          var R = T4 + SD;
+
+          // S1 context7 (bar 3): text top, chart bottom-left
+          moveChart(POSE.s1, T1 - 0.1, 0.75, "power3.inOut");
+          tl.to(bars[3], { backgroundColor: C.accent, duration: 0.5, ease: "power1.inOut" }, T1 - 0.2);
+          scene("p19-t1", T1, SD);
+          settle(3, T2 - 0.4);
+
+          // S2 chrome-devtools-mcp (bar 2): chart top-right, text bottom, the opt-out flag types in
+          moveChart(POSE.s2, T2 - 0.3, 0.75, "power3.inOut");
+          activate(2, T2);
+          var s2 = scene("p19-t2", T2, SD);
+          var flag = byId("p19-flag");
+          var flagChars = splitChars(flag);
+          typeChars(flagChars, s2.cAt + 0.7, 0.03);
+          tl.to(flag, { yPercent: -60, autoAlpha: 0, duration: 0.4, ease: "power3.in" }, s2.outAt + 0.08);
+          settle(2, T3 - 0.4);
+
+          // S3 playwright-mcp (bar 1): text top, chart bottom-right, "mcp" is backspaced into "cli"
+          moveChart(POSE.s3, T3 - 0.3, 0.75, "power3.inOut");
+          activate(1, T3);
+          var s3 = scene("p19-t3", T3, SD);
+          var pwChars = q(byId("p19-pw"), ".p19-ch");
+          typeChars(pwChars, T3 + 0.42, 0.028);
+          var mcp = q(byId("p19-mcp"), ".p19-ch");
+          var cli = q(byId("p19-cli"), ".p19-cc");
+          hidden(cli);
+          var bs = s3.cAt + 0.9;
+          tl.set(mcp[2], { autoAlpha: 0 }, bs);
+          tl.set(mcp[1], { autoAlpha: 0 }, bs + 0.08);
+          tl.set(mcp[0], { autoAlpha: 0 }, bs + 0.16);
+          typeChars(cli, bs + 0.3, 0.08);
+          settle(1, T4 - 0.4);
+
+          // S4 serena (bar 0): chart top-left, text bottom
+          moveChart(POSE.s4, T4 - 0.3, 0.75, "power3.inOut");
+          activate(0, T4);
+          scene("p19-t4", T4, SD);
+
+          // =====================================================
+          // RESOLVE : the four bars land on bar1, bar2, B stem and I, cut to the real PNG
+          // =====================================================
+          bars.forEach(function (b, i) {
+            tl.to(b, { backgroundColor: LCOL[i], duration: 0.4, ease: "power1.inOut" }, R - 0.2);
+            var r = LRECT[i];
+            tl.to(
+              b,
+              {
+                x: LOGO.x + LOGO.s * r.x,
+                y: LOGO.y + LOGO.s * r.y,
+                scaleX: (LOGO.s * r.w) / 100,
+                scaleY: (LOGO.s * r.h) / 100,
+                duration: 0.85,
+                ease: "expo.inOut",
+              },
+              R + i * 0.03,
+            );
+          });
+          var Lt = R + 0.09 + 0.85 + 0.02;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p19-pt-bar1"), byId("p19-pt-bar2"), byId("p19-pt-stem"), byId("p19-pt-i")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p19-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          var bergerParts = q(byId("p19-parts"), ".p19-pt-berger");
+          var consParts = q(byId("p19-parts"), ".p19-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.14);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "expo.out", stagger: 0.025 }, Lt + 0.28);
+          var F = Lt + 1.0;
+          tl.set(byId("p19-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p19-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p19-end"));
+          tl.set(byId("p19-end"), { autoAlpha: 1 }, Lt + 0.35);
+          rise(q(byId("p19-end"), ".p19-w"), Lt + 0.35, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post19"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

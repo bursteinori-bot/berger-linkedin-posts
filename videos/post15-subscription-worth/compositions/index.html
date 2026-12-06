@@ -1,0 +1,848 @@
+<!doctype html>
+<!--
+  post15-subscription-worth — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.9s, silent. A money chart on one axis line that runs through the whole video.
+  Hook: $100 subscription vs $600–800 API-price estimate. ccusage: daily API-price bars.
+  Month: the axis rescales to 30 days, the running total passes the $200 subscription line to ~$1,400 by mid-month
+  (estimate), 63% of it cache reads. Usage Monitor: three rising burn bars, a limit line, a projection that hits it.
+  The burn bars (logo proportions) land on the logo's bar1, bar2 and B stem, cut to the real PNG, and the logo builds.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post15 subscription worth</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latinext-var.woff2") format("woff2");
+          unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F,
+            U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --latin: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p15-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p15-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p15-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p15-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- axis + hook bars ---------- */
+        #p15-axis {
+          position: absolute;
+          left: 120px;
+          top: 898px;
+          width: 840px;
+          height: 4px;
+          border-radius: 2px;
+          background: var(--soft);
+        }
+        .p15-hbar {
+          position: absolute;
+          width: 120px;
+          transform-origin: 50% 100%;
+        }
+        #p15-hs {
+          left: 600px;
+          top: 585px;
+          height: 55px;
+          background: var(--accent);
+        }
+        #p15-ha {
+          left: 360px;
+          top: 200px;
+          height: 440px;
+        }
+        #p15-ha-solid {
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          width: 100%;
+          height: 330px;
+          background: var(--logo-grey);
+          transform-origin: 50% 100%;
+        }
+        #p15-ha-band {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 110px;
+          background: var(--accent-tint);
+          transform-origin: 50% 100%;
+        }
+        .p15-val {
+          position: absolute;
+          width: 320px;
+          margin-left: -160px;
+          text-align: center;
+          font-family: var(--latin);
+          font-weight: 800;
+          font-size: 50px;
+          line-height: 1;
+          color: var(--ink);
+          direction: ltr;
+          white-space: nowrap;
+        }
+        .p15-note {
+          position: absolute;
+          width: 360px;
+          margin-left: -180px;
+          text-align: center;
+          direction: rtl;
+          font-weight: 400;
+          font-size: 30px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #p15-v100 {
+          left: 660px;
+          top: 514px;
+        }
+        #p15-v800 {
+          left: 420px;
+          top: 130px;
+        }
+        #p15-n800 {
+          left: 420px;
+          top: 88px;
+        }
+
+        /* ---------- daily bars ---------- */
+        #p15-days {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          transform-origin: 120px 900px;
+        }
+        .p15-day {
+          position: absolute;
+          width: 40px;
+          background: var(--logo-grey);
+          transform-origin: 50% 100%;
+        }
+
+        /* ---------- month chart ---------- */
+        .p15-subline {
+          fill: none;
+          stroke: var(--soft);
+          stroke-width: 3;
+          stroke-dasharray: 10 12;
+        }
+        #p15-cum {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 7;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        #p15-cache {
+          fill: var(--accent);
+        }
+        #p15-dot {
+          fill: var(--accent);
+        }
+        #p15-sublbl {
+          position: absolute;
+          right: 120px;
+          top: 790px;
+          direction: rtl;
+          font-weight: 400;
+          font-size: 30px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #p15-endlbl {
+          position: absolute;
+          left: 566px;
+          top: 370px;
+          direction: ltr;
+          text-align: left;
+        }
+        #p15-endlbl .p15-big {
+          font-family: var(--latin);
+          font-weight: 800;
+          font-size: 76px;
+          line-height: 1;
+          color: var(--accent);
+          white-space: nowrap;
+        }
+        #p15-endlbl .p15-sm {
+          margin-top: 10px;
+          direction: rtl;
+          text-align: left;
+          font-weight: 400;
+          font-size: 30px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #p15-pct {
+          position: absolute;
+          left: 330px;
+          top: 806px;
+          width: 140px;
+          text-align: center;
+          font-family: var(--latin);
+          font-weight: 800;
+          font-size: 46px;
+          line-height: 1;
+          color: var(--surface);
+          direction: ltr;
+        }
+
+        /* ---------- burn bars + logo, in logo-image units ---------- */
+        #p15-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        .p15-bar {
+          position: absolute;
+          overflow: hidden;
+          transform-origin: 50% 100%;
+        }
+        #p15-b1 {
+          left: 3.235px;
+          top: 173.69px;
+          width: 26.922px;
+          height: 40.62px;
+        }
+        #p15-b2 {
+          left: 63.447px;
+          top: 124.447px;
+          width: 26.863px;
+          height: 89.863px;
+        }
+        #p15-b3 {
+          left: 129.325px;
+          top: 77.812px;
+          width: 26.863px;
+          height: 136.376px;
+        }
+        .p15-fill {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #p15-f1,
+        #p15-f2 {
+          background: var(--logo-grey);
+        }
+        #p15-f3 {
+          background: var(--logo-navy);
+        }
+        #p15-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .p15-limit {
+          fill: none;
+          stroke: var(--muted);
+          stroke-width: 3;
+          stroke-dasharray: 12 12;
+        }
+        #p15-proj {
+          fill: none;
+          stroke: var(--logo-navy);
+          stroke-width: 5;
+          stroke-linecap: round;
+          stroke-dasharray: 1 13;
+        }
+        #p15-hit {
+          fill: var(--red);
+        }
+        #p15-ring {
+          fill: none;
+          stroke: var(--red);
+          stroke-width: 3;
+        }
+        #p15-limlbl {
+          position: absolute;
+          left: 120px;
+          top: 352px;
+          direction: rtl;
+          font-weight: 400;
+          font-size: 30px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p15-w {
+          display: inline-block;
+        }
+        .p15-hook {
+          position: absolute;
+          left: 0;
+          top: 730px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 74px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p15-t {
+          position: absolute;
+          right: 96px;
+          top: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p15-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p15-la {
+          font-weight: 800;
+          font-size: 66px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p15-lb {
+          font-size: 42px;
+          line-height: 1.2;
+          white-space: nowrap;
+          color: var(--muted);
+        }
+        .p15-lb .p15-w {
+          font-weight: 400;
+        }
+        .p15-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 42px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .p15-num {
+          font-family: var(--latin);
+          font-weight: 800;
+        }
+        .p15-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p15-end .p15-mask {
+          display: inline-block;
+        }
+        .p15-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="post15"
+        data-start="0"
+        data-duration="19.9"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p15-main" class="p15-main clip" data-start="0" data-duration="19.9" data-track-index="0">
+          <div class="p15-bg"></div>
+          <div class="p15-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--latin); font-weight: 800">$1,400 63%</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- daily bars (generated in the script: p15-day-0..14) -->
+          <div id="p15-days" data-layout-allow-overflow="true"></div>
+
+          <!-- month chart: subscription line, cache area, running total -->
+          <svg id="p15-chart" class="p15-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p15-sub" class="p15-subline" d="M 120 836 H 960" />
+            <path id="p15-cache" d="M 120 900" />
+            <path id="p15-cum" d="M 120 900" />
+            <circle id="p15-dot" cx="526" cy="443" r="12" />
+          </svg>
+          <div id="p15-sublbl"><span>המנוי</span> <bdi dir="ltr" class="p15-num">$200</bdi></div>
+          <div id="p15-endlbl">
+            <div class="p15-big">$1,400</div>
+            <div class="p15-sm">הערכה לפי מחירי <bdi dir="ltr">API</bdi></div>
+          </div>
+          <div id="p15-pct">63%</div>
+
+          <!-- monitor: limit line + projection -->
+          <svg id="p15-mon" class="p15-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p15-limit" class="p15-limit" d="M 120 400 H 960" />
+            <defs>
+              <clipPath id="p15-projclip"><rect id="p15-projclip-r" x="736" y="370" width="196" height="140" /></clipPath>
+            </defs>
+            <g clip-path="url(#p15-projclip)"><path id="p15-proj" d="M 751 491 L 906 400" /></g>
+            <circle id="p15-ring" cx="906" cy="400" r="16" />
+            <circle id="p15-hit" cx="906" cy="400" r="13" />
+          </svg>
+          <div id="p15-limlbl">הגבול שלכם</div>
+
+          <!-- hook bars -->
+          <div id="p15-ha" class="p15-hbar">
+            <div id="p15-ha-band"></div>
+            <div id="p15-ha-solid"></div>
+          </div>
+          <div id="p15-hs" class="p15-hbar"></div>
+          <div id="p15-v100" class="p15-val">$100</div>
+          <div id="p15-n800" class="p15-note">הערכה</div>
+          <div id="p15-v800" class="p15-val">$600–800</div>
+          <div id="p15-axis"></div>
+
+          <!-- burn bars + the official logo, sharing one coordinate space (logo image px) -->
+          <div id="p15-lock" data-layout-allow-overflow="true">
+            <div id="p15-b1" class="p15-bar"><div id="p15-f1" class="p15-fill"></div></div>
+            <div id="p15-b2" class="p15-bar"><div id="p15-f2" class="p15-fill"></div></div>
+            <div id="p15-b3" class="p15-bar"><div id="p15-f3" class="p15-fill"></div></div>
+            <svg id="p15-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p15-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p15-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p15-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p15-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p15-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p15-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p15-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p15-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p15-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p15-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p15-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p15-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p15-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p15-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p15-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p15-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p15-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p15-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p15-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p15-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p15-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p15-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p15-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p15-parts">
+                <g id="p15-pt-bar1"><use href="#p15-img" clip-path="url(#p15-c-bar1)" /></g>
+                <g id="p15-pt-bar2"><use href="#p15-img" clip-path="url(#p15-c-bar2)" /></g>
+                <g id="p15-pt-stem"><use href="#p15-img" clip-path="url(#p15-c-stem)" /></g>
+                <g id="p15-pt-bowl"><use href="#p15-img" clip-path="url(#p15-c-bowl)" /></g>
+                <g id="p15-pt-i"><use href="#p15-img" clip-path="url(#p15-c-i)" /></g>
+                <g id="p15-pt-bg0" class="p15-pt-berger"><use href="#p15-img" clip-path="url(#p15-c-bg0)" /></g>
+                <g id="p15-pt-bg1" class="p15-pt-berger"><use href="#p15-img" clip-path="url(#p15-c-bg1)" /></g>
+                <g id="p15-pt-bg2" class="p15-pt-berger"><use href="#p15-img" clip-path="url(#p15-c-bg2)" /></g>
+                <g id="p15-pt-bg3" class="p15-pt-berger"><use href="#p15-img" clip-path="url(#p15-c-bg3)" /></g>
+                <g id="p15-pt-bg4" class="p15-pt-berger"><use href="#p15-img" clip-path="url(#p15-c-bg4)" /></g>
+                <g id="p15-pt-bg5" class="p15-pt-berger"><use href="#p15-img" clip-path="url(#p15-c-bg5)" /></g>
+                <g id="p15-pt-cn0" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn0)" /></g>
+                <g id="p15-pt-cn1" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn1)" /></g>
+                <g id="p15-pt-cn2" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn2)" /></g>
+                <g id="p15-pt-cn3" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn3)" /></g>
+                <g id="p15-pt-cn4" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn4)" /></g>
+                <g id="p15-pt-cn5" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn5)" /></g>
+                <g id="p15-pt-cn6" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn6)" /></g>
+                <g id="p15-pt-cn7" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn7)" /></g>
+                <g id="p15-pt-cn8" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn8)" /></g>
+                <g id="p15-pt-cn9" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn9)" /></g>
+                <g id="p15-pt-cn10" class="p15-pt-cons"><use href="#p15-img" clip-path="url(#p15-c-cn10)" /></g>
+              </g>
+              <use id="p15-full" href="#p15-img" />
+            </svg>
+          </div>
+
+          <!-- hook lines -->
+          <div id="p15-h1" class="p15-hook"><span class="p15-w">משלמים</span> <span class="p15-w">100</span> <span class="p15-w">דולר</span> <span class="p15-w">על</span> <span class="p15-w">המנוי</span></div>
+          <div id="p15-h2" class="p15-hook"><span class="p15-w">ושווה</span> <span class="p15-w">600</span> <span class="p15-w">עד</span> <span class="p15-w">800</span> <span class="p15-w">לפי</span> <span class="p15-w">ה-<bdi dir="ltr">API</bdi></span></div>
+
+          <!-- scene lines -->
+          <div id="p15-t1" class="p15-t">
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-la"><span class="p15-w">מחיר</span> <span class="p15-w"><bdi dir="ltr">API</bdi></span> <span class="p15-w">לכל</span> <span class="p15-w">יום</span> <span class="p15-w">של</span> <span class="p15-w">עבודה</span></div></div>
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-lb"><span class="p15-w">עם</span> <bdi dir="ltr" class="p15-tool">ccusage</bdi></div></div>
+          </div>
+          <div id="p15-t2" class="p15-t">
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-la"><span class="p15-w">חצי</span> <span class="p15-w">חודש</span> <span class="p15-w">על</span> <span class="p15-w">מנוי</span> <span class="p15-w">של</span> <span class="p15-w">200</span> <span class="p15-w">דולר</span></div></div>
+          </div>
+          <div id="p15-t3" class="p15-t">
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-la"><span class="p15-w">מתוכם</span> <span class="p15-w"><bdi dir="ltr">63%</bdi></span> <span class="p15-w">קריאות</span> <span class="p15-w">מה-<bdi dir="ltr">cache</bdi></span></div></div>
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-lb"><span class="p15-w">הסוכן</span> <span class="p15-w">קורא</span> <span class="p15-w">שוב</span> <span class="p15-w">ושוב</span> <span class="p15-w">את</span> <span class="p15-w">אותו</span> <span class="p15-w">הקשר</span></div></div>
+          </div>
+          <div id="p15-t4" class="p15-t">
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-la"><span class="p15-w">מתי</span> <span class="p15-w">ייגמרו</span> <span class="p15-w">לכם</span> <span class="p15-w">הטוקנים</span></div></div>
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-lb"><span class="p15-w">עם</span> <bdi dir="ltr" class="p15-tool">Claude Code Usage Monitor</bdi></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p15-end" class="p15-end">
+            <div class="p15-mask" data-layout-allow-overflow="true"><div class="p15-end-line"><span class="p15-w">הקישורים</span> <span class="p15-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            accentTint: "#C9D5E4",
+            grey: "#6D8593",
+          };
+          var tl = gsap.timeline({ paused: true });
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function prepPath(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 20);
+            p.style.strokeDashoffset = L + 10;
+            return L;
+          }
+          function draw(p, at, dur, ease) {
+            prepPath(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power3.inOut" }, at);
+          }
+          function textBlock(id, T, outAt, stagger) {
+            var box = byId(id);
+            var rows = q(box, ".p15-la, .p15-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            rows.forEach(function (row, r) {
+              rise(q(row, ":scope > .p15-w, :scope > bdi"), T + 0.05 + r * 0.3, stagger || 0.07);
+            });
+            tl.to(rows, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+          }
+
+          // =====================================================
+          // HOOK 0 – 3.9 : $100 paid vs $600–800 at API prices (estimate)
+          // =====================================================
+          var axis = byId("p15-axis");
+          var hs = byId("p15-hs");
+          var ha = byId("p15-ha");
+          var haSolid = byId("p15-ha-solid");
+          var haBand = byId("p15-ha-band");
+          var v100 = byId("p15-v100");
+          var v800 = byId("p15-v800");
+          var n800 = byId("p15-n800");
+          var AX_HOOK = { scaleX: 480 / 840, y: -260 };
+          tl.fromTo(axis, { scaleX: 0, y: AX_HOOK.y }, { scaleX: AX_HOOK.scaleX, y: AX_HOOK.y, duration: 0.6, ease: "expo.out" }, 0.05);
+          tl.fromTo(hs, { scaleY: 0 }, { scaleY: 1, duration: 0.55, ease: "back.out(2.2)" }, 0.3);
+          tl.fromTo(v100, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.5);
+          gsap.set(haBand, { scaleY: 0 });
+          tl.fromTo(haSolid, { scaleY: 0 }, { scaleY: 1, duration: 0.85, ease: "expo.out" }, 1.85);
+          // the $600–800 range band grows on top of the solid $600
+          tl.to(haBand, { scaleY: 1, duration: 0.55, ease: "power3.out" }, 2.55);
+          hidden([v800, n800]);
+          tl.fromTo([v800, n800], { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.08, immediateRender: false }, 2.75);
+
+          var h1w = q(byId("p15-h1"), ".p15-w");
+          var h2w = q(byId("p15-h2"), ".p15-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 0.3);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.65);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 1.8);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 3.65);
+
+          // =====================================================
+          // CCUSAGE 3.9 – 8.4 : the axis widens, a bar of API price per day
+          // =====================================================
+          var B = 3.9;
+          tl.to([hs, haSolid, haBand], { scaleY: 0, duration: 0.38, ease: "power3.in", stagger: 0.04 }, B);
+          tl.to([v100, v800, n800], { autoAlpha: 0, y: 16, duration: 0.25, ease: "power2.in" }, B);
+          tl.to(axis, { scaleX: 1, y: 0, duration: 0.85, ease: "power3.inOut" }, B + 0.2);
+
+          // 15 illustrative days; they sum to 1,428 (the mid-month total in the source)
+          var DAILY = [62, 88, 120, 74, 35, 140, 155, 96, 110, 48, 130, 162, 90, 76, 42];
+          var PXD = 3.2; // px per dollar, daily view
+          var daysBox = byId("p15-days");
+          var days = DAILY.map(function (v, i) {
+            var d = document.createElement("div");
+            d.id = "p15-day-" + i;
+            d.className = "p15-day";
+            d.style.left = 128 + i * 56 + "px";
+            d.style.top = 900 - v * PXD + "px";
+            d.style.height = v * PXD + "px";
+            daysBox.appendChild(d);
+            return d;
+          });
+          gsap.set(days, { scaleY: 0 });
+          days.forEach(function (d, i) {
+            tl.to(d, { scaleY: 1, duration: 0.55, ease: "back.out(1.5)" }, B + 0.75 + i * 0.075);
+          });
+          textBlock("p15-t1", B + 0.45, 8.15);
+
+          // =====================================================
+          // MONTH 8.4 – 13.2 : the axis rescales to 30 days, the running total climbs
+          // =====================================================
+          var M = 8.4;
+          var PXM = 0.32; // px per dollar, month view
+          tl.to(daysBox, { scaleX: 0.5, scaleY: PXM / PXD, duration: 0.9, ease: "power3.inOut" }, M);
+          tl.to(days, { backgroundColor: C.accentTint, duration: 0.6, ease: "power1.inOut" }, M + 0.2);
+
+          var cum = [];
+          var run = 0;
+          DAILY.forEach(function (v) {
+            run += v;
+            cum.push(run);
+          });
+          function r1(v) {
+            return Math.round(v * 10) / 10;
+          }
+          var X = function (i) {
+            return 134 + 28 * i;
+          };
+          var dLine = "M 120 900";
+          var dCache = "M 120 900";
+          cum.forEach(function (c, i) {
+            dLine += " L " + X(i) + " " + r1(900 - c * PXM);
+            dCache += " L " + X(i) + " " + r1(900 - 0.63 * c * PXM);
+          });
+          dCache += " L " + X(14) + " 900 Z";
+          var cumPath = byId("p15-cum");
+          var cachePath = byId("p15-cache");
+          cumPath.setAttribute("d", dLine);
+          cachePath.setAttribute("d", dCache);
+          var sub = byId("p15-sub");
+          var sublbl = byId("p15-sublbl");
+          var dot = byId("p15-dot");
+          var endlbl = byId("p15-endlbl");
+          var pct = byId("p15-pct");
+          hidden([sub, sublbl, dot, endlbl, pct, cachePath]);
+          // subscription line: a wipe from the left (keeps its dash pattern)
+          tl.set(sub, { autoAlpha: 1 }, M + 0.6);
+          tl.fromTo(sub, { scaleX: 0, svgOrigin: "120 836" }, { scaleX: 1, svgOrigin: "120 836", duration: 0.6, ease: "power3.out", immediateRender: false }, M + 0.6);
+          tl.fromTo(sublbl, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, M + 0.9);
+          draw(cumPath, M + 1.0, 1.5, "power2.inOut");
+          var hitAt = M + 2.45;
+          tl.set(dot, { autoAlpha: 1 }, hitAt);
+          tl.fromTo(dot, { scale: 0, svgOrigin: "526 443" }, { scale: 1, svgOrigin: "526 443", duration: 0.5, ease: "back.out(2.6)", immediateRender: false }, hitAt);
+          tl.fromTo(endlbl, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.55, ease: "expo.out", immediateRender: false }, hitAt + 0.1);
+          textBlock("p15-t2", M + 0.25, 11.15);
+
+          // the cache share fills up under the curve
+          var K = 11.35;
+          tl.set(cachePath, { autoAlpha: 1 }, K + 0.1);
+          tl.fromTo(cachePath, { scaleY: 0, svgOrigin: "120 900" }, { scaleY: 1, svgOrigin: "120 900", duration: 0.9, ease: "expo.out", immediateRender: false }, K + 0.1);
+          tl.fromTo(pct, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, K + 0.55);
+          textBlock("p15-t3", K, 13.0, 0.06);
+
+          // =====================================================
+          // MONITOR 13.2 – 16.2 : rising burn, a limit, a projection that hits it
+          // =====================================================
+          var D = 13.2;
+          tl.to([sub, sublbl, endlbl, pct, cachePath, cumPath, dot], { autoAlpha: 0, duration: 0.35, ease: "power1.in" }, D - 0.1);
+          tl.to(days, { scaleY: 0, duration: 0.3, ease: "power2.in" }, D - 0.1);
+
+          var lock = byId("p15-lock");
+          var bars = [byId("p15-b1"), byId("p15-b2"), byId("p15-b3")];
+          var fills = [byId("p15-f1"), byId("p15-f2"), byId("p15-f3")];
+          var POSE = {
+            burn: { x: 118.9, y: 257.07, scale: 3.0, spread: 34 },
+            logo: { x: 190, y: 590, scale: 0.7, spread: 0 },
+          };
+          function moveLock(p, at, dur, ease) {
+            tl.to(lock, { x: p.x, y: p.y, scale: p.scale, duration: dur, ease: ease }, at);
+            tl.to(bars[1], { x: p.spread, duration: dur, ease: ease }, at);
+            tl.to(bars[2], { x: 2 * p.spread, duration: dur, ease: ease }, at);
+          }
+          gsap.set(lock, { x: POSE.burn.x, y: POSE.burn.y, scale: POSE.burn.scale });
+          gsap.set(bars[1], { x: POSE.burn.spread });
+          gsap.set(bars[2], { x: 2 * POSE.burn.spread });
+          gsap.set(fills, { yPercent: 101 });
+          hidden(bars);
+          var parts = q(byId("p15-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p15-full"));
+
+          tl.set(bars, { autoAlpha: 1 }, D + 0.2);
+          fills.forEach(function (f, i) {
+            tl.to(f, { yPercent: 0, duration: 0.7, ease: "expo.out" }, D + 0.3 + i * 0.18);
+          });
+          var limit = byId("p15-limit");
+          var limlbl = byId("p15-limlbl");
+          var proj = byId("p15-proj");
+          var hit = byId("p15-hit");
+          var ring = byId("p15-ring");
+          hidden([limit, limlbl, proj, hit, ring]);
+          tl.set(limit, { autoAlpha: 1 }, D + 0.75);
+          tl.fromTo(limit, { scaleX: 0, svgOrigin: "960 400" }, { scaleX: 1, svgOrigin: "960 400", duration: 0.7, ease: "power3.out", immediateRender: false }, D + 0.75);
+          tl.fromTo(limlbl, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, D + 1.0);
+          // projection: dotted, grows from the last bar toward the limit
+          var P0 = D + 1.3;
+          var projR = byId("p15-projclip-r");
+          gsap.set(projR, { scaleX: 0, svgOrigin: "736 440" });
+          tl.set(proj, { autoAlpha: 1 }, P0);
+          tl.to(projR, { scaleX: 1, duration: 0.65, ease: "power2.inOut" }, P0);
+          var HT = P0 + 0.6;
+          tl.set(hit, { autoAlpha: 1 }, HT);
+          tl.fromTo(hit, { scale: 0, svgOrigin: "906 400" }, { scale: 1, svgOrigin: "906 400", duration: 0.45, ease: "back.out(3)", immediateRender: false }, HT);
+          tl.set(ring, { autoAlpha: 1 }, HT + 0.05);
+          tl.fromTo(ring, { scale: 1, svgOrigin: "906 400" }, { scale: 2.6, svgOrigin: "906 400", duration: 0.7, ease: "power2.out", immediateRender: false }, HT + 0.05);
+          tl.to(ring, { autoAlpha: 0, duration: 0.5, ease: "power1.in" }, HT + 0.25);
+          textBlock("p15-t4", D + 0.3, 15.85);
+          tl.to([limit, limlbl, proj, hit], { autoAlpha: 0, duration: 0.35, ease: "power1.in" }, 15.85);
+
+          // =====================================================
+          // RESOLVE 16.2 – 19.9 : the burn bars land on the logo's bars
+          // =====================================================
+          var R = 16.2;
+          tl.to(axis, { scaleX: 0, autoAlpha: 0, duration: 0.5, ease: "power3.in" }, R - 0.15);
+          moveLock(POSE.logo, R, 0.8, "expo.inOut");
+          var Lt = R + 0.9;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p15-pt-bar1"), byId("p15-pt-bar2"), byId("p15-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p15-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p15-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          var bergerParts = q(byId("p15-parts"), ".p15-pt-berger");
+          var consParts = q(byId("p15-parts"), ".p15-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("p15-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p15-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p15-end"));
+          tl.set(byId("p15-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p15-end"), ".p15-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post15"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

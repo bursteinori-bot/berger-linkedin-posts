@@ -1,0 +1,780 @@
+<!doctype html>
+<!--
+  post10-orca — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.5s, silent. Motif: four bars = four coding agents working in parallel (fill = progress).
+  Fences between the bars = one worktree each. A red line hopping the fences = any agent can reach every
+  open terminal (and an SSH server). Resolve: the four bars land on the official logo's bar1, bar2, B stem
+  and I (rects measured from the PNG alpha), then the rest of the logo builds from clipped parts of
+  assets/brand/logo-official-transparent.png; the final hold is the whole unclipped PNG.
+  #p10-lock is in logo-image units (1000 x 235); every pose is a translate + uniform scale of it.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post10 orca</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #p10-root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p10-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p10-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p10-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p10-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+
+        /* ---------- agent bars + logo, in logo-image units ---------- */
+        #p10-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        .p10-bar {
+          position: absolute;
+          overflow: hidden;
+          background: var(--track);
+          transform-origin: 50% 100%;
+        }
+        /* exact rects of bar1, bar2, the B's stem and the I, measured from the PNG's alpha edges */
+        #p10-b1 {
+          left: 3.235px;
+          top: 173.69px;
+          width: 26.922px;
+          height: 40.62px;
+        }
+        #p10-b2 {
+          left: 63.447px;
+          top: 124.447px;
+          width: 26.863px;
+          height: 89.863px;
+        }
+        #p10-b3 {
+          left: 129.325px;
+          top: 77.812px;
+          width: 26.863px;
+          height: 136.376px;
+        }
+        #p10-b4 {
+          left: 328.69px;
+          top: 6.41px;
+          width: 26.89px;
+          height: 208.8px;
+        }
+        .p10-fill {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background: var(--logo-grey);
+        }
+        #p10-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+
+        /* ---------- lines ---------- */
+        .p10-feed {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 6;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .p10-fence {
+          fill: none;
+          stroke: var(--soft);
+          stroke-width: 4;
+          stroke-linecap: round;
+        }
+        .p10-hop {
+          fill: none;
+          stroke: var(--red);
+          stroke-width: 7;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p10-w {
+          display: inline-block;
+        }
+        .p10-hook {
+          position: absolute;
+          left: 0;
+          top: 700px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 76px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p10-t {
+          position: absolute;
+          right: 96px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p10-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p10-la {
+          font-weight: 800;
+          font-size: 66px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p10-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p10-lb .p10-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p10-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 46px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        #p10-t1 {
+          top: 96px;
+        }
+        #p10-t2,
+        #p10-t3,
+        #p10-t4,
+        #p10-t5 {
+          top: 112px;
+        }
+        .p10-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p10-end .p10-mask {
+          display: inline-block;
+        }
+        .p10-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+
+        /* ---------- phone (real Orca screenshot) ---------- */
+        #p10-ph {
+          position: absolute;
+          left: 90px;
+          top: 300px;
+          width: 304px;
+          height: 688px;
+          overflow: hidden;
+          border-radius: 44px;
+          background: #0d0d0f;
+          box-shadow: 0 24px 48px rgba(11, 22, 38, 0.18);
+        }
+        #p10-ph-cam {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 304px;
+          height: 688px;
+          transform-origin: 89.5% 92.2%;
+        }
+        #p10-ph-cam img {
+          display: block;
+          width: 304px;
+          height: 688px;
+        }
+        #p10-ph-hl {
+          position: absolute;
+          left: 2.6%;
+          top: 82.6%;
+          width: 94.8%;
+          height: 13.1%;
+          border: 3px solid var(--surface);
+          border-radius: 16px;
+          transform-origin: 100% 50%;
+        }
+
+        /* ---------- ssh server ---------- */
+        #p10-srv {
+          position: absolute;
+          left: 898px;
+          top: 580px;
+          width: 64px;
+          height: 300px;
+        }
+        #p10-srv-box {
+          position: absolute;
+          inset: 0;
+          border: 4px dashed var(--soft);
+        }
+        #p10-srv-lbl {
+          position: absolute;
+          left: -40px;
+          top: 316px;
+          width: 144px;
+          text-align: center;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 34px;
+          line-height: 1;
+          color: var(--muted);
+          direction: ltr;
+        }
+      </style>
+
+      <div
+        id="p10-root"
+        data-composition-id="post10"
+        data-start="0"
+        data-duration="19.5"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p10-main" class="p10-main clip" data-start="0" data-duration="19.5" data-track-index="0">
+          <div class="p10-bg"></div>
+          <div class="p10-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- fences, feed and the red hop (screen coords) -->
+          <svg id="p10-lines" class="p10-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p10-fc1" class="p10-fence" d="M 290 900 V 540" />
+            <path id="p10-fc2" class="p10-fence" d="M 470 900 V 540" />
+            <path id="p10-fc3" class="p10-fence" d="M 650 900 V 540" />
+            <path id="p10-feed" class="p10-feed" d="M 0 0" />
+            <path id="p10-hop0" class="p10-hop" d="M 200 572 V 470 H 740" />
+            <path id="p10-hop1" class="p10-hop" d="M 380 470 V 570" />
+            <path id="p10-hop2" class="p10-hop" d="M 560 470 V 570" />
+            <path id="p10-hop3" class="p10-hop" d="M 740 470 V 570" />
+            <path id="p10-hop4" class="p10-hop" d="M 740 470 H 930 V 570" />
+          </svg>
+
+          <!-- the ssh server the hop reaches -->
+          <div id="p10-srv">
+            <div id="p10-srv-box"></div>
+            <div id="p10-srv-lbl">ssh</div>
+          </div>
+
+          <!-- S1 phone: the real Orca mobile screen, slow push-in toward the reply box -->
+          <div id="p10-ph">
+            <div id="p10-ph-cam" data-layout-allow-overflow="true">
+              <img src="../assets/repo/orca-phone.png" alt="Orca mobile app" />
+              <div id="p10-ph-hl"></div>
+            </div>
+          </div>
+
+          <!-- agent bars + the official logo, sharing one coordinate space (logo image px) -->
+          <div id="p10-lock" data-layout-allow-overflow="true">
+            <div id="p10-b1" class="p10-bar"><div id="p10-f1" class="p10-fill"></div></div>
+            <div id="p10-b2" class="p10-bar"><div id="p10-f2" class="p10-fill"></div></div>
+            <div id="p10-b3" class="p10-bar"><div id="p10-f3" class="p10-fill"></div></div>
+            <div id="p10-b4" class="p10-bar"><div id="p10-f4" class="p10-fill"></div></div>
+            <svg id="p10-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p10-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p10-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p10-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p10-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p10-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p10-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p10-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p10-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p10-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p10-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p10-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p10-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p10-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p10-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p10-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p10-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p10-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p10-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p10-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p10-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p10-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p10-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p10-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p10-parts">
+                <g id="p10-pt-bar1"><use href="#p10-img" clip-path="url(#p10-c-bar1)" /></g>
+                <g id="p10-pt-bar2"><use href="#p10-img" clip-path="url(#p10-c-bar2)" /></g>
+                <g id="p10-pt-stem"><use href="#p10-img" clip-path="url(#p10-c-stem)" /></g>
+                <g id="p10-pt-bowl"><use href="#p10-img" clip-path="url(#p10-c-bowl)" /></g>
+                <g id="p10-pt-i"><use href="#p10-img" clip-path="url(#p10-c-i)" /></g>
+                <g id="p10-pt-bg0" class="p10-pt-berger"><use href="#p10-img" clip-path="url(#p10-c-bg0)" /></g>
+                <g id="p10-pt-bg1" class="p10-pt-berger"><use href="#p10-img" clip-path="url(#p10-c-bg1)" /></g>
+                <g id="p10-pt-bg2" class="p10-pt-berger"><use href="#p10-img" clip-path="url(#p10-c-bg2)" /></g>
+                <g id="p10-pt-bg3" class="p10-pt-berger"><use href="#p10-img" clip-path="url(#p10-c-bg3)" /></g>
+                <g id="p10-pt-bg4" class="p10-pt-berger"><use href="#p10-img" clip-path="url(#p10-c-bg4)" /></g>
+                <g id="p10-pt-bg5" class="p10-pt-berger"><use href="#p10-img" clip-path="url(#p10-c-bg5)" /></g>
+                <g id="p10-pt-cn0" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn0)" /></g>
+                <g id="p10-pt-cn1" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn1)" /></g>
+                <g id="p10-pt-cn2" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn2)" /></g>
+                <g id="p10-pt-cn3" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn3)" /></g>
+                <g id="p10-pt-cn4" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn4)" /></g>
+                <g id="p10-pt-cn5" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn5)" /></g>
+                <g id="p10-pt-cn6" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn6)" /></g>
+                <g id="p10-pt-cn7" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn7)" /></g>
+                <g id="p10-pt-cn8" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn8)" /></g>
+                <g id="p10-pt-cn9" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn9)" /></g>
+                <g id="p10-pt-cn10" class="p10-pt-cons"><use href="#p10-img" clip-path="url(#p10-c-cn10)" /></g>
+              </g>
+              <use id="p10-full" href="#p10-img" />
+            </svg>
+          </div>
+
+          <!-- hook lines (one at a time) -->
+          <div id="p10-h1" class="p10-hook"><span class="p10-w">ארבעה</span> <span class="p10-w">סוכנים</span> <span class="p10-w">עובדים</span> <span class="p10-w">במקביל</span></div>
+          <div id="p10-h2" class="p10-hook"><span class="p10-w">ואתם</span> <span class="p10-w">בכלל</span> <span class="p10-w">לא</span> <span class="p10-w">ליד</span> <span class="p10-w">המחשב</span></div>
+
+          <!-- scene lines -->
+          <div id="p10-t1" class="p10-t">
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-la"><span class="p10-w">מאשרים</span> <span class="p10-w">ושולחים</span> <span class="p10-w">מהטלפון</span></div></div>
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-lb"><span class="p10-w">עם</span><bdi dir="ltr" class="p10-tool">Orca</bdi></div></div>
+          </div>
+          <div id="p10-t2" class="p10-t">
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-la"><span class="p10-w">כל</span> <span class="p10-w">סוכן</span> <span class="p10-w">עובד</span> <span class="p10-w">על</span> <span class="p10-w">עותק</span> <span class="p10-w">משלו</span></div></div>
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-lb"><span class="p10-w">עם</span><bdi dir="ltr" class="p10-tool">git worktree</bdi></div></div>
+          </div>
+          <div id="p10-t3" class="p10-t">
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-la"><span class="p10-w">אבל</span> <span class="p10-w">הטרמינלים</span> <span class="p10-w">לא</span> <span class="p10-w">מבודדים</span></div></div>
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-lb"><span class="p10-w">לפי</span> <span class="p10-w">מפתח</span> <span class="p10-w">שניסה</span> <span class="p10-w">את</span> <span class="p10-w">הכלי</span></div></div>
+          </div>
+          <div id="p10-t4" class="p10-t">
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-la"><span class="p10-w">כולל</span> <span class="p10-w">שרתים</span> <span class="p10-w">שמחוברים</span> <span class="p10-w">ב־<bdi dir="ltr">SSH</bdi></span></div></div>
+          </div>
+          <div id="p10-t5" class="p10-t">
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-la"><span class="p10-w">עדיף</span> <span class="p10-w">להריץ</span> <span class="p10-w">את</span> <span class="p10-w">זה</span></div></div>
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-la"><span class="p10-w">רק</span> <span class="p10-w">על</span> <span class="p10-w">פרויקטים</span> <span class="p10-w">לא</span> <span class="p10-w">רגישים</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p10-end" class="p10-end">
+            <div class="p10-mask" data-layout-allow-overflow="true"><div class="p10-end-line"><span class="p10-w">הקישורים</span> <span class="p10-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            track: "#DCE2EA",
+            soft: "#8493A8",
+            red: "#D8343A",
+            redTint: "#EFB9BB",
+          };
+          var LOGO_COL = [C.grey, C.grey, C.navy, C.navy];
+          var tl = gsap.timeline({ paused: true });
+
+          // ---------- elements ----------
+          var lock = byId("p10-lock");
+          var bars = [byId("p10-b1"), byId("p10-b2"), byId("p10-b3"), byId("p10-b4")];
+          var fills = [byId("p10-f1"), byId("p10-f2"), byId("p10-f3"), byId("p10-f4")];
+          // bar rects in logo-image px (same numbers as the CSS)
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+            { x: 328.69, y: 6.41, w: 26.89, h: 208.8 },
+          ];
+          var BASE = 214.31;
+          function cx(i) {
+            return RECT[i].x + RECT[i].w / 2;
+          }
+          // pose: translate + uniform scale of logo space; gap = centre spacing (logo px); hs = shared bar height
+          // (logo px) so the four agents read as equal lanes; hs 0 = native logo heights.
+          function pose(X0, Yb, s, gap, hs) {
+            return { x: X0 - s * cx(0), y: Yb - s * BASE, scale: s, gap: gap, hs: hs };
+          }
+          var POSE = {
+            hook: pose(306, 620, 2.6, 60, 150),
+            s1: pose(560, 930, 1.9, 62, 150),
+            s2: pose(200, 880, 2.0, 90, 150),
+            logo: { x: 190, y: 590, scale: 0.7, gap: 0, hs: 0 },
+          };
+          function dx(i, p) {
+            return p.hs ? cx(0) + i * p.gap - cx(i) : 0;
+          }
+          function sy(i, p) {
+            return p.hs ? p.hs / RECT[i].h : 1;
+          }
+          function barCx(i, p) {
+            return p.x + p.scale * (cx(0) + i * p.gap);
+          }
+          function barTop(p) {
+            return p.y + p.scale * (BASE - p.hs);
+          }
+          function barBottom(p) {
+            return p.y + p.scale * BASE;
+          }
+          function r1(v) {
+            return Math.round(v * 10) / 10;
+          }
+
+          // ---------- helpers ----------
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function typeChars(chars, at, step) {
+            hidden(chars);
+            chars.forEach(function (c, i) {
+              tl.set(c, { autoAlpha: 1 }, at + i * step);
+            });
+            return at + chars.length * step;
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i] === " " ? " " : t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          function prepPath(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 20);
+            p.style.strokeDashoffset = L + 10;
+            return L;
+          }
+          function draw(p, at, dur, ease) {
+            prepPath(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power3.inOut" }, at);
+          }
+          function retract(p, at, dur) {
+            var L = p.getTotalLength();
+            tl.to(p, { strokeDashoffset: -L - 10, duration: dur, ease: "power2.in" }, at);
+            tl.set(p, { autoAlpha: 0 }, at + dur);
+          }
+          var cur = POSE.hook;
+          function moveBars(p, at, dur, ease) {
+            tl.to(lock, { x: p.x, y: p.y, scale: p.scale, duration: dur, ease: ease }, at);
+            bars.forEach(function (b, i) {
+              tl.to(b, { x: dx(i, p), scaleY: sy(i, p), duration: dur, ease: ease }, at);
+            });
+            cur = p;
+          }
+          function bump(i, at, p) {
+            var base = sy(i, p);
+            tl.to(bars[i], { scaleY: base * 1.05, duration: 0.16, ease: "power2.out" }, at);
+            tl.to(bars[i], { scaleY: base, duration: 0.6, ease: "power3.out" }, at + 0.16);
+          }
+          function level(i, pct, at, dur, ease) {
+            tl.to(fills[i], { yPercent: 100 - pct, duration: dur, ease: ease || "power2.inOut" }, at);
+          }
+          // a scene line: la words rise RTL, lb word rises, tool name types in; exits up
+          function sceneText(id, T, outAt) {
+            var box = byId(id);
+            var las = q(box, ".p10-la");
+            var lb = box.querySelector(".p10-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            las.forEach(function (la, k) {
+              rise(q(la, ".p10-w"), T + 0.05 + k * 0.22, 0.07);
+            });
+            var outs = las.slice();
+            if (lb) {
+              rise(q(lb, ".p10-w"), T + 0.32, 0.06);
+              var tool = lb.querySelector(".p10-tool");
+              if (tool) typeChars(splitChars(tool), T + 0.42, 0.04);
+              outs.push(lb);
+            }
+            tl.to(outs, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+          }
+
+          // ---------- initial state ----------
+          gsap.set(lock, { x: POSE.hook.x, y: POSE.hook.y, scale: POSE.hook.scale });
+          bars.forEach(function (b, i) {
+            gsap.set(b, { x: dx(i, POSE.hook), scaleY: sy(i, POSE.hook) });
+          });
+          gsap.set(fills, { yPercent: 100 });
+          var fences = [byId("p10-fc1"), byId("p10-fc2"), byId("p10-fc3")];
+          var hops = [byId("p10-hop0"), byId("p10-hop1"), byId("p10-hop2"), byId("p10-hop3"), byId("p10-hop4")];
+          var feed = byId("p10-feed");
+          hidden(fences);
+          hidden(hops);
+          hidden(feed);
+          hidden([byId("p10-ph"), byId("p10-ph-hl"), byId("p10-srv")]);
+          var parts = q(byId("p10-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p10-full"));
+
+          // =====================================================
+          // HOOK 0 – 3.3 : four agents fill up at their own pace
+          // =====================================================
+          level(0, 46, 0.1, 2.6, "power1.out");
+          level(1, 72, 0.25, 2.4, "power2.out");
+          level(2, 30, 0.15, 2.8, "power1.inOut");
+          level(3, 100, 0.2, 1.7, "power2.inOut");
+          // agent 4 is done and waits for you: it turns accent
+          tl.to(fills[3], { backgroundColor: C.accent, duration: 0.25, ease: "power1.out" }, 1.9);
+          bump(3, 1.9, POSE.hook);
+
+          var h1w = q(byId("p10-h1"), ".p10-w");
+          var h2w = q(byId("p10-h2"), ".p10-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.09 }, 0.18);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.66);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 1.8);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 3.1);
+
+          // =====================================================
+          // S1 3.3 – 7.4 : approve from the phone, agent 4 moves on
+          // =====================================================
+          moveBars(POSE.s1, 3.2, 0.8, "power3.inOut");
+          var T1 = 3.6;
+          sceneText("p10-t1", T1, 7.15);
+          var ph = byId("p10-ph");
+          var cam = byId("p10-ph-cam");
+          var hl = byId("p10-ph-hl");
+          tl.fromTo(ph, { x: -140, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.75, ease: "expo.out" }, T1 + 0.25);
+          tl.fromTo(cam, { scale: 1 }, { scale: 1.1, duration: 3.1, ease: "sine.inOut" }, T1 + 0.25);
+          tl.fromTo(hl, { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T1 + 1.0);
+          // reply sent: a line runs from the phone to agent 4
+          var p1 = POSE.s1;
+          feed.setAttribute("d", "M 412 958 H " + r1(barCx(3, p1)) + " V " + r1(barBottom(p1) + 8));
+          var fT = T1 + 1.55;
+          draw(feed, fT, 0.55, "power3.inOut");
+          bump(3, fT + 0.5, p1);
+          retract(feed, fT + 0.7, 0.4);
+          // agent 4 hands the work over and starts its next task
+          tl.to(fills[3], { yPercent: 100, duration: 0.45, ease: "power3.in" }, fT + 0.75);
+          tl.set(fills[3], { backgroundColor: C.grey }, fT + 1.2);
+          level(3, 40, fT + 1.3, 3.2, "power1.out");
+          level(0, 64, 3.6, 4.0, "power1.inOut");
+          level(1, 88, 3.8, 3.6, "power1.inOut");
+          level(2, 52, 3.5, 4.2, "power1.inOut");
+          tl.to(ph, { x: -120, autoAlpha: 0, duration: 0.38, ease: "power2.in" }, 7.15);
+
+          // =====================================================
+          // S2 7.4 – 10 : a worktree each: fences go up between the lanes
+          // =====================================================
+          moveBars(POSE.s2, 7.25, 0.8, "power3.inOut");
+          var T2 = 7.6;
+          sceneText("p10-t2", T2, 9.75);
+          fences.forEach(function (f, i) {
+            draw(f, T2 + 0.55 + i * 0.1, 0.6, "power3.out");
+          });
+          level(0, 74, 8.0, 4.0, "power1.inOut");
+          level(1, 95, 8.0, 3.0, "power1.inOut");
+          level(2, 66, 8.0, 4.0, "power1.inOut");
+          level(3, 58, 8.0, 4.0, "power1.inOut");
+
+          // =====================================================
+          // S3 10 – 13.6 : one agent reaches over every fence (the problem moment)
+          // =====================================================
+          var T3 = 10.05;
+          sceneText("p10-t3", T3, 11.75);
+          tl.to(fills[0], { backgroundColor: C.red, duration: 0.3, ease: "power1.out" }, T3 + 0.2);
+          tl.to(bars[0], { backgroundColor: C.redTint, duration: 0.3, ease: "power1.out" }, T3 + 0.2);
+          bump(0, T3 + 0.2, POSE.s2);
+          draw(hops[0], T3 + 0.45, 0.75, "power2.inOut");
+          [1, 2, 3].forEach(function (k, j) {
+            var at = T3 + 0.7 + j * 0.2;
+            draw(hops[k], at, 0.3, "power3.out");
+            tl.to(bars[k], { backgroundColor: C.redTint, duration: 0.25, ease: "power1.out" }, at + 0.22);
+            tl.fromTo(bars[k], { y: 0 }, { y: 6, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, at + 0.25);
+          });
+          // ... and the SSH server too
+          var T4 = 11.95;
+          sceneText("p10-t4", T4, 13.35);
+          var srv = byId("p10-srv");
+          tl.fromTo(srv, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, T4 + 0.05);
+          draw(hops[4], T4 + 0.45, 0.55, "power2.inOut");
+          tl.to(byId("p10-srv-box"), { borderColor: C.red, backgroundColor: C.redTint, duration: 0.25, ease: "power1.out" }, T4 + 0.95);
+          tl.to(byId("p10-srv-lbl"), { color: C.red, duration: 0.25, ease: "power1.out" }, T4 + 0.95);
+
+          // =====================================================
+          // S4 13.6 – 15.2 : keep it to non-sensitive projects; the server leaves
+          // =====================================================
+          var T5 = 13.6;
+          sceneText("p10-t5", T5, 15.0);
+          retract(hops[4], T5 + 0.15, 0.35);
+          tl.to(srv, { x: 160, autoAlpha: 0, duration: 0.55, ease: "power2.in" }, T5 + 0.45);
+          [3, 2, 1, 0].forEach(function (k, j) {
+            retract(hops[k], T5 + 0.3 + j * 0.06, 0.35);
+          });
+          tl.to(bars, { backgroundColor: C.track, duration: 0.4, ease: "power1.inOut" }, T5 + 0.55);
+          tl.to(fills[0], { backgroundColor: C.grey, duration: 0.4, ease: "power1.inOut" }, T5 + 0.55);
+
+          // =====================================================
+          // RESOLVE : the four bars land on bar1, bar2, the B stem and the I
+          // =====================================================
+          var R = 15.25;
+          fences.forEach(function (f, i) {
+            retract(f, R - 0.3 + i * 0.05, 0.35);
+          });
+          tl.to(fills, { yPercent: 0, duration: 0.5, ease: "power2.out" }, R - 0.2);
+          fills.forEach(function (f, i) {
+            tl.to(f, { backgroundColor: LOGO_COL[i], duration: 0.4, ease: "power1.inOut" }, R);
+          });
+          tl.to(bars, { backgroundColor: "rgba(220,226,234,0)", duration: 0.3, ease: "power1.inOut" }, R + 0.2);
+          moveBars(POSE.logo, R, 0.8, "expo.inOut");
+          var Lt = R + 0.9;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p10-pt-bar1"), byId("p10-pt-bar2"), byId("p10-pt-stem"), byId("p10-pt-i")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p10-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          var bergerParts = q(byId("p10-parts"), ".p10-pt-berger");
+          var consParts = q(byId("p10-parts"), ".p10-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.16);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.38);
+          var F = Lt + 1.25;
+          tl.set(byId("p10-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p10-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p10-end"));
+          tl.set(byId("p10-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p10-end"), ".p10-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post10"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,265 @@
+<title>נגמרו הטוקנים לשבוע</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Heebo:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column — a draft card you copy from, with a pre-publish checklist and sources below it */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --fg: #1b2430;
+  --muted: #5b6878;
+  --line: #d5dce4;
+  --accent: #2f5d8a;
+  --accent-ink: #ffffff;
+  --warn-bg: #fff4e0;
+  --warn-fg: #7a4b00;
+  --ok: #2e7d4f;
+  --display: "Rubik", "Heebo", system-ui, sans-serif;
+  --body: "Heebo", "Rubik", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d; --surface: #1b222b; --fg: #e6ebf1; --muted: #9aa7b6; --line: #2d3742;
+    --accent: #7fb0e0; --accent-ink: #0f1620; --warn-bg: #3a2c12; --warn-fg: #f2c879; --ok: #6cc596;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171d; --surface: #1b222b; --fg: #e6ebf1; --muted: #9aa7b6; --line: #2d3742;
+  --accent: #7fb0e0; --accent-ink: #0f1620; --warn-bg: #3a2c12; --warn-fg: #f2c879; --ok: #6cc596;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  direction: ltr;
+  text-align: right;
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+.sub { color: var(--muted); margin: 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.count { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+button.copy {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 15px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+button.copy:hover { filter: brightness(1.08); }
+button.copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button.copy.done { background: var(--ok); }
+
+.post {
+  padding: 20px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.post p {
+  margin: 0;
+  unicode-bidi: plaintext;
+  text-align: start;
+  overflow-wrap: anywhere;
+  min-height: 1.6em;
+}
+.post p.num { font-weight: 500; margin-top: 6px; }
+.post a {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.post a:hover { border-bottom-color: var(--accent); }
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fold::before, .fold::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+
+section { display: flex; flex-direction: column; gap: 10px; }
+h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 18px;
+  margin: 0;
+}
+.check {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+.check ul, .sources ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
+.sources li { color: var(--muted); }
+.sources a { color: var(--accent); }
+.sources .repo { font-family: var(--mono); font-size: 13.5px; color: var(--fg); direction: ltr; unicode-bidi: isolate; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">DRAFT 3 · 06.12.2026</div>
+    <h1>נגמרו הטוקנים לשבוע</h1>
+    <p class="sub">פוסט ללינקדאין על שלושה כלים להמשיך לעבוד כשנגמרים הטוקנים ב-Claude Code.</p>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <button class="copy" id="copy-btn" type="button">העתק את הפוסט</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="post" id="post"></div>
+  </div>
+
+  <section class="check">
+    <h2>לפני שמפרסמים</h2>
+    <ul>
+      <li>שורת הפתיחה כתובה כאילו זה קרה לך. אם זה לא מדויק, כדאי להחליף אותה בסיטואציה אמיתית שלך.</li>
+      <li>החסימה של חשבונות מבוססת על דיווחים משניים, ולכן הניסוח בפוסט זהיר ("לפי מה שדווח").</li>
+      <li>לינקדאין נוטה להציג פחות פוסטים עם קישורים חיצוניים.</li>
+    </ul>
+  </section>
+
+  <section class="sources">
+    <h2>על מה הפוסט מבוסס</h2>
+    <ul>
+      <li><span class="repo">claude-code-local</span>: 3.6k כוכבים, עודכן היום. ה-README עצמו מציין שמודל מקומי רחוק מ-Opus.</li>
+      <li><span class="repo">claude-code-router</span>: 38.5k כוכבים, גרסה אחרונה ב-21.11. <a href="https://news.ycombinator.com/item?id=44705958" target="_blank" rel="noopener">דיון ב-Hacker News</a> על היתרונות ועל הקשיים בהגדרה.</li>
+      <li><span class="repo">cli-continues</span>: 1.6k כוכבים, <a href="https://news.ycombinator.com/item?id=47075089" target="_blank" rel="noopener">Show HN</a> עם תגובות חיוביות.</li>
+      <li><span class="repo">ccusage</span>: 19.8k כוכבים, <a href="https://news.ycombinator.com/item?id=44610925" target="_blank" rel="noopener">דיון ב-Hacker News</a>.</li>
+      <li>חסימת חשבונות: <a href="https://augustwheel.com/2026/02/24/anthropic-bans-third-party-use-of-claude-subscription-credentials/" target="_blank" rel="noopener">דיווח משני</a>.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const POST = `נגמרו לי הטוקנים לשבוע ב-Claude Code שוב, ודווקא באמצע משימה, בדיוק כשהוא סוף סוף הבין מה אני רוצה. עכשיו נשאר לחכות כמה ימים עד שזה מתאפס.
+
+אז הלכתי לחפור ב-GitHub כדי לראות מה אנשים עושים עם זה, ומצאתי שלוש גישות די שונות.
+
+ולא, לא צריך לכתוב לי "גיטהאב" בתגובות כדי שבוט אוטומטי ישלח לכם את הקישורים בפרטי, הם פשוט פה בתוך הפוסט, כמו פעם.
+
+1. להמשיך על מודל מקומי עם claude-code-local
+כשנגמרים הטוקנים כותבים keep going, והשיחה ממשיכה על מודל שרץ אצלכם על המחשב או על מודל חינמי בענן.
+לא תקבלו את האיכות של Opus, והמפתח עצמו כותב את זה ב-README, אבל כדי לסגור משהו קטן בלי לאבד את הרצף זה מספיק.
+קישור: https://github.com/nicedreamzapp/claude-code-local
+
+2. לנתב לספקים אחרים עם claude-code-router
+זה הפרויקט הכי גדול בתחום, עם 38 אלף כוכבים. הוא יושב בין Claude Code לבין כל ספק אחר כמו DeepSeek, Kimi או Ollama, ואפשר להגדיר שמשימות פשוטות ילכו למודל זול ורק הקשות ל-Claude.
+לפי התגובות שקראתי הוא עובד, אבל ההגדרה לא טריוויאלית ולא כל מודל מסתדר עם הכלים של Claude Code.
+קישור: https://github.com/musistudio/claude-code-router
+
+3. להעביר את הסשן לכלי אחר עם cli-continues
+זה הכי פשוט מהשלושה: פקודה אחת שלוקחת את הסשן ומעבירה אותו ל-Codex, ל-Gemini או ל-Cursor, עם סיכום של איפה עצרתם.
+קישור: https://github.com/yigitkonur/cli-continues
+
+ושני דברים שכדאי לדעת לפני שמתחילים:
+יש כלים שמחליפים אוטומטית בין כמה חשבונות Claude, אבל לפי מה שדווח Anthropic לא אוהבת את זה והיו אנשים שהחשבון שלהם נחסם, אז הייתי מתרחק.
+וכמובן שלעבור ל-Sonnet או ל-Haiku לא יעזור, כי כל המודלים של Claude מושכים מאותם טוקנים.
+
+ובתור בונוס יש את ccusage, פקודה אחת שמראה כמה טוקנים שרפתם ובכמה זה היה יוצא לפי מחירי ה-API. אצל חלק מהאנשים המספר די מפתיע.
+קישור: https://github.com/ccusage/ccusage
+
+ומה אתם עושים כשנגמרים לכם הטוקנים באמצע השבוע, מחכים או עוברים לכלי אחר?`;
+
+const postEl = document.getElementById('post');
+const lines = POST.split('\n');
+lines.forEach((line, i) => {
+  const p = document.createElement('p');
+  line.split(/(https?:\/\/\S+)/).forEach(part => {
+    if (/^https?:\/\//.test(part)) {
+      const a = document.createElement('a');
+      a.href = part; a.textContent = part.replace(/^https:\/\//, '');
+      a.target = '_blank'; a.rel = 'noopener';
+      p.appendChild(a);
+    } else if (part) {
+      p.appendChild(document.createTextNode(part));
+    }
+  });
+  if (/^\d\.\s/.test(line)) p.className = 'num';
+  postEl.appendChild(p);
+  if (i === 0) {
+    const fold = document.createElement('div');
+    fold.className = 'fold';
+    fold.textContent = 'בערך כאן לינקדאין קוטע עם "עוד"';
+    postEl.appendChild(fold);
+  }
+});
+
+document.getElementById('count').textContent = POST.length.toLocaleString('he-IL') + ' / 3,000 תווים';
+
+const btn = document.getElementById('copy-btn');
+btn.addEventListener('click', () => {
+  const ok = () => {
+    btn.textContent = 'הועתק';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'העתק את הפוסט'; btn.classList.remove('done'); }, 2000);
+  };
+  const fallback = () => {
+    const range = document.createRange();
+    range.selectNodeContents(postEl);
+    const sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+    btn.textContent = 'הטקסט מסומן, אפשר להעתיק';
+  };
+  try {
+    navigator.clipboard.writeText(POST).then(ok, fallback);
+  } catch (e) { fallback(); }
+});
+</script>

@@ -1,0 +1,789 @@
+<!doctype html>
+<!--
+  post20-slotstream — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 18.6s, silent. Motif: memory as bars and 1GB cells (5px per GB).
+  Hook: a 104GB model block drops into a 48GB RAM container and sticks out (red overflow).
+  Trick: the block breaks into its 104 cells, which file into an SSD grid; per word only 4 "experts" fly up into RAM.
+  Speed: an odometer rolls to 12 tok/s (author's claim). Caveat. Resolve: three expert cells left in RAM stretch onto
+  the official logo's bar1, bar2 and B stem, swap to the real PNG pixels, and the logo builds from clipped PNG parts.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post20 slotstream</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #s20-root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --latin: "DM Sans", "Heebo", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .s20-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .s20-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .s20-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        .s20-latin {
+          font-family: var(--latin);
+          font-weight: 700;
+        }
+
+        /* ---------- memory pieces (screen px, positioned by transforms) ---------- */
+        .s20-abs {
+          position: absolute;
+          left: 0;
+          top: 0;
+        }
+        #s20-ram {
+          width: 280px;
+          height: 240px;
+          transform-origin: 50% 100%;
+        }
+        #s20-ram-fill {
+          position: absolute;
+          inset: 0;
+          background: var(--track);
+        }
+        .s20-sh {
+          position: absolute;
+          width: 28px;
+          height: 28px;
+          background: var(--logo-grey);
+        }
+        #s20-ram-lbl {
+          position: absolute;
+          left: 0;
+          top: 256px;
+          width: 280px;
+          text-align: center;
+          direction: ltr;
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 36px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        #s20-model {
+          width: 1080px;
+          height: 1080px;
+          transform-origin: 540px 900px;
+        }
+        .s20-cell,
+        .s20-tr {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 28px;
+          height: 28px;
+          background: var(--accent);
+          transform-origin: 0 0;
+        }
+        .s20-tr {
+          background: var(--accent);
+        }
+        #s20-model-lbl {
+          left: 0;
+          top: 372px;
+          width: 406px;
+          text-align: right;
+          direction: ltr;
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 52px;
+          line-height: 1;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        #s20-ssd-lbl {
+          left: 101px;
+          top: 766px;
+          direction: ltr;
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 36px;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+
+        /* ---------- odometer ---------- */
+        #s20-odo {
+          position: absolute;
+          left: 520px;
+          top: 300px;
+          width: 464px;
+          direction: rtl;
+          text-align: right;
+        }
+        #s20-odo-mask {
+          position: relative;
+          width: 464px;
+          height: 250px;
+          overflow: hidden;
+        }
+        #s20-odo-strip {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 464px;
+        }
+        .s20-num {
+          height: 250px;
+          line-height: 250px;
+          direction: ltr;
+          text-align: right;
+          font-family: var(--latin);
+          font-weight: 700;
+          font-size: 270px;
+          letter-spacing: -0.03em;
+          color: var(--accent);
+          white-space: nowrap;
+          font-variant-numeric: tabular-nums;
+        }
+        .s20-odo-a {
+          font-weight: 800;
+          font-size: 64px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .s20-odo-b {
+          font-weight: 400;
+          font-size: 40px;
+          line-height: 1.3;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .s20-w {
+          display: inline-block;
+        }
+        .s20-t {
+          position: absolute;
+          right: 80px;
+          top: 112px;
+          width: 920px;
+          direction: rtl;
+          text-align: right;
+        }
+        .s20-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .s20-la {
+          font-weight: 800;
+          font-size: 66px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .s20-la bdi {
+          font-family: var(--latin);
+          font-weight: 700;
+        }
+        .s20-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .s20-lb .s20-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .s20-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 50px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .s20-mid {
+          top: 712px;
+          text-align: center;
+          right: 0;
+          width: 1080px;
+        }
+        .s20-mid .s20-mask {
+          display: inline-block;
+        }
+
+        /* ---------- logo (in logo-image units) ---------- */
+        #s20-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        #s20-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+        .s20-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .s20-end .s20-mask {
+          display: inline-block;
+        }
+        .s20-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="s20-root"
+        data-composition-id="post20"
+        data-start="0"
+        data-duration="18.6"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="s20-main" class="s20-main clip" data-start="0" data-duration="18.6" data-track-index="0">
+          <div class="s20-bg"></div>
+          <div class="s20-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span
+            ><span style="font-family: var(--latin); font-weight: 700">104GB 0123456789</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <!-- RAM container (48GB = 240px) with the shared-weight core -->
+          <div id="s20-ram" class="s20-abs" data-layout-allow-overflow="true">
+            <div id="s20-ram-fill"></div>
+            <div id="s20-shared"></div>
+            <div id="s20-ram-lbl"><bdi dir="ltr">48GB RAM</bdi></div>
+          </div>
+
+          <!-- labels -->
+          <div id="s20-model-lbl" class="s20-abs"><bdi dir="ltr">104GB</bdi></div>
+          <div id="s20-ssd-lbl" class="s20-abs"><bdi dir="ltr">SSD</bdi></div>
+
+          <!-- the model: 104 cells of 1GB (built in script) -->
+          <div id="s20-model" class="s20-abs" data-layout-allow-overflow="true"></div>
+          <!-- experts in flight (built in script) -->
+          <div id="s20-travel" class="s20-abs" data-layout-allow-overflow="true"></div>
+
+          <!-- odometer -->
+          <div id="s20-odo">
+            <div id="s20-odo-mask">
+              <div id="s20-odo-strip" data-layout-allow-overflow="true"></div>
+            </div>
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-odo-a"><span class="s20-w">טוקנים</span> <span class="s20-w">לשנייה</span></div></div>
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-odo-b"><span class="s20-w">בערך,</span> <span class="s20-w">לפי</span> <span class="s20-w">המפתח</span></div></div>
+          </div>
+
+          <!-- logo, in logo image px -->
+          <div id="s20-lock" data-layout-allow-overflow="true">
+            <svg id="s20-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="s20-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="s20-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="s20-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="s20-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="s20-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="s20-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="s20-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="s20-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="s20-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="s20-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="s20-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="s20-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="s20-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="s20-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="s20-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="s20-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="s20-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="s20-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="s20-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="s20-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="s20-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="s20-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="s20-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="s20-parts">
+                <g id="s20-pt-bar1"><use href="#s20-img" clip-path="url(#s20-c-bar1)" /></g>
+                <g id="s20-pt-bar2"><use href="#s20-img" clip-path="url(#s20-c-bar2)" /></g>
+                <g id="s20-pt-stem"><use href="#s20-img" clip-path="url(#s20-c-stem)" /></g>
+                <g id="s20-pt-bowl"><use href="#s20-img" clip-path="url(#s20-c-bowl)" /></g>
+                <g id="s20-pt-i"><use href="#s20-img" clip-path="url(#s20-c-i)" /></g>
+                <g id="s20-pt-bg0" class="s20-pt-berger"><use href="#s20-img" clip-path="url(#s20-c-bg0)" /></g>
+                <g id="s20-pt-bg1" class="s20-pt-berger"><use href="#s20-img" clip-path="url(#s20-c-bg1)" /></g>
+                <g id="s20-pt-bg2" class="s20-pt-berger"><use href="#s20-img" clip-path="url(#s20-c-bg2)" /></g>
+                <g id="s20-pt-bg3" class="s20-pt-berger"><use href="#s20-img" clip-path="url(#s20-c-bg3)" /></g>
+                <g id="s20-pt-bg4" class="s20-pt-berger"><use href="#s20-img" clip-path="url(#s20-c-bg4)" /></g>
+                <g id="s20-pt-bg5" class="s20-pt-berger"><use href="#s20-img" clip-path="url(#s20-c-bg5)" /></g>
+                <g id="s20-pt-cn0" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn0)" /></g>
+                <g id="s20-pt-cn1" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn1)" /></g>
+                <g id="s20-pt-cn2" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn2)" /></g>
+                <g id="s20-pt-cn3" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn3)" /></g>
+                <g id="s20-pt-cn4" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn4)" /></g>
+                <g id="s20-pt-cn5" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn5)" /></g>
+                <g id="s20-pt-cn6" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn6)" /></g>
+                <g id="s20-pt-cn7" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn7)" /></g>
+                <g id="s20-pt-cn8" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn8)" /></g>
+                <g id="s20-pt-cn9" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn9)" /></g>
+                <g id="s20-pt-cn10" class="s20-pt-cons"><use href="#s20-img" clip-path="url(#s20-c-cn10)" /></g>
+              </g>
+              <use id="s20-full" href="#s20-img" />
+            </svg>
+          </div>
+
+          <!-- Hebrew lines (one at a time) -->
+          <div id="s20-l1" class="s20-t">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">מודל</span> <span class="s20-w">של</span> <span class="s20-w"><bdi dir="ltr">104GB</bdi></span></div></div>
+          </div>
+          <div id="s20-l2" class="s20-t">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">על</span> <span class="s20-w">מק</span> <span class="s20-w">עם</span> <span class="s20-w"><bdi dir="ltr">48GB</bdi></span> <span class="s20-w">זיכרון</span></div></div>
+          </div>
+          <div id="s20-l3" class="s20-t">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">בכל</span> <span class="s20-w">מילה</span> <span class="s20-w">עובדים</span></div></div>
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">רק</span> <span class="s20-w">כמה</span> <span class="s20-w">מומחים</span></div></div>
+          </div>
+          <div id="s20-l4" class="s20-t">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">שולף</span> <span class="s20-w">אותם</span> <span class="s20-w">מה-<bdi dir="ltr">SSD</bdi></span> <span class="s20-w">בזמן</span> <span class="s20-w">אמת</span></div></div>
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-lb"><span class="s20-w">עם</span><bdi dir="ltr" class="s20-tool">slotstream</bdi></div></div>
+          </div>
+          <div id="s20-l5" class="s20-t s20-mid">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">לעבודה</span> <span class="s20-w">אמיתית</span> <span class="s20-w">עוד</span> <span class="s20-w">לא</span></div></div>
+          </div>
+          <div id="s20-l6" class="s20-t s20-mid">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-la"><span class="s20-w">אבל</span> <span class="s20-w">כניסוי</span> <span class="s20-w">זה</span> <span class="s20-w">מרתק</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="s20-end" class="s20-end">
+            <div class="s20-mask" data-layout-allow-overflow="true"><div class="s20-end-line"><span class="s20-w">הקישורים</span> <span class="s20-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            accentTint: "#C9D5E4",
+            idle: "#B4C3D6",
+            track: "#DCE2EA",
+            red: "#D8343A",
+            redTint: "#EFB9BB",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          // seeded PRNG (deterministic)
+          var seed = 20260620;
+          function rnd() {
+            seed = (seed + 0x6d2b79f5) | 0;
+            var t = seed;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          }
+
+          // ---------- helpers ----------
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          // a Hebrew line: words rise right-to-left, leave upward
+          function line(id, T, outAt) {
+            var box = byId(id);
+            var las = q(box, ".s20-la");
+            var lb = box.querySelector(".s20-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            rise(q(box, ".s20-la .s20-w"), T + 0.05, 0.07);
+            var outs = las.slice();
+            if (lb) {
+              rise(lb.querySelector(".s20-w"), T + 0.32, 0);
+              var chars = splitChars(lb.querySelector(".s20-tool"));
+              hidden(chars);
+              chars.forEach(function (c, i) {
+                tl.set(c, { autoAlpha: 1 }, T + 0.42 + i * 0.03);
+              });
+              outs.push(lb);
+            }
+            tl.to(outs, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+          }
+
+          // ---------- geometry ----------
+          var CELL = 28;
+          var PITCH = 34;
+          // model block: 8 x 13 cells of 1GB, 220 x 520 (5px per GB)
+          var BLK = { x: 430, y: 380, cw: 27.5, ch: 40 };
+          // SSD grid: 26 x 4
+          var SSD = { x: 101, y: 822 };
+          // RAM poses (top-left of the 280x240 box)
+          var RAM = {
+            hook: { x: 400, y: 660, s: 1 },
+            mid: { x: 351, y: 300, s: 1.35 },
+            left: { x: 96, y: 300, s: 1.35 },
+            calm: { x: 316, y: 196, s: 1.6 },
+          };
+          // expert slots inside RAM (row 3 from the bottom, cols 2..5)
+          function slot(j, pose) {
+            return { x: pose.x + pose.s * (7 + (2 + j) * PITCH), y: pose.y + pose.s * (240 - 7 - 28 - 2 * PITCH), s: pose.s };
+          }
+
+          var ram = byId("s20-ram");
+          var ramFill = byId("s20-ram-fill");
+          var ramLbl = byId("s20-ram-lbl");
+          var model = byId("s20-model");
+          var modelLbl = byId("s20-model-lbl");
+          var ssdLbl = byId("s20-ssd-lbl");
+
+          // shared weights: 2 rows x 8 cols at the bottom of RAM
+          var sharedBox = byId("s20-shared");
+          var shared = [];
+          for (var sr = 0; sr < 2; sr += 1) {
+            for (var sc = 0; sc < 8; sc += 1) {
+              var sd = document.createElement("div");
+              sd.className = "s20-sh";
+              sd.style.left = 7 + sc * PITCH + "px";
+              sd.style.top = 240 - 7 - 28 - sr * PITCH + "px";
+              sharedBox.appendChild(sd);
+              shared.push(sd);
+            }
+          }
+
+          // model cells
+          var cells = [];
+          for (var i = 0; i < 104; i += 1) {
+            var d = document.createElement("div");
+            d.className = "s20-cell";
+            model.appendChild(d);
+            cells.push(d);
+          }
+          function blockPos(i) {
+            var c = i % 8;
+            var r = Math.floor(i / 8);
+            return { x: BLK.x + c * BLK.cw, y: BLK.y + r * BLK.ch, row: r };
+          }
+          function ssdPos(i) {
+            return { x: SSD.x + (i % 26) * PITCH, y: SSD.y + Math.floor(i / 26) * PITCH };
+          }
+          cells.forEach(function (c, i) {
+            var p = blockPos(i);
+            gsap.set(c, { x: p.x, y: p.y, scaleX: (BLK.cw + 0.6) / CELL, scaleY: (BLK.ch + 0.6) / CELL });
+          });
+
+          // ---------- initial state ----------
+          gsap.set(ram, { x: RAM.hook.x, y: RAM.hook.y });
+          gsap.set(model, { y: -820 });
+          hidden([modelLbl, ssdLbl, ramLbl, byId("s20-odo"), byId("s20-end")]);
+          hidden(shared);
+          var parts = q(byId("s20-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("s20-full"));
+
+          // =====================================================
+          // HOOK 0 – 3.5 : 104GB drops into 48GB and sticks out
+          // =====================================================
+          line("s20-l1", 0.15, 1.6);
+          tl.fromTo(ram, { scaleY: 0.2, autoAlpha: 0 }, { scaleY: 1, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, 0.1);
+          var hit = 0.95;
+          tl.to(model, { y: 0, duration: 0.55, ease: "power3.in" }, hit - 0.55);
+          // impact: the container bulges, the block squashes
+          tl.fromTo(model, { scaleY: 1 }, { scaleY: 0.955, duration: 0.09, ease: "power2.out", immediateRender: false }, hit);
+          tl.to(model, { scaleY: 1, duration: 0.5, ease: "back.out(3)" }, hit + 0.09);
+          tl.fromTo(ram, { scaleX: 1 }, { scaleX: 1.06, duration: 0.09, ease: "power2.out", immediateRender: false }, hit);
+          tl.to(ram, { scaleX: 1, duration: 0.5, ease: "back.out(3)" }, hit + 0.09);
+          tl.fromTo(modelLbl, { x: 30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 0.55);
+          // the overflow (rows 0..6 = 56GB above the 48GB line) turns red
+          var over = cells.filter(function (c, i) {
+            return blockPos(i).row < 7;
+          });
+          var under = cells.filter(function (c, i) {
+            return blockPos(i).row >= 7;
+          });
+          tl.set(over, { backgroundColor: C.red }, hit + 0.02);
+          tl.set(over, { backgroundColor: C.redTint }, hit + 0.16);
+          tl.set(over, { backgroundColor: C.red }, hit + 0.26);
+          line("s20-l2", 1.72, 3.32);
+          tl.fromTo(ramLbl, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, 1.85);
+
+          // =====================================================
+          // THE TRICK 3.5 – 8.5 : 104 cells file into the SSD; RAM keeps the shared core
+          // =====================================================
+          var S = 3.5;
+          tl.to(modelLbl, { autoAlpha: 0, x: -30, duration: 0.3, ease: "power2.in" }, S);
+          tl.set(ram, { transformOrigin: "0% 0%" }, S);
+          tl.to(ram, { x: RAM.mid.x, y: RAM.mid.y, scale: RAM.mid.s, duration: 0.85, ease: "power3.inOut" }, S + 0.1);
+          // cells: gaps open (scale to square), then each flies to its SSD slot; colour cools to idle
+          cells.forEach(function (c, i) {
+            var p = ssdPos(i);
+            var b = blockPos(i);
+            var dly = (12 - b.row) * 0.035 + (i % 8) * 0.008;
+            tl.to(c, { scaleX: 0.78, scaleY: 0.62, duration: 0.16, ease: "power2.out" }, S);
+            tl.to(c, { x: p.x, y: p.y, scaleX: 1, scaleY: 1, duration: 0.8, ease: "expo.inOut" }, S + 0.18 + dly);
+          });
+          tl.to(over, { backgroundColor: C.idle, duration: 0.6, ease: "power1.inOut" }, S + 0.2);
+          tl.to(under, { backgroundColor: C.idle, duration: 0.6, ease: "power1.inOut" }, S + 0.4);
+          tl.fromTo(ssdLbl, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, S + 1.1);
+          tl.fromTo(shared, { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "back.out(2.2)", stagger: 0.025 }, S + 0.9);
+
+          line("s20-l3", 4.25, 6.2);
+          line("s20-l4", 6.35, 8.45);
+
+          // ---------- expert pulses: per word, 4 cells light up and fly into RAM ----------
+          var PULSE = [5.0, 5.75, 6.5, 7.25, 8.0, 9.45, 9.95, 10.45, 10.95];
+          function ramAt(t) {
+            if (t < 8.6) return RAM.mid;
+            return RAM.left;
+          }
+          var travelBox = byId("s20-travel");
+          var lastTr = [];
+          var used = {};
+          PULSE.forEach(function (t, k) {
+            var picks = [];
+            while (picks.length < 4) {
+              var n = Math.floor(rnd() * 104);
+              if (picks.indexOf(n) === -1 && !used[k + ":" + n]) picks.push(n);
+            }
+            var pose = ramAt(t);
+            var isLast = k === PULSE.length - 1;
+            var next = isLast ? null : PULSE[k + 1];
+            picks.forEach(function (n, j) {
+              var src = ssdPos(n);
+              var dst = slot(j, pose);
+              var tr = document.createElement("div");
+              tr.className = "s20-tr";
+              travelBox.appendChild(tr);
+              gsap.set(tr, { x: src.x, y: src.y, autoAlpha: 0 });
+              tl.to(cells[n], { backgroundColor: C.accent, duration: 0.12, ease: "power1.out" }, t - 0.14);
+              tl.set(tr, { autoAlpha: 1 }, t);
+              tl.to(tr, { x: dst.x, y: dst.y, scale: dst.s, duration: 0.5, ease: "power3.inOut" }, t + j * 0.035);
+              tl.to(cells[n], { backgroundColor: C.idle, duration: 0.4, ease: "power1.inOut" }, t + 0.2);
+              if (!isLast) {
+                tl.to(tr, { autoAlpha: 0, duration: 0.22, ease: "power1.in" }, next + 0.12);
+              } else {
+                lastTr.push(tr);
+              }
+            });
+          });
+
+          // =====================================================
+          // SPEED 8.5 – 11.7 : RAM slides left, odometer rolls to 12 tok/s
+          // =====================================================
+          var V = 8.6;
+          tl.to(ram, { x: RAM.left.x, y: RAM.left.y, scale: RAM.left.s, duration: 0.7, ease: "power3.inOut" }, V);
+          var odo = byId("s20-odo");
+          var strip = byId("s20-odo-strip");
+          for (var v = 0; v <= 12; v += 1) {
+            var nd = document.createElement("div");
+            nd.className = "s20-num";
+            nd.textContent = String(v);
+            strip.appendChild(nd);
+          }
+          tl.set(odo, { autoAlpha: 1 }, V + 0.25);
+          tl.fromTo(byId("s20-odo-mask"), { x: 80, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out" }, V + 0.25);
+          tl.fromTo(strip, { y: 0 }, { y: -12 * 250, duration: 2.1, ease: "power3.out" }, V + 0.45);
+          var odoA = odo.querySelector(".s20-odo-a");
+          var odoB = odo.querySelector(".s20-odo-b");
+          rise(q(odoA, ".s20-w"), V + 0.9, 0.08);
+          rise(q(odoB, ".s20-w"), V + 1.25, 0.07);
+
+          // =====================================================
+          // CAVEAT 11.7 – 14.6
+          // =====================================================
+          var K = 11.7;
+          tl.to([odoA, odoB], { yPercent: -120, duration: 0.4, ease: "power3.in", stagger: 0.05 }, K);
+          tl.to(byId("s20-odo-mask"), { y: -60, autoAlpha: 0, duration: 0.4, ease: "power3.in" }, K + 0.05);
+          tl.set(odo, { autoAlpha: 0 }, K + 0.5);
+          // the SSD clears: cells sink away from the centre out
+          var ssdOrder = cells.map(function (c, i) {
+            var p = ssdPos(i);
+            return { c: c, d: Math.abs(p.x + 14 - 540) };
+          });
+          ssdOrder.sort(function (a, b) {
+            return a.d - b.d;
+          });
+          ssdOrder.forEach(function (o, n) {
+            tl.to(o.c, { y: "+=70", autoAlpha: 0, duration: 0.45, ease: "power2.in" }, K + 0.05 + n * 0.004);
+          });
+          tl.to(ssdLbl, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, K);
+          tl.to(shared, { scale: 0, autoAlpha: 0, transformOrigin: "50% 50%", duration: 0.3, ease: "power2.in", stagger: 0.012 }, K + 0.2);
+          // RAM, with the last four experts, settles in the centre
+          tl.to(ram, { x: RAM.calm.x, y: RAM.calm.y, scale: RAM.calm.s, duration: 0.8, ease: "power3.inOut" }, K + 0.3);
+          lastTr.forEach(function (tr, j) {
+            var p = slot(j, RAM.calm);
+            tl.to(tr, { x: p.x, y: p.y, scale: p.s, duration: 0.8, ease: "power3.inOut" }, K + 0.3);
+          });
+          line("s20-l5", 12.2, 13.35);
+          line("s20-l6", 13.5, 14.45);
+
+          // =====================================================
+          // RESOLVE : three experts stretch onto the logo's bar1, bar2 and B stem, cut to the real PNG
+          // =====================================================
+          var LOGO = { x: 190, y: 590, s: 0.7 };
+          var lock = byId("s20-lock");
+          gsap.set(lock, { x: LOGO.x, y: LOGO.y, scale: LOGO.s });
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var LOGO_COL = [C.grey, C.grey, C.navy];
+          var R = 14.6;
+          tl.to(ramFill, { autoAlpha: 0, duration: 0.35, ease: "power1.in" }, R - 0.1);
+          tl.to(ramLbl, { autoAlpha: 0, y: 20, duration: 0.3, ease: "power2.in" }, R - 0.2);
+          tl.to(lastTr[3], { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, R);
+          for (var b = 0; b < 3; b += 1) {
+            tl.to(
+              lastTr[b],
+              {
+                x: LOGO.x + LOGO.s * RECT[b].x,
+                y: LOGO.y + LOGO.s * RECT[b].y,
+                scaleX: (LOGO.s * RECT[b].w) / CELL,
+                scaleY: (LOGO.s * RECT[b].h) / CELL,
+                backgroundColor: LOGO_COL[b],
+                duration: 0.8,
+                ease: "expo.inOut",
+              },
+              R + b * 0.04,
+            );
+          }
+          var Lt = R + 0.95;
+          tl.set(lastTr.slice(0, 3), { autoAlpha: 0 }, Lt);
+          tl.set([byId("s20-pt-bar1"), byId("s20-pt-bar2"), byId("s20-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("s20-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("s20-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          var bergerParts = q(byId("s20-parts"), ".s20-pt-berger");
+          var consParts = q(byId("s20-parts"), ".s20-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.22);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.42);
+          var F = Lt + 1.3;
+          tl.set(byId("s20-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("s20-parts"), { autoAlpha: 0 }, F);
+          tl.set(byId("s20-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("s20-end"), ".s20-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post20"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

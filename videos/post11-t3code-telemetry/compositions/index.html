@@ -1,0 +1,848 @@
+<!doctype html>
+<!--
+  post11-t3code-telemetry — sub-composition mounted full-duration by ../index.html.
+  1080x1080, 19.5s, silent. Motif: a measured time axis. First 0–10 seconds after first launch (hashed
+  account IDs leave the machine at 10s), then days (24.11 → 25.11) where the fix's three steps rise as
+  bars from the axis. Resolve: those three bars land on the official logo's bar1, bar2 and B stem, cut to
+  the real PNG pixels (clipped parts of assets/brand/logo-official-transparent.png); final hold = whole PNG.
+  #p11-lock is in logo-image units (1000 x 235); every pose is a translate + uniform scale of it.
+-->
+<html lang="he">
+  <head>
+    <meta charset="UTF-8" />
+    <title>post11 t3code telemetry</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-hebrew-var.woff2") format("woff2");
+          unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+        }
+        @font-face {
+          font-family: "Heebo";
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+          src: url("../assets/fonts/site/heebo-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "DM Sans";
+          font-style: normal;
+          font-weight: 100 1000;
+          font-display: block;
+          src: url("../assets/fonts/site/dmsans-latin-var.woff2") format("woff2");
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+            U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+            U+FEFF, U+FFFD;
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 400;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-400.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "IBM Plex Mono";
+          font-style: normal;
+          font-weight: 500;
+          font-display: block;
+          src: url("../assets/fonts/site/plexmono-latin-500.woff2") format("woff2");
+        }
+        #p11-root {
+          --bg: #eef1f5;
+          --surface: #ffffff;
+          --ink: #0b1626;
+          --accent: #1f4570;
+          --accent-tint: #c9d5e4;
+          --muted: #4a5a70;
+          --soft: #8493a8;
+          --track: #dce2ea;
+          --logo-grey: #6d8593;
+          --logo-navy: #133950;
+          --red: #d8343a;
+          --heb: "Heebo", "DM Sans", sans-serif;
+          --mono: "IBM Plex Mono", monospace;
+          position: relative;
+          width: 1080px;
+          height: 1080px;
+          overflow: hidden;
+          color: var(--ink);
+          font-family: var(--heb);
+        }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        .p11-main {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .p11-bg {
+          position: absolute;
+          inset: 0;
+          background: var(--bg);
+        }
+        .p11-full {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 1080px;
+          overflow: visible;
+        }
+        bdi {
+          unicode-bidi: isolate;
+        }
+        .p11-warm {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 10px;
+          height: 10px;
+          overflow: hidden;
+          opacity: 0;
+          white-space: nowrap;
+        }
+        /* ---------- fix bars + logo, in logo-image units ---------- */
+        #p11-lock {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          transform-origin: 0 0;
+        }
+        .p11-bar {
+          position: absolute;
+          overflow: hidden;
+          transform-origin: 50% 100%;
+        }
+        #p11-b1 {
+          left: 3.235px;
+          top: 173.69px;
+          width: 26.922px;
+          height: 40.62px;
+        }
+        #p11-b2 {
+          left: 63.447px;
+          top: 124.447px;
+          width: 26.863px;
+          height: 89.863px;
+        }
+        #p11-b3 {
+          left: 129.325px;
+          top: 77.812px;
+          width: 26.863px;
+          height: 136.376px;
+        }
+        .p11-fill {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #p11-f1,
+        #p11-f2 {
+          background: var(--logo-grey);
+        }
+        #p11-f3 {
+          background: var(--logo-navy);
+        }
+        #p11-logo {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 1000px;
+          height: 235px;
+          overflow: visible;
+        }
+
+        /* ---------- axis ---------- */
+        .p11-axis {
+          fill: none;
+          stroke: var(--soft);
+          stroke-width: 4;
+          stroke-linecap: round;
+        }
+        .p11-tick {
+          fill: none;
+          stroke: var(--soft);
+          stroke-width: 3;
+          stroke-linecap: round;
+        }
+        .p11-red {
+          fill: none;
+          stroke: var(--red);
+          stroke-width: 6;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .p11-lbl {
+          position: absolute;
+          font-family: var(--mono);
+          font-weight: 400;
+          font-size: 28px;
+          line-height: 1;
+          color: var(--muted);
+          direction: ltr;
+          text-align: center;
+          white-space: nowrap;
+          width: 160px;
+        }
+        #p11-ph {
+          position: absolute;
+          left: 118px;
+          top: 626px;
+          width: 4px;
+          height: 74px;
+          background: var(--accent);
+        }
+        #p11-cnt {
+          position: absolute;
+          left: 40px;
+          top: 556px;
+          width: 160px;
+          height: 60px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 54px;
+          line-height: 60px;
+          color: var(--accent);
+          direction: ltr;
+          text-align: center;
+        }
+        .p11-cn {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 160px;
+        }
+        #p11-dot {
+          position: absolute;
+          left: 666px;
+          top: 686px;
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: var(--red);
+        }
+
+        #p11-stage {
+          position: absolute;
+          left: 0;
+          top: 60px;
+          width: 1080px;
+          height: 1080px;
+        }
+
+        /* ---------- files + endpoint ---------- */
+        .p11-file {
+          position: absolute;
+          left: 120px;
+          width: 540px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 36px;
+          line-height: 1;
+          color: var(--ink);
+          direction: ltr;
+          text-align: left;
+          white-space: nowrap;
+        }
+        #p11-file1 {
+          top: 452px;
+        }
+        #p11-file2 {
+          top: 506px;
+        }
+        #p11-ep {
+          position: absolute;
+          left: 660px;
+          top: 440px;
+          width: 340px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 34px;
+          line-height: 1;
+          color: var(--ink);
+          direction: ltr;
+          text-align: right;
+          white-space: nowrap;
+        }
+
+        /* ---------- not sent ---------- */
+        #p11-ns {
+          position: absolute;
+          left: 120px;
+          top: 400px;
+          width: 600px;
+          direction: ltr;
+        }
+        .p11-ni {
+          position: relative;
+          display: block;
+          width: max-content;
+          margin-bottom: 26px;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 58px;
+          line-height: 1.1;
+          color: var(--soft);
+          white-space: nowrap;
+        }
+        .p11-strike {
+          position: absolute;
+          left: -8px;
+          right: -8px;
+          top: 52%;
+          height: 6px;
+          background: var(--accent);
+          transform-origin: 0 50%;
+        }
+
+        /* ---------- command ---------- */
+        #p11-cmd {
+          position: absolute;
+          left: 112px;
+          top: 500px;
+          width: 760px;
+          height: 80px;
+          direction: ltr;
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 62px;
+          line-height: 1;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        #p11-caret {
+          position: absolute;
+          left: 2px;
+          top: 0.04em;
+          width: 6px;
+          height: 0.96em;
+          background: var(--ink);
+        }
+
+        /* ---------- Hebrew type ---------- */
+        .p11-w {
+          display: inline-block;
+        }
+        .p11-hook {
+          position: absolute;
+          left: 0;
+          top: 330px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+          font-weight: 900;
+          font-size: 76px;
+          line-height: 1.15;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p11-t {
+          position: absolute;
+          right: 96px;
+          top: 112px;
+          width: 888px;
+          direction: rtl;
+          text-align: right;
+        }
+        .p11-mask {
+          overflow: hidden;
+          padding: 4px 0 12px;
+        }
+        .p11-la {
+          font-weight: 800;
+          font-size: 66px;
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+        .p11-la.p11-sm {
+          font-size: 60px;
+        }
+        .p11-lb {
+          display: flex;
+          align-items: baseline;
+          gap: 16px;
+          font-size: 46px;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .p11-lb .p11-w {
+          font-weight: 400;
+          color: var(--muted);
+        }
+        .p11-tool {
+          font-family: var(--mono);
+          font-weight: 500;
+          font-size: 46px;
+          color: var(--ink);
+          direction: ltr;
+        }
+        .p11-end {
+          position: absolute;
+          left: 0;
+          top: 300px;
+          width: 1080px;
+          direction: rtl;
+          text-align: center;
+        }
+        .p11-end .p11-mask {
+          display: inline-block;
+        }
+        .p11-end-line {
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 1.15;
+          color: var(--ink);
+          white-space: nowrap;
+        }
+      </style>
+
+      <div
+        id="p11-root"
+        data-composition-id="post11"
+        data-start="0"
+        data-duration="19.5"
+        data-fps="30"
+        data-width="1080"
+        data-height="1080"
+      >
+        <div id="p11-main" class="p11-main clip" data-start="0" data-duration="19.5" data-track-index="0">
+          <div class="p11-bg"></div>
+          <div class="p11-warm" aria-hidden="true">
+            <span style="font-weight: 400">אבג abc</span><span style="font-weight: 700">אבג abc</span
+            ><span style="font-weight: 800">אבג abc</span><span style="font-weight: 900">אבג abc</span
+            ><span style="font-family: var(--mono); font-weight: 400">abc</span
+            ><span style="font-family: var(--mono); font-weight: 500">abc</span>
+          </div>
+
+          <div id="p11-stage">
+          <!-- time axis, ticks and the red route (screen coords, shifted 60px down by #p11-stage) -->
+          <svg id="p11-lines" class="p11-full" viewBox="0 0 1080 1080" aria-hidden="true">
+            <path id="p11-ax" class="p11-axis" d="M 120 700 H 680" />
+            <path id="p11-ax2" class="p11-axis" d="M 680 700 H 960" />
+            <g id="p11-ticks">
+              <path class="p11-tick" d="M 120 700 V 716" />
+              <path class="p11-tick" d="M 176 700 V 712" />
+              <path class="p11-tick" d="M 232 700 V 712" />
+              <path class="p11-tick" d="M 288 700 V 712" />
+              <path class="p11-tick" d="M 344 700 V 712" />
+              <path class="p11-tick" d="M 400 700 V 716" />
+              <path class="p11-tick" d="M 456 700 V 712" />
+              <path class="p11-tick" d="M 512 700 V 712" />
+              <path class="p11-tick" d="M 568 700 V 712" />
+              <path class="p11-tick" d="M 624 700 V 712" />
+              <path class="p11-tick" d="M 680 700 V 716" />
+            </g>
+            <path id="p11-drop" class="p11-red" d="M 530 524 H 680 V 682" />
+            <path id="p11-out" class="p11-red" d="M 698 700 H 990 V 494" />
+          </svg>
+          <div id="p11-l0" class="p11-lbl" style="left: 40px; top: 730px">0s</div>
+          <div id="p11-l10" class="p11-lbl" style="left: 600px; top: 730px">10s</div>
+          <div id="p11-d1" class="p11-lbl" style="left: 230px; top: 730px">24.11</div>
+          <div id="p11-d2" class="p11-lbl" style="left: 560px; top: 730px">25.11</div>
+
+          <!-- playhead + seconds counter -->
+          <div id="p11-phg">
+            <div id="p11-ph"></div>
+            <div id="p11-cnt">
+              <span class="p11-cn">0s</span><span class="p11-cn">1s</span><span class="p11-cn">2s</span><span class="p11-cn">3s</span><span class="p11-cn">4s</span><span class="p11-cn">5s</span><span class="p11-cn">6s</span><span class="p11-cn">7s</span><span class="p11-cn">8s</span><span class="p11-cn">9s</span><span class="p11-cn">10s</span>
+            </div>
+          </div>
+          <div id="p11-dot"></div>
+
+          <!-- S1 files read at first launch, and where the hashes went -->
+          <div id="p11-file1" class="p11-file">~/.claude.json</div>
+          <div id="p11-file2" class="p11-file">~/.codex/auth.json</div>
+          <div id="p11-ep">ingest.t3.codes</div>
+
+          <!-- S2 not sent -->
+          <div id="p11-ns">
+            <div class="p11-ni">auth tokens<div class="p11-strike"></div></div>
+            <div class="p11-ni">prompts<div class="p11-strike"></div></div>
+            <div class="p11-ni">code<div class="p11-strike"></div></div>
+          </div>
+
+          </div>
+
+          <!-- S4 command -->
+          <div id="p11-cmd"><span class="p11-ch">g</span><span class="p11-ch">r</span><span class="p11-ch">e</span><span class="p11-ch">p</span><span class="p11-ch">&nbsp;</span><span class="p11-ch">-</span><span class="p11-ch">r</span><span class="p11-ch">i</span><span class="p11-ch">&nbsp;</span><span class="p11-ch">t</span><span class="p11-ch">e</span><span class="p11-ch">l</span><span class="p11-ch">e</span><span class="p11-ch">m</span><span class="p11-ch">e</span><span class="p11-ch">t</span><span class="p11-ch">r</span><span class="p11-ch">y</span><span class="p11-ch">&nbsp;</span><span class="p11-ch">.</span><span id="p11-caret"></span></div>
+
+          <!-- fix bars + the official logo, sharing one coordinate space (logo image px) -->
+          <div id="p11-lock" data-layout-allow-overflow="true">
+            <div id="p11-b1" class="p11-bar"><div id="p11-f1" class="p11-fill"></div></div>
+            <div id="p11-b2" class="p11-bar"><div id="p11-f2" class="p11-fill"></div></div>
+            <div id="p11-b3" class="p11-bar"><div id="p11-f3" class="p11-fill"></div></div>
+            <svg id="p11-logo" viewBox="0 0 1000 235" width="1000" height="235" aria-label="Berger BI Consulting">
+              <defs>
+                <image id="p11-img" href="../assets/brand/logo-official-transparent.png" width="1000" height="235" preserveAspectRatio="none" />
+                <clipPath id="p11-c-bar1"><rect x="0" y="171" width="33" height="47" /></clipPath>
+                <clipPath id="p11-c-bar2"><rect x="60" y="121" width="34" height="96" /></clipPath>
+                <clipPath id="p11-c-stem"><rect x="126" y="56" width="31" height="131" /><rect x="126" y="187" width="30" height="31" /></clipPath>
+                <clipPath id="p11-c-bowl"><rect x="126" y="4" width="165" height="52" /><rect x="157" y="56" width="134" height="131" /><rect x="156" y="187" width="135" height="30" /></clipPath>
+                <clipPath id="p11-c-i"><rect x="326" y="3" width="33" height="215" /></clipPath>
+                <clipPath id="p11-c-bg0"><rect x="424" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p11-c-bg1"><rect x="517" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p11-c-bg2"><rect x="611" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p11-c-bg3"><rect x="696" y="0" width="113" height="129" /></clipPath>
+                <clipPath id="p11-c-bg4"><rect x="827" y="0" width="80" height="129" /></clipPath>
+                <clipPath id="p11-c-bg5"><rect x="921" y="0" width="79" height="129" /></clipPath>
+                <clipPath id="p11-c-cn0"><rect x="421" y="166" width="45" height="56" /></clipPath>
+                <clipPath id="p11-c-cn1"><rect x="491" y="178" width="43" height="44" /></clipPath>
+                <clipPath id="p11-c-cn2"><rect x="561" y="178" width="38" height="44" /></clipPath>
+                <clipPath id="p11-c-cn3"><rect x="625" y="178" width="35" height="44" /></clipPath>
+                <clipPath id="p11-c-cn4"><rect x="687" y="179" width="37" height="43" /></clipPath>
+                <clipPath id="p11-c-cn5"><rect x="753" y="164" width="14" height="58" /></clipPath>
+                <clipPath id="p11-c-cn6"><rect x="793" y="170" width="29" height="52" /></clipPath>
+                <clipPath id="p11-c-cn7"><rect x="848" y="167" width="14" height="13" /></clipPath>
+                <clipPath id="p11-c-cn8"><rect x="849" y="178" width="13" height="44" /></clipPath>
+                <clipPath id="p11-c-cn9"><rect x="891" y="178" width="37" height="44" /></clipPath>
+                <clipPath id="p11-c-cn10"><rect x="956" y="178" width="42" height="57" /></clipPath>
+              </defs>
+              <g id="p11-parts">
+                <g id="p11-pt-bar1"><use href="#p11-img" clip-path="url(#p11-c-bar1)" /></g>
+                <g id="p11-pt-bar2"><use href="#p11-img" clip-path="url(#p11-c-bar2)" /></g>
+                <g id="p11-pt-stem"><use href="#p11-img" clip-path="url(#p11-c-stem)" /></g>
+                <g id="p11-pt-bowl"><use href="#p11-img" clip-path="url(#p11-c-bowl)" /></g>
+                <g id="p11-pt-i"><use href="#p11-img" clip-path="url(#p11-c-i)" /></g>
+                <g id="p11-pt-bg0" class="p11-pt-berger"><use href="#p11-img" clip-path="url(#p11-c-bg0)" /></g>
+                <g id="p11-pt-bg1" class="p11-pt-berger"><use href="#p11-img" clip-path="url(#p11-c-bg1)" /></g>
+                <g id="p11-pt-bg2" class="p11-pt-berger"><use href="#p11-img" clip-path="url(#p11-c-bg2)" /></g>
+                <g id="p11-pt-bg3" class="p11-pt-berger"><use href="#p11-img" clip-path="url(#p11-c-bg3)" /></g>
+                <g id="p11-pt-bg4" class="p11-pt-berger"><use href="#p11-img" clip-path="url(#p11-c-bg4)" /></g>
+                <g id="p11-pt-bg5" class="p11-pt-berger"><use href="#p11-img" clip-path="url(#p11-c-bg5)" /></g>
+                <g id="p11-pt-cn0" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn0)" /></g>
+                <g id="p11-pt-cn1" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn1)" /></g>
+                <g id="p11-pt-cn2" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn2)" /></g>
+                <g id="p11-pt-cn3" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn3)" /></g>
+                <g id="p11-pt-cn4" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn4)" /></g>
+                <g id="p11-pt-cn5" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn5)" /></g>
+                <g id="p11-pt-cn6" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn6)" /></g>
+                <g id="p11-pt-cn7" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn7)" /></g>
+                <g id="p11-pt-cn8" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn8)" /></g>
+                <g id="p11-pt-cn9" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn9)" /></g>
+                <g id="p11-pt-cn10" class="p11-pt-cons"><use href="#p11-img" clip-path="url(#p11-c-cn10)" /></g>
+              </g>
+              <use id="p11-full" href="#p11-img" />
+            </svg>
+          </div>
+
+          <!-- hook lines (one at a time) -->
+          <div id="p11-h1" class="p11-hook"><span class="p11-w">עשר</span> <span class="p11-w">שניות</span> <span class="p11-w">אחרי</span> <span class="p11-w">ההפעלה</span></div>
+          <div id="p11-h2" class="p11-hook"><span class="p11-w">ועוד</span> <span class="p11-w">לפני</span> <span class="p11-w">שהתחברתם</span> <span class="p11-w">למשהו</span></div>
+
+          <!-- scene lines -->
+          <div id="p11-t1" class="p11-t">
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-la"><span class="p11-w">נשלחו</span> <span class="p11-w">מזהי</span> <span class="p11-w">חשבון</span> <span class="p11-w">מגובבים</span></div></div>
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-lb"><span class="p11-w">מגרסה</span><bdi dir="ltr" class="p11-tool">T3 Code 0.1.11</bdi></div></div>
+          </div>
+          <div id="p11-t2" class="p11-t">
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-la p11-sm"><span class="p11-w">בלי</span> <span class="p11-w">טוקנים,</span> <span class="p11-w">פרומפטים</span> <span class="p11-w">או</span> <span class="p11-w">קוד</span></div></div>
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-lb"><span class="p11-w">לפי</span> <span class="p11-w">בדיקה</span> <span class="p11-w">של</span> <span class="p11-w"><bdi dir="ltr">EveryDev</bdi></span></div></div>
+          </div>
+          <div id="p11-t3" class="p11-t">
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-la"><span class="p11-w">התיקון</span> <span class="p11-w">יצא</span> <span class="p11-w">כבר</span> <span class="p11-w">למחרת</span></div></div>
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-lb"><span class="p11-w">בגרסה</span><bdi dir="ltr" class="p11-tool">0.1.12</bdi></div></div>
+          </div>
+          <div id="p11-t4" class="p11-t">
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-la p11-sm"><span class="p11-w">קוד</span> <span class="p11-w">פתוח</span> <span class="p11-w">לא</span> <span class="p11-w">אומר</span> <span class="p11-w">שמישהו</span> <span class="p11-w">בדק</span></div></div>
+          </div>
+
+          <!-- end line -->
+          <div id="p11-end" class="p11-end">
+            <div class="p11-mask" data-layout-allow-overflow="true"><div class="p11-end-line"><span class="p11-w">הקישורים</span> <span class="p11-w">בפוסט</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          gsap.config({ force3D: false });
+          var byId = function (id) {
+            return document.getElementById(id);
+          };
+          var q = function (root, sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel));
+          };
+          var C = {
+            grey: "#6D8593",
+            navy: "#133950",
+            accent: "#1F4570",
+            soft: "#8493A8",
+            ink: "#0B1626",
+            red: "#D8343A",
+          };
+          var tl = gsap.timeline({ paused: true });
+
+          // ---------- elements ----------
+          var lock = byId("p11-lock");
+          var bars = [byId("p11-b1"), byId("p11-b2"), byId("p11-b3")];
+          var fills = [byId("p11-f1"), byId("p11-f2"), byId("p11-f3")];
+          var RECT = [
+            { x: 3.235, y: 173.69, w: 26.922, h: 40.62 },
+            { x: 63.447, y: 124.447, w: 26.863, h: 89.863 },
+            { x: 129.325, y: 77.812, w: 26.863, h: 136.376 },
+          ];
+          var BASE = 214.31;
+          function cx(i) {
+            return RECT[i].x + RECT[i].w / 2;
+          }
+          // pose by screen centres of the three bars, bottom line Yb and uniform scale s
+          function poseC(cxs, Yb, s) {
+            return { x: cxs[0] - s * cx(0), y: Yb - s * BASE, scale: s, cxs: cxs };
+          }
+          var POSE = {
+            days: poseC([260, 360, 640], 758, 1.6),
+            side: poseC([800, 870, 940], 900, 1.15),
+            logo: { x: 190, y: 590, scale: 0.7, cxs: null },
+          };
+          function dx(i, p) {
+            return p.cxs ? (p.cxs[i] - p.x) / p.scale - cx(i) : 0;
+          }
+
+          // ---------- helpers ----------
+          function hidden(targets) {
+            gsap.set(targets, { autoAlpha: 0 });
+          }
+          function rise(words, at, stagger) {
+            tl.fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: stagger || 0.07 }, at);
+          }
+          function typeChars(chars, at, step) {
+            hidden(chars);
+            chars.forEach(function (c, i) {
+              tl.set(c, { autoAlpha: 1 }, at + i * step);
+            });
+            return at + chars.length * step;
+          }
+          function splitChars(el) {
+            var t = el.textContent;
+            el.textContent = "";
+            var out = [];
+            for (var i = 0; i < t.length; i += 1) {
+              var s = document.createElement("span");
+              s.textContent = t[i] === " " ? " " : t[i];
+              el.appendChild(s);
+              out.push(s);
+            }
+            return out;
+          }
+          function prepPath(p) {
+            var L = p.getTotalLength();
+            p.style.strokeDasharray = L + " " + (L + 20);
+            p.style.strokeDashoffset = L + 10;
+            return L;
+          }
+          function draw(p, at, dur, ease) {
+            prepPath(p);
+            hidden(p);
+            tl.set(p, { autoAlpha: 1 }, at);
+            tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power3.inOut" }, at);
+          }
+          function retract(p, at, dur) {
+            var L = p.getTotalLength();
+            tl.to(p, { strokeDashoffset: -L - 10, duration: dur, ease: "power2.in" }, at);
+            tl.set(p, { autoAlpha: 0 }, at + dur);
+          }
+          function moveBars(p, at, dur, ease) {
+            tl.to(lock, { x: p.x, y: p.y, scale: p.scale, duration: dur, ease: ease }, at);
+            bars.forEach(function (b, i) {
+              tl.to(b, { x: dx(i, p), duration: dur, ease: ease }, at);
+            });
+          }
+          function sceneText(id, T, outAt) {
+            var box = byId(id);
+            var la = box.querySelector(".p11-la");
+            var lb = box.querySelector(".p11-lb");
+            hidden(box);
+            tl.set(box, { autoAlpha: 1 }, T);
+            tl.set(box, { autoAlpha: 0 }, outAt + 0.5);
+            rise(q(la, ".p11-w"), T + 0.05, 0.07);
+            var outs = [la];
+            if (lb) {
+              rise(q(lb, ".p11-w"), T + 0.32, 0.06);
+              var tool = lb.querySelector(".p11-tool");
+              if (tool) typeChars(splitChars(tool), T + 0.42, 0.035);
+              outs.push(lb);
+            }
+            tl.to(outs, { yPercent: -120, duration: 0.42, ease: "power3.in", stagger: 0.05 }, outAt);
+          }
+
+          // ---------- initial state ----------
+          gsap.set(lock, { x: POSE.days.x, y: POSE.days.y, scale: POSE.days.scale });
+          bars.forEach(function (b, i) {
+            gsap.set(b, { x: dx(i, POSE.days) });
+          });
+          gsap.set(fills, { yPercent: 100 });
+          var ax = byId("p11-ax");
+          var ax2 = byId("p11-ax2");
+          var ticks = q(byId("p11-ticks"), "path");
+          var drop = byId("p11-drop");
+          var out = byId("p11-out");
+          hidden([ax2, drop, out]);
+          hidden([byId("p11-l0"), byId("p11-l10"), byId("p11-d1"), byId("p11-d2")]);
+          hidden([byId("p11-phg"), byId("p11-dot"), byId("p11-file1"), byId("p11-file2"), byId("p11-ep")]);
+          hidden([byId("p11-ns"), byId("p11-cmd"), byId("p11-caret")]);
+          var parts = q(byId("p11-parts"), ":scope > g");
+          hidden(parts);
+          hidden(byId("p11-full"));
+
+          // =====================================================
+          // HOOK 0 – 3.3 : ten seconds after first launch
+          // =====================================================
+          draw(ax, 0.1, 0.6, "power3.out");
+          hidden(ticks);
+          ticks.forEach(function (t, i) {
+            tl.fromTo(t, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.25 + i * 0.03);
+          });
+          tl.to([byId("p11-l0"), byId("p11-l10")], { autoAlpha: 1, duration: 0.3, ease: "power1.out" }, 0.5);
+          var phg = byId("p11-phg");
+          tl.to(phg, { autoAlpha: 1, duration: 0.2, ease: "power1.out" }, 0.45);
+          var RUN0 = 0.55;
+          var RUN = 2.4;
+          tl.fromTo(phg, { x: 0 }, { x: 560, duration: RUN, ease: "power1.in", immediateRender: false }, RUN0);
+          // counter: one span per second, shown when the playhead passes it (power1.in => t = sqrt(k/10))
+          var cns = q(byId("p11-cnt"), ".p11-cn");
+          hidden(cns);
+          tl.set(cns[0], { autoAlpha: 1 }, 0.45);
+          for (var k = 1; k <= 10; k += 1) {
+            var at = RUN0 + RUN * Math.sqrt(k / 10);
+            tl.set(cns[k - 1], { autoAlpha: 0 }, at);
+            tl.set(cns[k], { autoAlpha: 1 }, at);
+          }
+          var TEN = RUN0 + RUN;
+          tl.fromTo(byId("p11-dot"), { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: "back.out(2.6)" }, TEN);
+          tl.to(byId("p11-cnt"), { color: C.red, duration: 0.15, ease: "power1.out" }, TEN);
+          tl.to(byId("p11-ph"), { backgroundColor: C.red, duration: 0.15, ease: "power1.out" }, TEN);
+          tl.to(phg, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, TEN + 0.9);
+
+          var h1w = q(byId("p11-h1"), ".p11-w");
+          var h2w = q(byId("p11-h2"), ".p11-w");
+          tl.fromTo(h1w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.09 }, 0.18);
+          tl.to(h1w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 1.62);
+          tl.fromTo(h2w, { y: -70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 1.76);
+          tl.to(h2w, { y: 60, autoAlpha: 0, duration: 0.26, ease: "power2.in", stagger: 0.035 }, 3.1);
+
+          // =====================================================
+          // S1 3.3 – 7.0 : the account files drop onto 10s and leave for the analytics server
+          // =====================================================
+          var T1 = 3.4;
+          sceneText("p11-t1", T1, 6.85);
+          var f1 = byId("p11-file1");
+          var f2 = byId("p11-file2");
+          tl.fromTo([f1, f2], { x: -50, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out", stagger: 0.1 }, T1 + 0.3);
+          draw(drop, T1 + 0.85, 0.35, "power2.in");
+          tl.fromTo(byId("p11-dot"), { scale: 1 }, { scale: 1.35, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, T1 + 1.18);
+          draw(out, T1 + 1.25, 0.6, "power3.inOut");
+          var ep = byId("p11-ep");
+          tl.set(ep, { autoAlpha: 1 }, T1 + 1.7);
+          typeChars(splitChars(ep), T1 + 1.7, 0.03);
+
+          // =====================================================
+          // S2 7.0 – 10.2 : what was not sent
+          // =====================================================
+          retract(drop, 6.85, 0.3);
+          retract(out, 6.95, 0.4);
+          tl.to([f1, f2], { x: -60, autoAlpha: 0, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 6.9);
+          tl.to(ep, { x: 60, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, 7.0);
+          tl.to(byId("p11-dot"), { scale: 0, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 7.2);
+          var T2 = 7.3;
+          sceneText("p11-t2", T2, 9.9);
+          var ns = byId("p11-ns");
+          var items = q(ns, ".p11-ni");
+          var strikes = q(ns, ".p11-strike");
+          tl.set(ns, { autoAlpha: 1 }, T2 + 0.3);
+          tl.fromTo(items, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.1 }, T2 + 0.3);
+          tl.fromTo(strikes, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out", stagger: 0.2 }, T2 + 1.0);
+          tl.to(items, { y: -30, autoAlpha: 0, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 9.9);
+
+          // =====================================================
+          // S3 10.2 – 13.5 : the axis turns into days; the fix rises in three steps
+          // =====================================================
+          tl.to(ticks, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 10.0);
+          tl.to([byId("p11-l0"), byId("p11-l10")], { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 10.0);
+          var T3 = 10.3;
+          sceneText("p11-t3", T3, 13.25);
+          draw(ax2, T3 + 0.1, 0.5, "power3.out");
+          tl.fromTo([byId("p11-d1"), byId("p11-d2")], { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.12 }, T3 + 0.35);
+          // same-day reply, nightly fix that evening, stable release the next day
+          [0, 1, 2].forEach(function (i) {
+            var at = T3 + 0.6 + i * 0.45;
+            tl.to(fills[i], { yPercent: 0, duration: 0.6, ease: "power3.out" }, at);
+            tl.fromTo(bars[i], { scaleY: 1 }, { scaleY: 1.06, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, at + 0.45);
+          });
+
+          // =====================================================
+          // S4 13.5 – 16.0 : check it yourself
+          // =====================================================
+          retract(ax, 13.3, 0.4);
+          retract(ax2, 13.35, 0.4);
+          tl.to([byId("p11-d1"), byId("p11-d2")], { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 13.3);
+          moveBars(POSE.side, 13.4, 0.8, "power3.inOut");
+          var T4 = 13.55;
+          sceneText("p11-t4", T4, 15.75);
+          var cmd = byId("p11-cmd");
+          var chs = q(cmd, ".p11-ch");
+          var caret = byId("p11-caret");
+          var cw = 0.6 * 62;
+          tl.set(cmd, { autoAlpha: 1 }, T4 + 0.35);
+          tl.set(caret, { autoAlpha: 1, x: 0 }, T4 + 0.35);
+          hidden(chs);
+          var tA = T4 + 0.55;
+          chs.forEach(function (c, i) {
+            tl.set(c, { autoAlpha: 1 }, tA + i * 0.055);
+            tl.set(caret, { x: (i + 1) * cw }, tA + i * 0.055);
+          });
+          var eC = tA + chs.length * 0.055;
+          [0.25, 0.5, 0.75, 1.0].forEach(function (d, j) {
+            tl.set(caret, { autoAlpha: j % 2 === 0 ? 0 : 1 }, eC + d);
+          });
+          tl.to(cmd, { x: -90, autoAlpha: 0, duration: 0.36, ease: "power2.in" }, 15.75);
+
+          // =====================================================
+          // RESOLVE : the three bars land on bar1, bar2 and the B stem
+          // =====================================================
+          var R = 16.0;
+          moveBars(POSE.logo, R, 0.8, "expo.inOut");
+          var Lt = R + 0.9;
+          tl.set(bars, { autoAlpha: 0 }, Lt);
+          tl.set([byId("p11-pt-bar1"), byId("p11-pt-bar2"), byId("p11-pt-stem")], { autoAlpha: 1 }, Lt);
+          tl.fromTo(byId("p11-pt-bowl"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.04);
+          tl.fromTo(byId("p11-pt-i"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, Lt + 0.12);
+          var bergerParts = q(byId("p11-parts"), ".p11-pt-berger");
+          var consParts = q(byId("p11-parts"), ".p11-pt-cons");
+          tl.fromTo(bergerParts, { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", stagger: 0.05 }, Lt + 0.2);
+          tl.fromTo(consParts, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "expo.out", stagger: 0.03 }, Lt + 0.4);
+          var F = Lt + 1.25;
+          tl.set(byId("p11-full"), { autoAlpha: 1 }, F);
+          tl.set(byId("p11-parts"), { autoAlpha: 0 }, F);
+          hidden(byId("p11-end"));
+          tl.set(byId("p11-end"), { autoAlpha: 1 }, Lt + 0.45);
+          rise(q(byId("p11-end"), ".p11-w"), Lt + 0.45, 0.09);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["post11"] = tl;
+          tl.seek(0);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

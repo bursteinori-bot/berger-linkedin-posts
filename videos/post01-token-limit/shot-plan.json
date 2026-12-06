@@ -1,0 +1,232 @@
+{
+  "status": "final",
+  "category": "kinetic-type",
+  "category_note": "Form category (no search). Typography carries every beat; terminal UI, real repo screenshots and official logos are supporting layers. ~20s is the long end of motion-graphics, so it is built as 7 tightly-timed scenes on ONE dominant motif.",
+  "duration_s": 20,
+  "fps": 30,
+  "canvas": { "w": 1080, "h": 1080, "aspect": "1:1" },
+  "export": "mp4",
+  "audio": "none (silent; muted LinkedIn autoplay). No <audio>, no SFX.",
+
+  "brief": "A developer's terminal is mid-task when the weekly token meter drains to zero and 'usage limit reached' slams across it inside the first second. The thin signal-yellow session line that was the token meter snaps — then the whole piece is about that line refusing to stop: it floods the frame ('אל תחכו לאיפוס'), then re-routes three times, once per GitHub tool: into the user's own machine (claude-code-local, real `exit` → `keep going` flow), forking to other providers (claude-code-router, real CCR dashboard + DeepSeek/Kimi/Ollama/Claude marks), and jumping across to another agent (cli-continues, real `npx continues` picker → Codex/Gemini/Cursor). A bonus beat types `npx ccusage` over the real ccusage report, and a yellow end card points to the links in the post. Dominant motif: the yellow session line, always travelling right→left (Hebrew reading direction).",
+
+  "style": "Industrial-signal Swiss. Ink-black ground, neutral bone-white type, ONE signal-yellow accent (the session line / meter / highlights) and ONE alert red used only for the limit hit. Hairline print frame inset 40px with corner tick marks and tiny mono meta-labels (like a spec sheet / transit signage). Heavy Hebrew grotesk at extreme weight contrast (900 vs 300) against JetBrains Mono for anything that is code. Logos monochrome (bone on black, ink on yellow) — no brand colors, no glows, no gradients, no orbs, no purple/blue, no cream/serif/terracotta, no neon green. Subtle film grain (opacity ~0.05) to keep it tactile. Motion: fast, decisive, power4/expo eases, hard cuts on beats, no floaty drift.",
+
+  "palette": ["#0C0C0D", "#17181A", "#2B2D31", "#EEEEEA", "#8A8C90", "#FFD21F", "#FF4D2E"],
+  "palette_roles": {
+    "--ground": "#0C0C0D  main background (neutral ink, no blue tint)",
+    "--panel": "#17181A  terminal / card surfaces",
+    "--line": "#2B2D31  hairlines, frame, inactive tracks, card borders",
+    "--paper": "#EEEEEA  primary text + logos on dark",
+    "--muted": "#8A8C90  secondary text, mono meta labels (5.9:1 on ground)",
+    "--signal": "#FFD21F  THE accent: session line, meter fill, index numbers, highlight bands, end/pivot grounds",
+    "--alert": "#FF4D2E  ONLY the 'usage limit reached' band + the cut tick mark. Text on it is --ground (ink)."
+  },
+  "contrast_rules": "On --signal ground all type and logos are --ground. Never yellow text on bone, never red text on black.",
+
+  "font": "Heebo",
+  "fonts": {
+    "hebrew_display": {
+      "family": "Heebo",
+      "weights_used": [300, 800, 900],
+      "loading": "LOCAL @font-face (Hebrew is not in the HF pre-bundled set, so never rely on the implicit Google fetch). Declare two faces with the same family name, font-weight: 300 900 (variable), font-display: block:\n@font-face{font-family:'Heebo';font-weight:300 900;src:url('assets/fonts/heebo-hebrew-var.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}\n@font-face{font-family:'Heebo';font-weight:300 900;src:url('assets/fonts/heebo-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}\n(paths relative to index.html; adjust to ../assets/... if the composition lives in compositions/). Stack: font-family: 'Heebo', sans-serif. Before the first tween, await document.fonts.ready is NOT allowed to gate the timeline; instead add a hidden warm-up span with Hebrew + latin text in weights 300/800/900 so the faces are requested at load."
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "weights_used": [400, 700],
+      "loading": "HF pre-bundled (embedded, offline, no @font-face needed). Stack: 'JetBrains Mono', monospace. Used for every tool name, command, terminal line, index number and meta label. Has no Hebrew — never put Hebrew in mono."
+    },
+    "type_scale_px": {
+      "h1_display": "Heebo 900, 104px, line-height 1.02, letter-spacing -0.01em",
+      "h2_line": "Heebo 800, 60-64px, line-height 1.1",
+      "secondary": "Heebo 300, 40px, --muted or --paper at 80%",
+      "tool_name": "JetBrains Mono 700, 46px, --paper (or --ground on yellow)",
+      "terminal_body": "JetBrains Mono 400, 28px; key lines 700 32-34px",
+      "meta_label": "JetBrains Mono 400, 20px, uppercase, letter-spacing 0.12em, --muted",
+      "index": "JetBrains Mono 700, 34px, --signal ('01' big) + '/03' --muted"
+    }
+  },
+
+  "rtl_bidi_rules": [
+    "Every Hebrew text container: dir=\"rtl\" lang=\"he\", text-align: right, sitting in the right-hand column (padding-inline 96px).",
+    "Every Hebrew line starts with a Hebrew word (already true for all copy below — do not reorder).",
+    "English inside a Hebrew line (GitHub, Claude Code, Claude, ccusage) is wrapped in <bdi dir=\"ltr\"> so hyphens/commas do not flip. Prefix-joined forms keep the maqaf-hyphen outside the bdi: מ-<bdi>GitHub</bdi>, ל-<bdi>Claude</bdi>.",
+    "Tool names / commands are their own LTR mono labels (dir=\"ltr\"), never mixed into the Hebrew run beyond the bdi cases above.",
+    "word_reveal on Hebrew: stagger in DOM order (that is right→left visually), each word from x:+36 (from the right) to 0, opacity via autoAlpha.",
+    "All directional motion (session line draw, wipes, floods, packet travel, hand-off jump) goes RIGHT → LEFT."
+  ],
+
+  "beats": [0.8, 3.0, 5.0, 8.8, 12.8, 16.6, 18.6],
+  "beats_note": "seconds. 0.8 = limit hit (alert slam). Others are hard scene cuts; anticipate visual hits by ~0.1s.",
+
+  "asset_needs": [
+    { "role": "logo-claude", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/claude.svg", "resolved": "assets/logos/claude.svg", "treatment": "recolor" },
+    { "role": "logo-github", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/github.svg", "resolved": "assets/logos/github.svg", "treatment": "recolor" },
+    { "role": "logo-deepseek", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/deepseek.svg", "resolved": "assets/logos/deepseek.svg", "treatment": "recolor" },
+    { "role": "logo-kimi", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/kimi.svg", "resolved": "assets/logos/kimi.svg", "treatment": "recolor" },
+    { "role": "logo-ollama", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/ollama.svg", "resolved": "assets/logos/ollama.svg", "treatment": "recolor" },
+    { "role": "logo-codex(openai)", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@15.0.0/icons/openai.svg", "resolved": "assets/logos/openai.svg", "treatment": "recolor" },
+    { "role": "logo-gemini", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/googlegemini.svg", "resolved": "assets/logos/googlegemini.svg", "treatment": "recolor" },
+    { "role": "logo-cursor", "kind": "logo", "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.40.0/icons/cursor.svg", "resolved": "assets/logos/cursor.svg", "treatment": "recolor" },
+    { "role": "router-ui", "kind": "image", "source": "github.com/musistudio/claude-code-router README blog/images/claude-code-router.png", "resolved": "assets/repo/router-endpoint-providers.png", "treatment": "none" },
+    { "role": "continues-picker", "kind": "image", "source": "github.com/yigitkonur/cli-continues README demo video, still @22.5s", "resolved": "assets/repo/continues-picker.png", "treatment": "none" },
+    { "role": "ccusage-report", "kind": "image", "source": "github.com/ccusage/ccusage README docs/public/screenshot.png", "resolved": "assets/repo/ccusage-totals-col.png", "treatment": "none" },
+    { "role": "keep-going-reference", "kind": "image", "source": "github.com/nicedreamzapp/claude-code-local README keep-going.jpg", "resolved": "assets/repo/local-keep-going-menu.jpg", "treatment": "reference-only (re-typeset its real lines)" }
+  ],
+  "assets_index": "assets/index.md",
+
+  "block": "code-terminal-run",
+  "customize": {
+    "reuse_plan": [
+      "code-terminal-run (component): S1, S3, S5, S6 terminal panel — deterministic prompt typing + per-cue output lines. Re-skin to palette (--panel body, --line border 2px, radius 14px, NO macOS traffic-light colors: use three --line dots), JetBrains Mono, sized ~920px wide. Replace its command/output strings with the per-scene lines below.",
+      "grain-overlay (component): full-duration top layer, opacity 0.05, monochrome.",
+      "Hand-author (gap): the session line motif (one SVG path per scene, stroke --signal 6px, stroke-dashoffset draw R→L per rules/svg-path-draw), the router fork (S4), the hand-off jump (S5), floods/wipes (S2, S7), the hairline print frame + corner ticks + meta labels.",
+      "Do NOT use caption-* blocks: the Hebrew RTL layouts are bespoke; follow motion-vocabulary primitives named per scene instead."
+    ],
+    "persistent_layers": {
+      "print_frame": "1px --line rectangle inset 40px, with 14px corner ticks in --muted; on yellow scenes it switches to --ground at 25% opacity. Static, full duration.",
+      "meta_label_top_left": "mono 20px --muted, dir ltr: 'CLAUDE CODE / WEEKLY LIMIT' (S1-S2), 'KEEP WORKING' (S3-S6), hidden on S7",
+      "index_top_right": "S3-S5 only: '01'/'02'/'03' in --signal mono 700 34px + '/03' --muted; cut-switch on scene change with a 6-frame vertical slot roll.",
+      "grain": "grain-overlay 0.05"
+    },
+    "logo_treatment": "Inline each SVG's <path> inside an <svg viewBox='0 0 24 24'> with fill='currentColor'; color via CSS (--paper on dark, --ground on yellow). Sizes: 56-72px in tiles, 34px in chips. Tiles: 132x132 square, 2px --line border, radius 18px, logo centered, mono 22px label under the tile.",
+    "screenshot_treatment": "Real repo screenshots sit in a 'plate' card: radius 16px, 2px --line border, no drop-glow (a hard 0 24px 48px rgba(0,0,0,.5) shadow is fine). Never recolor or blur them except the S4 backdrop dim. Each plate gets a 18px mono --muted source caption under it: 'github.com/<owner>/<repo>' (LTR)."
+  },
+
+  "content": {
+    "dominant_motif": "The --signal session line (6px). S1: it is the token meter and drains to 0, then a red cut tick appears at its end. S2: it floods the frame. S3-S5: it re-enters from the right edge, hits the red cut tick, and continues past it by a different route each time (bend down into the terminal / fork into 4 branches / arc-jump to a destination tile). S6: it becomes the yellow highlight band on the ccusage Total row. S7: it floods again and ends as the underline under the end-card headline.",
+
+    "scenes": [
+      {
+        "id": "s1-hook",
+        "start": 0.0,
+        "end": 3.0,
+        "tag": "Hook",
+        "text": "נגמרו הטוקנים לשבוע. / ודווקא באמצע משימה.",
+        "emphasis_words": ["נגמרו"],
+        "emotion": "jolt, recognition, mild panic",
+        "layout": "Terminal panel 920x430 at top (x 80, y 96). Token meter directly under it: 920x6 track (--line) with --signal fill, mono labels 'weekly tokens' (left, --muted) and live % (right). Hebrew block right-aligned at y 650-900: H1 'נגמרו הטוקנים לשבוע.' (Heebo 900 104px, --paper) and secondary 'ודווקא באמצע משימה.' (Heebo 300 40px, --muted).",
+        "terminal": {
+          "title_bar": "[claude.svg 22px --paper]  claude — ~/app   (mono 20px --muted)",
+          "lines_visible_at_frame_0": [
+            "> refactor the auth flow and add tests",
+            "● Update(src/auth/session.ts)",
+            "● Bash(npm test)  14/22 passing"
+          ],
+          "line_typed_0_to_0_7": "● Update(src/auth/refresh.ts)",
+          "alert_at_0_8": "⎿  usage limit reached"
+        },
+        "motion": "Frame 0 is NOT empty: terminal + 3 lines + meter at 18% already visible (hook without sound). 0.0-0.75: meter fill drains 18%→0% (power2.in) while the % label counts down via proxy onUpdate; 4th line types (typewriter). 0.8 (beat): a full-width --alert band (920x92) slams in over the terminal's bottom (scaleX 0→1 from the right, 0.12s expo.out) carrying 'usage limit reached' in JetBrains Mono 700 52px --ground; terminal shakes (x ±9px, 3 keyframes, 0.18s); caret stops blinking; meter track turns --alert for 4 frames then --line, a 4x28 red cut tick appears at its right end. 1.3: H1 word_reveal R→L (stagger 0.07, from x:+36, power4.out), 'נגמרו' gets color_shift to --signal at 1.6. 1.9: secondary fade_blur in (blur 10px→0, 0.4s). Hold to 3.0.",
+        "beats": [0.8, 1.3, 1.6],
+        "exit": "No exit — S2 flood covers it."
+      },
+      {
+        "id": "s2-pivot",
+        "start": 3.0,
+        "end": 5.0,
+        "tag": "Build (pattern interrupt: ground flips to yellow)",
+        "text": "אל תחכו לאיפוס. / שלושה כלים מ-GitHub שממשיכים את העבודה",
+        "emphasis_words": ["אל תחכו"],
+        "emotion": "defiant, energetic",
+        "layout": "--signal full-bleed ground. Right-aligned stack, vertically centered: GitHub mark 64px (--ground) at top-right, H1 'אל תחכו לאיפוס.' (Heebo 900 120px --ground) two lines max, secondary 'שלושה כלים מ-GitHub שממשיכים את העבודה' (Heebo 800 44px --ground at 85%). A row of three tiny mono --ground labels at the bottom-right edge, LTR each: 'claude-code-local · claude-code-router · cli-continues' (20px, 70% opacity) as a preview.",
+        "motion": "3.0: the meter track's yellow fill re-grows and floods the whole frame R→L (clip-path inset from right, 0.35s expo.inOut) — this IS the transition. 3.25: H1 slam-in per word (from y:-60 + autoAlpha, 0.25s power4.out, stagger 0.08 R→L). 3.6: GitHub mark scale_punch (0.6→1, back.out(2.2)). 3.8: secondary word_reveal. 4.75-5.0: the yellow ground collapses vertically into a 6px line at y=540 (scaleY to 6/1080, 0.25s expo.in) revealing --ground behind — the line becomes the S3 session line.",
+        "beats": [3.0, 3.25, 3.6],
+        "exit": "collapse-to-line (described above)."
+      },
+      {
+        "id": "s3-claude-code-local",
+        "start": 5.0,
+        "end": 8.8,
+        "tag": "Build — tool 01",
+        "text": "להמשיך את אותה שיחה על מודל מקומי / או על מודל חינמי בענן",
+        "tool_label": "claude-code-local",
+        "repo": "nicedreamzapp/claude-code-local",
+        "emphasis_words": ["אותה שיחה"],
+        "emotion": "relief, practical",
+        "layout": "Top-right: index '01/03'. Right column top (y 120-330): tool name chip [github.svg 34px] 'claude-code-local' (mono 700 46px --paper, LTR) ; H2 'להמשיך את אותה שיחה על מודל מקומי' (Heebo 800 60px, wraps to 2 lines max, right-aligned) ; secondary 'או על מודל חינמי בענן' (Heebo 300 40px --muted). Bottom (y 520-960): terminal panel 920x420 (code-terminal-run). Session line: enters from the right frame edge at y 470, runs left to a red cut tick at x 700, then bends down 90° into the terminal's top border (rounded 24px corner) — it 'plugs in'.",
+        "terminal_lines_real": {
+          "source_note": "Re-typeset verbatim/abridged from the real keep-going menu in the claude-code-local README (assets/repo/local-keep-going-menu.jpg); real flow per README: type `exit`, then `keep going`.",
+          "prompt_cmds": ["$ exit", "$ keep going"],
+          "output_cues": [
+            "Resuming your conversation · 480 turns",
+            "Pick a model to keep going with:",
+            "FREE CLOUD   1  nvidia/nemotron-3-ultra:free",
+            "ON YOUR LAPTOP   4  Qwen 3.8 27B — best for real work",
+            "Number (q = quit): 4",
+            "Continuing the same conversation on Qwen 3.8 on this Mac…"
+          ],
+          "styling": "section heads (FREE CLOUD / ON YOUR LAPTOP) --muted 700; the last line 700 --signal; menu numbers --signal."
+        },
+        "motion": "5.0: session line draws R→L from the frame edge to the cut tick (0.35s power3.out) — tick flashes --alert. 5.2: tool name typewriter (0.3s). 5.35: line continues past the tick and bends down into the terminal (0.3s) as the terminal panel rises in (slide_bottom 60px, 0.4s power4.out). 5.5: H2 word_reveal R→L; 5.95 secondary fade_in. 5.7-6.3: '$ exit' then '$ keep going' type (code-terminal-run, ~0.25s each). 6.4-7.6: output cues print one per 0.2s. 7.6: last line highlight band sweeps (--signal at 18% behind it, scaleX 0→1 from the right). Hold to 8.8 (≥1.2s readable).",
+        "beats": [5.0, 5.35, 7.6],
+        "exit": "Hard cut at 8.8 (index rolls to 02)."
+      },
+      {
+        "id": "s4-claude-code-router",
+        "start": 8.8,
+        "end": 12.8,
+        "tag": "Build — tool 02 (pattern interrupt: real UI plate + fork diagram)",
+        "text": "לנתב את Claude Code לספקים אחרים / משימות פשוטות למודל זול, הקשות ל-Claude",
+        "tool_label": "claude-code-router",
+        "repo": "musistudio/claude-code-router",
+        "emphasis_words": ["לנתב"],
+        "emotion": "clever, systematic",
+        "layout": "Backdrop plate: assets/repo/router-endpoint-providers.png, width 1300px, positioned so the Endpoint pill sits at ~(540, 470), slight 3D tilt (rotateX 8deg, rotateY -10deg, perspective 1600), brightness 0.55 — the real CCR dashboard as context. Foreground right column top (y 110-330): index '02/03'; chip [github] 'claude-code-router' + small mono '★ 38K' (--muted); H2 'לנתב את Claude Code לספקים אחרים' (Heebo 800 60px, 'Claude Code' in <bdi>); secondary 'משימות פשוטות למודל זול, הקשות ל-Claude' (Heebo 300 38px). Fork diagram in the lower half (y 560-960): session line enters from the right edge at y 640 into a router node at x 820 — a --panel pill with mono 700 28px 'ccr  127.0.0.1:3456' (the real endpoint) — then forks into 4 branches fanning leftwards to 4 logo tiles stacked in a column at x 150-282 (y 560, 660, 760, 860 → tiles 96x96): DeepSeek, Kimi, Ollama (cheap/simple) and Claude (hard). Tiny mono labels left of the fork: 'simple →' near the top three, 'hard →' near Claude (--muted 20px).",
+        "motion": "8.8: plate slides in from the right (x +220 → 0, 0.6s expo.out) with a slow push (scale 1.0→1.06 over the scene). 8.95: tool chip typewriter; 9.1: H2 word_reveal R→L; 9.5 secondary fade_in. 9.3: session line draws into the router node; node scale_punch. 9.6-10.2: 4 branch paths draw R→L (stagger 0.1, power2.out), each tile pops (scale_punch) as its branch arrives. 10.5: a --signal packet dot (14px) travels along the DeepSeek branch (0.45s power1.inOut) — DeepSeek tile border turns --signal; 11.1: a second packet travels the Claude branch — Claude tile border turns --signal. Hold to 12.8.",
+        "beats": [8.8, 9.3, 10.5, 11.1],
+        "exit": "Hard cut at 12.8."
+      },
+      {
+        "id": "s5-cli-continues",
+        "start": 12.8,
+        "end": 16.6,
+        "tag": "Build — tool 03",
+        "text": "להעביר את הסשן לכלי אחר / עם סיכום של איפה עצרתם",
+        "tool_label": "cli-continues",
+        "repo": "yigitkonur/cli-continues",
+        "emphasis_words": ["להעביר"],
+        "emotion": "smooth hand-off, satisfying",
+        "layout": "Right column top (y 110-320): index '03/03'; chip [github] 'cli-continues'; H2 'להעביר את הסשן לכלי אחר' (Heebo 800 60px); secondary 'עם סיכום של איפה עצרתם' (Heebo 300 40px --muted). Middle (y 360-760): a one-line terminal strip typing the REAL command '$ npx continues' (mono 700 34px) which then expands into the REAL screenshot plate assets/repo/continues-picker.png shown at 900x518 (crisp, text ≈34px) with caption 'github.com/yigitkonur/cli-continues'. Bottom row (y 820-990): three destination tiles R→L order Codex (openai.svg, label 'Codex'), Gemini (googlegemini.svg), Cursor (cursor.svg), 132px tiles, 48px gaps, centered.",
+        "motion": "12.8: session line enters from the right at y 800 and stops at a red cut tick near x 960. 12.95: chip typewriter; 13.1 H2 word_reveal R→L; 13.5 secondary fade_in. 13.2: '$ npx continues' types (0.4s). 13.7: the strip morphs into the picker plate (height 64→518, clip-path reveal top→bottom, 0.4s expo.out). 14.2: tiles rise in (slide_bottom 40px, stagger 0.08). 14.6: session line leaps from the cut tick in a high arc (SVG arc, R→L) to the Gemini tile (0.5s power2.inOut) — matching the screenshot where '● Gemini' is selected; Gemini tile border + label turn --signal, a small mono --signal chip 'handoff.md ✓' pops above it (scale_punch) = the summary. 15.3: secondary arcs (thin 2px, --muted, dashed) flick to Codex and Cursor to say 'or these'. Hold to 16.6.",
+        "beats": [12.8, 13.7, 14.6],
+        "exit": "Hard cut at 16.6."
+      },
+      {
+        "id": "s6-ccusage",
+        "start": 16.6,
+        "end": 18.6,
+        "tag": "Punch (bonus)",
+        "text": "ובונוס: לבדוק כמה טוקנים באמת שרפתם",
+        "tool_label": "npx ccusage",
+        "repo": "ccusage/ccusage",
+        "emphasis_words": ["באמת"],
+        "emotion": "wry surprise",
+        "layout": "Left half (x 90-560): plate assets/repo/ccusage-totals-col.png at native 500px wide inside a 500x620 window (overflow hidden), caption under it 'github.com/ccusage/ccusage'. Right half (x 600-990), right-aligned: small mono --signal label 'BONUS', H2 'ובונוס: לבדוק כמה טוקנים באמת שרפתם' (Heebo 800 56px, 3 lines max), a one-line terminal chip '$ npx ccusage' (mono 700 32px, LTR), and a tiny caption 'דוגמה מה-README של ccusage' (Heebo 300 24px --muted) so the numbers are clearly the README's example, not the poster's.",
+        "motion": "16.6: chip '$ npx ccusage' types (0.35s). 16.75: H2 word_reveal R→L. 16.9-17.7: the ccusage plate scrolls up inside its window (translateY so rows stream past, power2.inOut) and lands on the Total row (5,789,335,354 / $4136.71); 17.75: a --signal highlight band (session line, now 64px tall at 28% opacity + 6px solid underline) sweeps R→L across the Total row; '$4136.71' is framed by a bracket marker (4 corner ticks in --signal, scale 1.15→1). Hold to 18.6.",
+        "beats": [16.6, 17.75],
+        "exit": "Yellow flood at 18.6."
+      },
+      {
+        "id": "s7-end-card",
+        "start": 18.6,
+        "end": 20.0,
+        "tag": "Resolve",
+        "text": "הקישורים בפוסט",
+        "emphasis_words": ["הקישורים"],
+        "emotion": "clean, confident close",
+        "layout": "--signal full-bleed (bookends S2). Right-aligned, vertically centered: H1 'הקישורים בפוסט' (Heebo 900 120px --ground) with a 6px --ground underline (the session line) under it; below, three LTR mono labels stacked right-aligned (JetBrains Mono 700 36px --ground): 'claude-code-local', 'claude-code-router', 'cli-continues', each prefixed by its index '01 02 03' at 50% opacity. Bottom-left: github.svg 40px --ground.",
+        "motion": "18.6: flood R→L (clip-path from right, 0.3s expo.inOut). 18.8: H1 slam per word (from y:-50, power4.out, stagger 0.08). 19.0: underline draws R→L (0.3s). 19.1: mono labels stagger in (slide_right from x:+30, 0.06 stagger). 19.4-20.0: hold still (final frame fully composed and readable for ≥0.5s; nothing fades out — LinkedIn loops it).",
+        "beats": [18.6, 18.8],
+        "exit": "None (hold)."
+      }
+    ],
+
+    "legibility_rules": [
+      "Each Hebrew H1/H2 is fully on screen ≥1.2s before its scene ends.",
+      "Nothing important below 28px; Hebrew never below 38px except the S6 source caption.",
+      "Safe area: 80px from every edge (frame hairline sits at 40px).",
+      "Max 2 Hebrew lines + 1 mono tool label per scene."
+    ],
+    "determinism": "No Math.random/Date. Typing via code-terminal-run's integer-cycle caret. % counter and any numbers via proxy onUpdate. Seek-safe reveals: gsap.set(autoAlpha:0) then .to(autoAlpha:1); never set(opacity:1)+from(opacity:0)."
+  }
+}
